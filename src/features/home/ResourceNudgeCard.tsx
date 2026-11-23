@@ -59,7 +59,8 @@ export function ResourceNudgeCard() {
   // time slot and every tap steps one further along (a random re-draw could land on the same one again).
   const pick = useMemo(() => {
     if (!enabled || !shows || !state || state.dismissed) return null;
-    const all = resourcesRepo.getAll();
+    // körperlich intensive Skills (mit ⚠️-Hinweis, z. B. Kälte) werden nicht „in den Weg gelegt“ – die findet man selbst, wenn man sie will
+    const all = resourcesRepo.getAll().filter((r) => !(r.description ?? '').trimStart().startsWith('⚠'));
     const fitting = filterByFit(all, subjectOfResource, filter);
     const pool = fitting.length > 0 ? fitting : all;
     if (pool.length === 0) return null;

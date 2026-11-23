@@ -14,6 +14,7 @@ export type CardKind =
   | 'ereignis'
   | 'begleiter'
   | 'notfall'
+  | 'kommunikation'
   | 'reflexion'
   | 'koerper'
   | 'gefuehl'
@@ -26,7 +27,7 @@ export type Rarity = 'normal' | 'foil' | 'holo' | 'glitter';
 export type FrameStyle = 'standard' | 'polaroid' | 'scrapbook' | 'sticker';
 export type RatingKind = 'star' | 'bolt' | 'heart';
 
-export const KIND_ORDER: CardKind[] = ['person', 'faehigkeit', 'aktion', 'ausruestung', 'ort', 'training', 'wissen', 'ereignis', 'begleiter', 'notfall', 'reflexion', 'koerper', 'gefuehl', 'wert', 'beduerfnis', 'zugang', 'eigen'];
+export const KIND_ORDER: CardKind[] = ['person', 'faehigkeit', 'aktion', 'ausruestung', 'ort', 'training', 'wissen', 'ereignis', 'begleiter', 'notfall', 'kommunikation', 'reflexion', 'koerper', 'gefuehl', 'wert', 'beduerfnis', 'zugang', 'eigen'];
 
 export const KIND_META: Record<CardKind, { de: string; en: string; emoji: string; defaultColor: string }> = {
   person: { de: 'Held:in', en: 'Hero', emoji: '🦸', defaultColor: '#5E8A5A' },
@@ -39,6 +40,7 @@ export const KIND_META: Record<CardKind, { de: string; en: string; emoji: string
   ereignis: { de: 'Ereignis', en: 'Event', emoji: '📅', defaultColor: '#D9826A' },
   begleiter: { de: 'Begleiter', en: 'Companion', emoji: '🌟', defaultColor: '#6BB5A8' },
   notfall: { de: 'Notfallkarte', en: 'Emergency card', emoji: '🛟', defaultColor: '#C96B6B' },
+  kommunikation: { de: 'Kommunikationskarte', en: 'Communication card', emoji: '💬', defaultColor: '#E0A95E' },
   reflexion: { de: 'Tageskarte', en: 'Day card', emoji: '🌙', defaultColor: '#D4A94F' },
   koerper: { de: 'Körperkarte', en: 'Body card', emoji: '🫀', defaultColor: '#7FA88B' },
   gefuehl: { de: 'Gefühlskarte', en: 'Feeling card', emoji: '💗', defaultColor: '#C77D9B' },
@@ -179,6 +181,7 @@ export const KIND_SYNONYM: Partial<Record<CardKind, { de: string; en: string }>>
   ereignis: { de: 'Termin', en: 'Appointment' },
   begleiter: { de: 'Wesen', en: 'Companion' },
   notfall: { de: 'Notfallplan', en: 'Emergency plan' },
+  kommunikation: { de: 'Ohne Worte', en: 'Without words' },
   reflexion: { de: 'Tagesrückblick', en: 'Day review' },
 };
 

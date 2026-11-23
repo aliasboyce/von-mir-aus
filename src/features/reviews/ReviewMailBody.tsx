@@ -7,6 +7,7 @@ import { reviewSummaryLines } from './reviewStats';
 import { buildReviewPdf } from './reviewPdf';
 import { DayCurveBlock } from './DayCurveBlock';
 import { deliverPdf, safeFilename } from '../../services/pdf/pdfShare';
+import { wishCountsAsWanted } from '../calendar/calendarRepo';
 import type { MailItem } from '../../services/mailbox';
 
 export function isReviewMail(m: MailItem): boolean {
@@ -37,7 +38,7 @@ export function ReviewMailBody({ mail }: { mail: MailItem }) {
   const lines = reviewSummaryLines(checkIns, uses, t);
   if (appts.length > 0) lines.push(t.reviewMail.appointments.replace('{n}', String(appts.length)));
   // only "will" things count positively; a "soll" ticked off is just done, not celebrated
-  const wanted = wishes.filter((w) => w.intent !== 'soll');
+  const wanted = wishes.filter((w) => wishCountsAsWanted(w));
   if (wanted.length > 0) lines.push(t.reviewMail.wishesDone.replace('{done}', String(wanted.filter((w) => w.done).length)).replace('{total}', String(wanted.length)));
 
   async function pdf() {
@@ -66,7 +67,7 @@ export function ReviewMailBody({ mail }: { mail: MailItem }) {
       {kind === 'day' && days[0] && days[0].checkIns.length === 0 && lines.map((l, i) => (
         <p key={i} className="text-[13px] text-[var(--color-text-muted)]">{l}</p>
       ))}
-      <button onClick={() => navigate(kind === 'day' ? '/sicherheit/tagebuch' : '/wochenrueckblick')} className="text-[13px] text-[var(--color-primary)] mt-2 block hit44">
+      <button onClick={() => navigate(kind === 'day' ? `/wochenrueckblick?tab=tag${from ? `&tag=${from}` : ''}` : kind === 'month' ? '/wochenrueckblick?monat=1' : '/wochenrueckblick')} className="text-[13px] text-[var(--color-primary)] mt-2 block hit44">
         {t.reviewMail.open} →
       </button>
     </div>

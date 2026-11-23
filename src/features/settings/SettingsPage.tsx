@@ -94,7 +94,7 @@ const SECTION_KEYS: { key: string; de: string; en: string; deHint: string; enHin
   { key: '/bruecken', de: 'Brücken', en: 'Bridges', deHint: 'Brücken und ihre Schritte', enHint: 'Bridges and their steps' },
   { key: '/sicherheit', de: 'Sicherheit', en: 'Safety', deHint: 'Sicheres Netz, Sicherheitsplan, Kontakte', enHint: 'Safe network, safety plan, contacts' },
   { key: '/kalender', de: 'Kalender', en: 'Calendar', deHint: 'Termine und Übersicht', enHint: 'Appointments and overview' },
-  { key: '/parkbox', de: 'Parkbox & Wartezimmer', en: 'Parking box & waiting room', deHint: 'Zettel und Wartezimmer', enHint: 'Notes and waiting room' },
+  { key: '/parkbox', de: 'Notizen (Parkbox, Wartezimmer, Fundus)', en: 'Notes (park box, waiting room, Fundus)', deHint: 'Zettel, Wartezimmer, Bilder & Texte merken', enHint: 'Slips, waiting room, keeping pictures & texts' },
   { key: '/inneres-wetter', de: 'Inneres Wetter', en: 'Inner weather', deHint: 'Check-in-Verlauf', enHint: 'Check-in history' },
   { key: '/einstellungen', de: 'Einstellungen', en: 'Settings', deHint: 'Diese Seite und ihre Unterseiten', enHint: 'This page and its sub-pages' },
 ];

@@ -5,7 +5,7 @@ import { addMail, mailboxRepo } from '../../services/mailbox';
 import { createKeyValueStore } from '../../services/storage/keyValueStore';
 import { notifyHint } from '../../services/hintFeedback';
 import { gatherReviewDays } from './reviewData';
-import { dayKey } from '../calendar/calendarRepo';
+import { dayKey, wishCountsAsWanted } from '../calendar/calendarRepo';
 
 const hintStore = createKeyValueStore<string>('review-soft-hint-last-day', '');
 
@@ -49,7 +49,7 @@ export function ReviewMailSync() {
         const d = gatherReviewDays(key, key)[0];
         if (!d) return false;
         const high = d.checkIns.filter((c) => (c.tensionValue ?? 0) >= 60).length;
-        const done = d.wishes.filter((w) => w.done && w.intent !== 'soll').length + d.achievements.length + d.skillUses.filter((u) => !u.practice).length;
+        const done = d.wishes.filter((w) => w.done && wishCountsAsWanted(w)).length + d.achievements.length + d.skillUses.filter((u) => !u.practice).length;
         if (high < 2 || done < 3) return false;
         const last = hintStore.get();
         const y = new Date(`${key}T12:00:00`);

@@ -17,6 +17,11 @@ import { tensionRepo } from '../polyvagal/tensionRepo';
 import { SKILL_CATEGORY_ZONE_COLOR } from './resourceMeta';
 import type { SkillUse } from '../../data/types';
 import { CautionNote } from '../../components/shared/CautionMark';
+import { CustomDurationInput } from '../timer/CustomDurationInput';
+import { TIMER_DURATIONS_MIN } from '../bridges/BridgeTimerView';
+import { useSettings } from '../../state/SettingsContext';
+import { triggerHaptic } from '../../services/haptics';
+import { playSound } from '../../services/sounds';
 
 function formatTime(totalSeconds: number): string {
   const h = Math.floor(totalSeconds / 3600);
@@ -60,8 +65,15 @@ export function SkillRunPage() {
   const practice = new URLSearchParams(useLocation().search).get('practice') === '1';
   const skill = id ? resourcesRepo.getById(id) : undefined;
 
-  const [stage, setStage] = useState<'run' | 'reflect' | 'done'>('run');
-  const [startedAt] = useState(() => new Date());
+  const { settings } = useSettings();
+  // "Skill starten + Timer starten zusammen"-Auftrag — tapping "Skill starten" first asks how:
+  // let the time simply run (as before) or set a timer (same choices the old timer had).
+  // The one-minute practice skips the question and simply runs.
+  const [stage, setStage] = useState<'choose' | 'run' | 'reflect' | 'done'>(practice ? 'run' : 'choose');
+  const [timerMin, setTimerMin] = useState<number | null>(null);
+  const [timerOpts, setTimerOpts] = useState(false);
+  const [timerDoneAnnounced, setTimerDoneAnnounced] = useState(false);
+  const [startedAt, setStartedAt] = useState(() => new Date());
   const [endedAt, setEndedAt] = useState<Date | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [doneSteps, setDoneSteps] = useState<number[]>([]);
@@ -91,6 +103,15 @@ export function SkillRunPage() {
   }, [stage]);
 
   const elapsedSec = Math.max(0, Math.floor(((endedAt?.getTime() ?? now) - startedAt.getTime()) / 1000));
+  const timerTotalSec = timerMin != null ? timerMin * 60 : null;
+  const timerLeftSec = timerTotalSec != null ? Math.max(0, timerTotalSec - elapsedSec) : null;
+  useEffect(() => {
+    if (stage !== 'run' || timerTotalSec == null || timerDoneAnnounced || elapsedSec < timerTotalSec) return;
+    setTimerDoneAnnounced(true);
+    triggerHaptic('settle', settings);
+    playSound('complete', settings);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, elapsedSec, timerTotalSec, timerDoneAnnounced]);
   const catColor = skill ? SKILL_CATEGORY_ZONE_COLOR[skill.category] ?? 'var(--color-primary)' : 'var(--color-primary)';
   const steps = skill?.skillDetails?.schritte ?? [];
   const beforeBand = before != null ? bandForValue(before) : null;
@@ -115,6 +136,14 @@ export function SkillRunPage() {
         <div className="px-5 text-[14px] text-[var(--color-text-muted)]">{t.skillRun.notFound}</div>
       </div>
     );
+  }
+
+  function begin(min: number | null) {
+    setTimerMin(min);
+    setTimerDoneAnnounced(false);
+    setStartedAt(new Date());
+    setNow(Date.now());
+    setStage('run');
   }
 
   function finishRun() {
@@ -165,14 +194,14 @@ export function SkillRunPage() {
 
   return (
     <div className="animate-in">
-      <TopBar onBack={stage === 'reflect' ? backToRun : cancelRun} action={<HelpButton helpKey="skillLauf" />} />
+      <TopBar onBack={stage === 'reflect' ? backToRun : stage === 'choose' ? () => goBack(navigate) : cancelRun} action={<HelpButton helpKey="skillLauf" />} />
       <div className="px-5 pb-12">
         <p className="text-[12px] uppercase tracking-wide mb-1" style={{ color: catColor }}>
           {t.skillRun.startCta}
         </p>
         <h1 className="text-[24px] mb-1">{skill.title}</h1>
         {skill.skillDetails?.subtitle && <p className="text-[14px] text-[var(--color-text-muted)] italic mb-3">{skill.skillDetails.subtitle}</p>}
-        {stage === 'run' && <CautionNote resource={skill} />}
+        {(stage === 'run' || stage === 'choose') && <CautionNote resource={skill} />}
 
         {(skill.contextPhoto || skill.contextVoice) && stage === 'run' && (
           <div className="rounded-[var(--radius-lg)] p-3 mb-3 flex flex-col gap-2" style={{ background: 'var(--color-surface-muted)' }}>
@@ -188,13 +217,60 @@ export function SkillRunPage() {
           </p>
         )}
 
+        {stage === 'choose' && (
+          <div className="mt-4 flex flex-col gap-3" data-testid="skill-choose">
+            <p className="text-[14px] text-[var(--color-text-muted)] leading-relaxed">{t.skillRun.chooseIntro}</p>
+            <button
+              type="button"
+              onClick={() => begin(null)}
+              className="w-full text-left rounded-[var(--radius-lg)] p-4 border"
+              style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
+              data-testid="skill-start-free"
+            >
+              <span className="block text-[16px] font-medium text-[var(--color-text)]">{t.skillRun.chooseFree}</span>
+              <span className="block text-[13px] text-[var(--color-text-muted)] mt-0.5 leading-relaxed">{t.skillRun.chooseFreeSub}</span>
+            </button>
+            <div className="rounded-[var(--radius-lg)] p-4 border" style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)' }}>
+              <button type="button" onClick={() => setTimerOpts((v) => !v)} className="w-full text-left" aria-expanded={timerOpts} data-testid="skill-start-timer">
+                <span className="block text-[16px] font-medium text-[var(--color-text)]">{t.skillRun.chooseTimer}</span>
+                <span className="block text-[13px] text-[var(--color-text-muted)] mt-0.5 leading-relaxed">{t.skillRun.chooseTimerSub}</span>
+              </button>
+              {timerOpts && (
+                <div className="mt-3 animate-in">
+                  <div className="flex flex-wrap gap-2 justify-center">
+                    {TIMER_DURATIONS_MIN.map((min) => (
+                      <button
+                        key={min}
+                        type="button"
+                        onClick={() => begin(min)}
+                        className="px-4 py-2.5 rounded-full text-[14px] bg-[var(--color-surface-muted)] text-[var(--color-text)] hit44"
+                        data-testid={`skill-timer-${min}`}
+                      >
+                        {min < 60 ? t.bridges.timerMinutes.replace('{n}', String(min)) : t.bridges.timerHours.replace('{n}', String(min / 60 % 1 === 0 ? min / 60 : (min / 60).toFixed(1).replace('.', ',')))}
+                      </button>
+                    ))}
+                  </div>
+                  <CustomDurationInput onStart={begin} />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {stage === 'run' && (
           <>
             <div className="rounded-[var(--radius-xl)] py-7 my-4 text-center" style={{ background: `${typeof catColor === 'string' && catColor.startsWith('#') ? catColor : '#6fbf73'}14` }}>
-              <p className="text-[56px] font-light tabular-nums leading-none" style={{ color: catColor }} aria-live="off">
-                {formatTime(elapsedSec)}
+              <p className="text-[56px] font-light tabular-nums leading-none" style={{ color: catColor }} aria-live="off" data-testid="skill-clock">
+                {timerLeftSec != null ? formatTime(timerLeftSec) : formatTime(elapsedSec)}
               </p>
-              <p className="text-[12.5px] text-[var(--color-text-muted)] mt-3 px-6 leading-relaxed">{t.skillRun.runningHint}</p>
+              {timerTotalSec != null && (
+                <div className="mx-8 mt-4 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--color-border)' }} aria-hidden="true">
+                  <div className="h-full rounded-full" style={{ width: `${Math.min(100, (elapsedSec / timerTotalSec) * 100)}%`, background: catColor, transition: 'width 1s linear' }} />
+                </div>
+              )}
+              <p className="text-[12.5px] text-[var(--color-text-muted)] mt-3 px-6 leading-relaxed" data-testid="skill-run-hint">
+                {timerTotalSec == null ? t.skillRun.runningHint : timerLeftSec === 0 ? t.skillRun.timerUp : t.skillRun.timerHint}
+              </p>
             </div>
 
             <div className="mb-5">

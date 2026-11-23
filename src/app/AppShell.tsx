@@ -24,6 +24,7 @@ import { createKeyValueStore } from '../services/storage/keyValueStore';
  * this needs to fire exactly once, right after that transition, not
  * be tangled into the same flag the tour itself watches. */
 const aboutSeenStore = createKeyValueStore<boolean>('about-vmA-seen', false);
+import { beingsInviteDone } from '../features/onboarding/BeingsInvitePage';
 import { AppTourOverlay } from '../components/companion/AppTourOverlay';
 import { tourExtrasModeStore, tourIndexStore } from '../components/companion/tourData';
 import { useSettings } from '../state/SettingsContext';
@@ -393,11 +394,11 @@ export function AppShell() {
             tourExtrasModeStore.set(null);
             updateSettings({ tourActive: false });
             const pending = pendingLetterStore.get();
-            navigate(pending ? `/brief/importieren?d=${pending}` : '/');
+            navigate(pending ? `/brief/importieren?d=${pending}` : beingsInviteDone.get() ? '/' : '/willkommen/wesen');
           }}
           onPause={() => {
             updateSettings({ tourActive: false });
-            navigate('/');
+            navigate(beingsInviteDone.get() ? '/' : '/willkommen/wesen');
           }}
         />
       )}

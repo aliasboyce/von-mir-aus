@@ -1,6 +1,7 @@
 import { createKeyValueStore } from '../../services/storage/keyValueStore';
 import { createId } from '../../services/storage/repository';
 import type { CompanionCategory, CompanionLine, CompanionTrigger } from './companionRegistry';
+import { logCustomization } from '../../services/settingChangeLog';
 
 export interface CustomCompanionLine extends CompanionLine {
   /** Every custom line the person adds needs an honest source: a real
@@ -50,6 +51,7 @@ export function isDeactivated(id: string): boolean {
  * why getLines() in companionRegistry.ts filters against this set
  * directly rather than the management UI just hiding the row visually. */
 export function setLineActive(id: string, active: boolean): void {
+  logCustomization('Wesen-Texte angepasst', 'Companion texts adjusted', 'companion-lines');
   const state = read();
   const next = active ? state.deactivatedIds.filter((d) => d !== id) : [...new Set([...state.deactivatedIds, id])];
   store.set({ ...state, deactivatedIds: next });
@@ -69,17 +71,20 @@ export function addCustomLine(line: {
   timeOfDay?: CustomCompanionLine['timeOfDay'];
   frequency?: CustomCompanionLine['frequency'];
 }): void {
+  logCustomization('Wesen-Texte angepasst', 'Companion texts adjusted', 'companion-lines');
   const state = read();
   const newLine: CustomCompanionLine = { id: createId('custom-line'), ...line };
   store.set({ ...state, customLines: [...state.customLines, newLine] });
 }
 
 export function updateCustomLine(id: string, updates: Partial<Omit<CustomCompanionLine, 'id'>>): void {
+  logCustomization('Wesen-Texte angepasst', 'Companion texts adjusted', 'companion-lines');
   const state = read();
   store.set({ ...state, customLines: state.customLines.map((l) => (l.id === id ? { ...l, ...updates } : l)) });
 }
 
 export function removeCustomLine(id: string): void {
+  logCustomization('Wesen-Texte angepasst', 'Companion texts adjusted', 'companion-lines');
   const state = read();
   store.set({ ...state, customLines: state.customLines.filter((l) => l.id !== id) });
 }

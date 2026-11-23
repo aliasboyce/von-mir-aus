@@ -14,6 +14,7 @@ import { parkNotesRepo, type ParkNote, type SlipTarget, type WaitItem } from './
 import { attachNote, attachWaitItem, newSlip } from './slipAttach';
 import { dayKey } from '../calendar/calendarRepo';
 import { tomorrowDateKey } from './slipDelivery';
+import { fundusRepo } from './fundus/fundusRepo';
 
 export const SLIP_CALENDAR_CATEGORY_ID = 'cal_zettel';
 
@@ -121,6 +122,15 @@ export function AssignSheet({ text, source, note, waitItem, lang, onClose, onAss
     complete(L('Steht jetzt im Tagebuch.', 'Now in the diary.'));
   };
 
+  // In den Fundus: Text (und ein Foto des Zettels) wandert dorthin – ohne Kopie, das Foto bleibt erhalten
+  const toFundus = () => {
+    const now = new Date().toISOString();
+    const body = waitItem ? [waitItem.title, waitItem.need ? `${L('Bedürfnis', 'Need')}: ${waitItem.need}` : '', waitItem.note ?? ''].filter(Boolean).join('\n') : text;
+    fundusRepo.save({ id: createId('fund'), text: body, mediaId: note?.mediaId, createdAt: now, updatedAt: now });
+    if (note?.mediaId) parkNotesRepo.save({ ...note, mediaId: undefined });
+    complete(L('Liegt jetzt im Fundus.', 'Now in the Fundus.'));
+  };
+
   return (
     <Modal open onClose={onClose} title={L('Wohin damit?', 'Where does it go?')} subtitle={text.length > 90 ? `${text.slice(0, 89)}…` : text}>
       {step === 'choose' && (
@@ -138,6 +148,7 @@ export function AssignSheet({ text, source, note, waitItem, lang, onClose, onAss
           )}
           {(note || waitItem) && <button type="button" className={`${bigBtn} ${picked.includes('pin') ? '!border-[var(--color-primary)] !bg-[var(--color-primary-soft)]' : ''}`} onClick={() => go('pin')} data-testid="assign-pin"><span aria-hidden="true">📌</span><span><span className="block text-[15px]">{L('Als Zettel anheften …', 'Pin it as a slip …')}{picked.includes('pin') ? ' ✓' : ''}</span><span className="block text-[12.5px] text-[var(--color-text-muted)]">{L('An einen Termin, eine Person aus deinem Netz oder eine Mindmap – dort liegt er dann ganz oben', 'To an appointment, a person from your network or a mind map – it then lies at the very top there')}</span></span></button>}
           <button type="button" className={`${bigBtn} ${picked.includes('diary') ? '!border-[var(--color-primary)] !bg-[var(--color-primary-soft)]' : ''}`} onClick={() => go('diary')} data-testid="assign-diary"><span aria-hidden="true">📔</span><span><span className="block text-[15px]">{L('Ins Tagebuch schreiben', 'Write it into the diary')}{picked.includes('diary') ? ' ✓' : ''}</span><span className="block text-[12.5px] text-[var(--color-text-muted)]">{L('In ein Buch (Kategorie) deiner Wahl', 'Into a book (category) of your choice')}</span></span></button>
+          {!multi && <button type="button" className={bigBtn} onClick={toFundus} data-testid="assign-fundus"><span aria-hidden="true">🧺</span><span><span className="block text-[15px]">{L('In den Fundus legen', 'Put it in the Fundus')}</span><span className="block text-[12.5px] text-[var(--color-text-muted)]">{L('Zum Merken, ohne es jetzt einzuordnen – die Lupe findet es', 'To remember it without sorting it now – the magnifier finds it')}</span></span></button>}
           {!multi && onToWait && <button type="button" className={bigBtn} onClick={onToWait} data-testid="assign-wait"><span aria-hidden="true">🪑</span><span className="text-[15px]">{L('Ins Wartezimmer', 'To the waiting room')}</span></button>}
           {!multi && onPostfach && <button type="button" className={bigBtn} onClick={onPostfach} data-testid="assign-postfach"><span aria-hidden="true">✉️</span><span><span className="block text-[15px]">{L('Für morgen in mein Postfach fliegen lassen', 'Let it fly into my Postfach for tomorrow')}</span><span className="block text-[12.5px] text-[var(--color-text-muted)]">{L('Du bestimmst Tag und Uhrzeit – dann liegt er auf der Startseite', 'You choose day and time – then it lies on your start page')}</span></span></button>}
           {multi && (

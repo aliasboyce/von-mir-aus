@@ -398,18 +398,21 @@ button {
 
 /* Press feedback used across cards, chips, and rows app-wide */
 .press-feedback {
-  transition: transform 0.28s var(--ease-soft);
+  transition: scale 0.28s var(--ease-soft);
 }
 .press-feedback:active {
-  transform: scale(0.94);
+  scale: 0.94;
 }
 
 /* Deutlicheres Antippen (hooks/useTapPulse.ts): kurzes Eindrücken, Zurückfedern und ein auslaufender Ring */
+/* WICHTIG: bewusst die eigene Eigenschaft `scale` statt `transform` — ein transform in den
+ * Keyframes überschreibt das inline-transform positionierter Elemente (Wetter-Rad, Mindmap-Knoten,
+ * Zentrierung per translate(-50%,-50%)) und lässt sie beim Antippen wegspringen. */
 @keyframes tap-pulse {
-  0%   { transform: scale(1);    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 38%, transparent); }
-  28%  { transform: scale(0.93); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 30%, transparent); }
-  62%  { transform: scale(1.025); box-shadow: 0 0 0 11px color-mix(in srgb, var(--color-primary) 10%, transparent); }
-  100% { transform: scale(1);    box-shadow: 0 0 0 16px color-mix(in srgb, var(--color-primary) 0%, transparent); }
+  0%   { scale: 1;     box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 38%, transparent); }
+  28%  { scale: 0.93;  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 30%, transparent); }
+  62%  { scale: 1.025; box-shadow: 0 0 0 11px color-mix(in srgb, var(--color-primary) 10%, transparent); }
+  100% { scale: 1;     box-shadow: 0 0 0 16px color-mix(in srgb, var(--color-primary) 0%, transparent); }
 }
 .tap-pulse {
   animation: tap-pulse 0.5s var(--ease-soft);
@@ -1043,7 +1046,7 @@ button {
 .proj-glow { animation: proj-glow 2.6s ease-in-out infinite; }
 .proj-tile { transition: transform 260ms ease, box-shadow 320ms ease; }
 .proj-tile:hover { box-shadow: 0 0 0 5px color-mix(in srgb, var(--tile-c) 20%, transparent), 0 0 22px 4px color-mix(in srgb, var(--tile-c) 40%, transparent); }
-.proj-tile:active { transform: scale(0.9); }
+.proj-tile:active { scale: 0.9; }
 .proj-center-ring { animation: proj-ring 3.2s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .proj-pop, .proj-float, .proj-glow, .proj-center-ring { animation: none !important; }
@@ -1079,7 +1082,7 @@ button {
 }
 
 /* ── Schnellzugriff am Wesen (HomeShelf): leise schwebende Kiesel, passen sich jeder Palette an ── */
-.home-shelf { position: absolute; left: 0; right: 0; top: 0; height: 150px; pointer-events: none; } /* nur so hoch wie das Wesen – eine Sprechblase darunter liegt nie auf den Symbolen */
+.home-shelf { position: absolute; left: 0; right: 0; top: 0; height: 150px; pointer-events: none; z-index: 360; } /* über dem Wesen-Anker (z 355), sonst fängt dieser die Tipps auf Parkbox/Favoriten ab */ /* nur so hoch wie das Wesen – eine Sprechblase darunter liegt nie auf den Symbolen */
 .home-shelf__item {
   pointer-events: auto;
   position: absolute;

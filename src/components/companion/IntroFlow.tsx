@@ -12,6 +12,7 @@ import { useT } from '../../i18n';
 import { tourExtrasModeStore, tourIndexStore, tourStyleStore } from './tourData';
 import { ScopePicker } from '../../features/scope/ScopePicker';
 import { Eye, Hand } from 'lucide-react';
+import { beingsInviteDone } from '../../features/onboarding/BeingsInvitePage';
 import { InstallGuide } from '../shared/InstallGuide';
 import { TesterThanks } from '../shared/TesterThanks';
 import { isStandalone, TEST_PHASE } from '../../services/testSupport';
@@ -281,7 +282,7 @@ export function IntroFlow() {
           <Opt id="tour-choice-watch" icon={<Eye size={20} />} title={en ? 'Just watch' : 'Nur zuschauen'} sub={en ? 'Press play. The app goes through its functions on its own and shows them. You do not have to do anything.' : 'Auf Play drücken. Die App geht die Funktionen von allein durch und zeigt sie. Du musst nichts tun.'} onClick={() => startTour('watch')} />
           <Opt id="tour-choice-interactive" icon={<Hand size={20} />} title={en ? 'Try it out myself' : 'Selbst ausprobieren'} sub={en ? 'Step by step, with small tasks you do yourself.' : 'Schritt für Schritt, mit kleinen Aufgaben, die du selbst machst.'} onClick={() => startTour('interactive')} />
         </div>
-        <button type="button" onClick={() => { updateSettings({ introSeen: true }); navigate('/'); }} className="mt-6 text-[13px] text-[var(--color-text-faint)] underline underline-offset-2 py-1 self-center" data-testid="tour-choice-skip">
+        <button type="button" onClick={() => { updateSettings({ introSeen: true }); navigate(beingsInviteDone.get() ? '/' : '/willkommen/wesen'); }} className="mt-6 text-[13px] text-[var(--color-text-faint)] underline underline-offset-2 py-1 self-center" data-testid="tour-choice-skip">
           {en ? 'No tour, take me to the app' : 'Kein Rundgang, direkt zur App'}
         </button>
       </div>

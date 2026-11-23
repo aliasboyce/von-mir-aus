@@ -82,6 +82,8 @@ export const ALL_STORAGE_KEYS: string[] = [
   'scrapbook-last',
   'comm-cards',
   'routine-schedules',
+  'fundus-items',
+  'fundus-last-shown', 'beings-invite-done',
   'comm-cards-seeded',
   'status-cards',
   'status-cards-seeded',
@@ -144,6 +146,15 @@ export const ALL_STORAGE_KEYS: string[] = [
   'section-order-entdecken-ordnen',
   'section-order-grounding',
   'section-order-sicherheit',
+  'calendar-appointments',
+  'calendar-categories',
+  'calendar-categories-seeded',
+  'calendar-wishes',
+  'calendar-push-hint-seen',
+  'calendar-periods',
+  'calendar-bookmarks',
+  'calendar-reminder-rules',
+  'calendar-view',
 ];
 
 const NAMESPACE = 'innerpath';

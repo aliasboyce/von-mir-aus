@@ -3,6 +3,7 @@ import { createId } from '../../services/storage/repository';
 import { getOrderedKeys, setOrderedKeys } from '../../services/sectionOrder';
 import { GROUNDING_STEPS, type GroundingStepContent } from './groundingContent';
 import { OWN_TEXT_SOURCE } from './companionContentManagement';
+import { logCustomization } from '../../services/settingChangeLog';
 
 export interface CustomGroundingStep {
   id: string;
@@ -31,6 +32,7 @@ export function isGroundingStepActive(id: string): boolean {
 }
 
 export function setGroundingStepActive(id: string, active: boolean): void {
+  logCustomization('Orientierung angepasst', 'Orientation adjusted', 'grounding');
   const state = read();
   const next = active ? state.deactivatedIds.filter((d) => d !== id) : [...new Set([...state.deactivatedIds, id])];
   store.set({ ...state, deactivatedIds: next });
@@ -41,17 +43,20 @@ export function getCustomGroundingSteps(): CustomGroundingStep[] {
 }
 
 export function addCustomGroundingStep(step: { text: string; textEn: string; hasInput: boolean; source: string }): void {
+  logCustomization('Orientierung angepasst', 'Orientation adjusted', 'grounding');
   const state = read();
   const newStep: CustomGroundingStep = { id: createId('grounding-step'), ...step };
   store.set({ ...state, customSteps: [...state.customSteps, newStep] });
 }
 
 export function updateCustomGroundingStep(id: string, updates: Partial<Omit<CustomGroundingStep, 'id'>>): void {
+  logCustomization('Orientierung angepasst', 'Orientation adjusted', 'grounding');
   const state = read();
   store.set({ ...state, customSteps: state.customSteps.map((s) => (s.id === id ? { ...s, ...updates } : s)) });
 }
 
 export function removeCustomGroundingStep(id: string): void {
+  logCustomization('Orientierung angepasst', 'Orientation adjusted', 'grounding');
   const state = read();
   store.set({ ...state, customSteps: state.customSteps.filter((s) => s.id !== id) });
 }
@@ -62,6 +67,7 @@ export function removeCustomGroundingStep(id: string): void {
  * inserted as a block right before the closing line, and can be moved
  * up/down only relative to each other. */
 export function moveCustomGroundingStep(id: string, direction: 'up' | 'down'): void {
+  logCustomization('Orientierung angepasst', 'Orientation adjusted', 'grounding');
   const state = read();
   const idx = state.customSteps.findIndex((s) => s.id === id);
   if (idx === -1) return;
@@ -79,6 +85,7 @@ export function moveCustomGroundingStep(id: string, direction: 'up' | 'down'): v
  * unlike the sensory steps, which the person may genuinely want in
  * their own preferred order, e.g. sound before sight). */
 export function moveBuiltinGroundingStep(id: string, direction: 'up' | 'down'): void {
+  logCustomization('Orientierung angepasst', 'Orientation adjusted', 'grounding');
   const middleIds = GROUNDING_STEPS.filter((s) => s.id !== 'intro' && s.id !== 'closing').map((s) => s.id);
   const order = getOrderedKeys('grounding', middleIds);
   const idx = order.indexOf(id);

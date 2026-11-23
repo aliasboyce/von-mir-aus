@@ -10,7 +10,8 @@ import { projectsRepo, emojiOf } from '../projects/projectModel';
 import { PROJECT_CATEGORY_ID } from '../projects/projectCalendar';
 import { routineSchedulesRepo, type SchedulePattern } from '../routines/routineSchedule';
 import { SchedulePicker, TimeQuick } from '../routines/SchedulePicker';
-import { appointmentsRepo, calendarCategoriesRepo, dayKey, type Appointment } from './calendarRepo';
+import { appointmentsRepo, calendarCategoriesRepo, dayKey, getReminderRules, reminderOffsets, withReminders, type Appointment } from './calendarRepo';
+import { OffsetChips } from './OffsetChips';
 
 export const ROUTINE_CATEGORY_ID = 'cal_routinen';
 
@@ -51,7 +52,7 @@ export function PlanSheet({ kind, day, existing, onClose, onSaved }: { kind: 'ro
   const [refId, setRefId] = useState<string | undefined>(existing?.plan?.refId ?? (options.length === 1 ? options[0].id : undefined));
   const [date, setDate] = useState(existing?.date ?? day);
   const [time, setTime] = useState(existing?.time ?? (kind === 'routine' ? '08:00' : '10:00'));
-  const [reminder, setReminder] = useState<number | null>(existing ? existing.reminderMinutes ?? null : null);
+  const [reminders, setReminders] = useState<number[]>(() => (existing ? reminderOffsets(existing) : (() => { const r = getReminderRules().appointments; return r.enabled ? r.offsets : []; })()));
   const [repeat, setRepeat] = useState<Repeat>('once');
   const [pattern, setPattern] = useState<SchedulePattern>({ kind: 'daily' });
   const [remindHome, setRemindHome] = useState(true);
@@ -70,11 +71,11 @@ export function PlanSheet({ kind, day, existing, onClose, onSaved }: { kind: 'ro
       time,
       categoryId: cat,
       plan: { kind, refId: chosen.id },
-      reminderMinutes: reminder,
       reminderDeliveredAt: existing && existing.date === d && existing.time === time ? existing.reminderDeliveredAt : undefined,
       // keine „Wie war dein Termin?“-Nachfrage für eingeplante Routinen / Projekte
       followUpDeliveredAt: existing?.followUpDeliveredAt ?? now,
       updatedAt: now,
+      ...withReminders({}, reminders),
     });
     let first: Appointment;
     if (!existing && kind === 'routine' && repeat === 'rule') {
@@ -129,16 +130,10 @@ export function PlanSheet({ kind, day, existing, onClose, onSaved }: { kind: 'ro
               <label className="block"><span className={lbl}>{L('Uhrzeit', 'Time')}</span><input type="time" className="input" value={time} onChange={(e) => setTime(e.target.value)} data-testid="plan-time" /></label>
             </div>
             {kind === 'routine' && <TimeQuick time={time} onChange={setTime} />}
-            <label className="block">
+            <div data-testid="plan-reminder">
               <span className={lbl}>{L('Erinnerung (ins Postfach)', 'Reminder (to the Postfach)')}</span>
-              <select className="input" value={reminder === null ? 'none' : String(reminder)} onChange={(e) => setReminder(e.target.value === 'none' ? null : Number(e.target.value))} data-testid="plan-reminder">
-                <option value="none">{L('Keine', 'None')}</option>
-                <option value="0">{L('Zur Uhrzeit', 'At the time')}</option>
-                <option value="15">{L('15 Minuten vorher', '15 minutes before')}</option>
-                <option value="60">{L('1 Stunde vorher', '1 hour before')}</option>
-                <option value="1440">{L('1 Tag vorher', '1 day before')}</option>
-              </select>
-            </label>
+              <OffsetChips value={reminders} onChange={setReminders} lang={lang} />
+            </div>
             {!existing && (
               <div>
                 <span className={lbl}>{L('Wie oft?', 'How often?')}</span>

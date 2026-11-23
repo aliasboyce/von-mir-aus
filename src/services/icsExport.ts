@@ -1,5 +1,5 @@
 import type { Appointment, CalendarCategory } from '../features/calendar/calendarRepo';
-import { startOf, carryNotesFor } from '../features/calendar/calendarRepo';
+import { startOf, carryNotesFor, reminderOffsets } from '../features/calendar/calendarRepo';
 
 /**
  * "Echte Erinnerungen auch bei geschlossener App": without a server the app
@@ -77,7 +77,7 @@ export function buildAppointmentsIcs(appointments: Appointment[], categories: Ca
         `SUMMARY:${esc(who && !a.title.includes(who) ? `${a.title} · ${who}` : a.title)}`,
         ...(desc ? [`DESCRIPTION:${esc(desc)}`] : []),
         ...(cat ? [`CATEGORIES:${esc(cat.label)}`] : []),
-        ...(a.reminderMinutes != null ? alarm(a.reminderMinutes, a.title) : []),
+        ...reminderOffsets(a).flatMap((m) => alarm(m, a.title)),
         'END:VEVENT',
       ];
     });

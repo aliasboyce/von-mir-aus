@@ -7,7 +7,8 @@ import { useT } from '../../i18n';
 import { createId } from '../../services/storage/repository';
 import { networkRepo } from '../safetyNet/networkRepo';
 import { PersonAvatar } from './PersonAvatar';
-import { appointmentsRepo, calendarCategoriesRepo, pushHintSeenStore, type Appointment } from './calendarRepo';
+import { appointmentsRepo, calendarCategoriesRepo, getReminderRules, pushHintSeenStore, reminderOffsets, withReminders, type Appointment } from './calendarRepo';
+import { OffsetChips } from './OffsetChips';
 import { PushHintModal } from './PushHintModal';
 import { applyCalendarChange } from '../projects/projectCalendar';
 
@@ -53,7 +54,11 @@ export function AppointmentFormModal({ open, appointment, defaults, onClose, onS
   const [categoryId, setCategoryId] = useState<string | undefined>(appointment?.categoryId ?? defaults?.categoryId);
   const [personId, setPersonId] = useState<string | undefined>(appointment?.personId ?? defaults?.personId);
   const [note, setNote] = useState(appointment?.note ?? defaults?.note ?? '');
-  const [reminder, setReminder] = useState<number | null>(appointment ? appointment.reminderMinutes ?? null : 15);
+  const [reminders, setReminders] = useState<number[]>(() => {
+    if (appointment) return reminderOffsets(appointment);
+    const rule = getReminderRules().appointments;
+    return rule.enabled ? rule.offsets : [];
+  });
   const [hintOpen, setHintOpen] = useState(false);
   const [pending, setPending] = useState<Appointment | null>(null);
 
@@ -81,7 +86,7 @@ export function AppointmentFormModal({ open, appointment, defaults, onClose, onS
     const now = new Date().toISOString();
     const base = appointment;
     const timeChanged = base && (base.date !== date || base.time !== time);
-    const saved: Appointment = {
+    const saved: Appointment = withReminders({
       id: base?.id ?? createId('appt'),
       title: effectiveTitle,
       date,
@@ -89,7 +94,8 @@ export function AppointmentFormModal({ open, appointment, defaults, onClose, onS
       categoryId,
       personId,
       note: note.trim() || undefined,
-      reminderMinutes: reminder,
+      reminderMinutes: null,
+      remindersDelivered: base?.remindersDelivered,
       // A moved appointment gets its reminder / follow-up again.
       reminderDeliveredAt: timeChanged ? undefined : base?.reminderDeliveredAt,
       followUpDeliveredAt: timeChanged ? undefined : base?.followUpDeliveredAt,
@@ -99,7 +105,7 @@ export function AppointmentFormModal({ open, appointment, defaults, onClose, onS
       previousAppointmentId: base?.previousAppointmentId ?? defaults?.previousAppointmentId,
       createdAt: base?.createdAt ?? now,
       updatedAt: now,
-    };
+    }, reminders);
     // First appointment with a reminder: say once, clearly, that reminders
     // only show inside the app.
     if (!pushHintSeenStore.get()) {
@@ -184,16 +190,11 @@ export function AppointmentFormModal({ open, appointment, defaults, onClose, onS
             <textarea className="input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
 
-          <Field label={t.calendar.reminderLabel}>
-            <select className="input" value={reminder === null ? 'none' : String(reminder)} onChange={(e) => setReminder(e.target.value === 'none' ? null : Number(e.target.value))}>
-              <option value="none">{t.calendar.reminderNone}</option>
-              <option value="0">{t.calendar.reminderAtTime}</option>
-              <option value="15">{t.calendar.reminder15}</option>
-              <option value="60">{t.calendar.reminder60}</option>
-              <option value="1440">{t.calendar.reminder1440}</option>
-            </select>
-            <span className="text-[11.5px] text-[var(--color-text-faint)]">{t.calendar.pushHintInline}</span>
-          </Field>
+          <div className="flex flex-col gap-1.5" data-testid="appt-reminders">
+            <span className="text-[13px] font-medium text-[var(--color-text-muted)]">{t.calendar.reminderLabel}</span>
+            <OffsetChips value={reminders} onChange={setReminders} lang={uiLang === 'en' ? 'en' : 'de'} />
+            <span className="text-[11.5px] text-[var(--color-text-faint)]">{reminders.length === 0 ? t.calendar.reminderNone : ''} {t.calendar.pushHintInline}</span>
+          </div>
           </>)}
 
           <div className="flex gap-2 mt-1">

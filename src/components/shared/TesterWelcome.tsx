@@ -15,7 +15,7 @@ export const TESTER_WELCOME = {
     howTitle: 'Wo und wie kannst du etwas melden?',
     how: [
       { icon: '💬', h: 'Kurz zwischendurch', t: 'Tippe aufs Wesen → „Das Wesen“ → „Kurz was an Boycie melden“. Ein Satz, fertig.' },
-      { icon: '📝', h: 'Ausführlich', t: 'Der lange Bogen (anonym, ca. 1 Minute, alles freiwillig):' },
+      { icon: '📝', h: 'Ausführlich', t: 'Der lange Bogen (anonym, alles freiwillig):' },
       { icon: '🔁', h: 'Immer wieder findbar', t: 'Einstellungen → Hilfe & Über → Test-Version.' },
     ],
     cta: 'Zum langen Bogen',
@@ -32,7 +32,7 @@ export const TESTER_WELCOME = {
     howTitle: 'Where and how can you report something?',
     how: [
       { icon: '💬', h: 'Quickly, in between', t: 'Tap the companion → “The Wesen” → “Quick note to Boycie”. One sentence, done.' },
-      { icon: '📝', h: 'In detail', t: 'The long form (anonymous, about 1 minute, everything optional):' },
+      { icon: '📝', h: 'In detail', t: 'The long form (anonymous, everything optional):' },
       { icon: '🔁', h: 'Always findable', t: 'Settings → Help & about → Test version.' },
     ],
     cta: 'Open the long form',

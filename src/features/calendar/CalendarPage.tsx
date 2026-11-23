@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { buildAppointmentsIcs } from '../../services/icsExport';
 import { deliverTextFile } from '../../services/fileShare';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Maximize2, Plus, Tag, ListOrdered, Check, X, CalendarPlus, CalendarDays, Sprout, FolderKanban, Info, Play, ArrowRight } from 'lucide-react';
+import { Maximize2, Plus, Tag, ListOrdered, Check, X, CalendarPlus, CalendarDays, Sprout, FolderKanban, Info, Play, ArrowRight, Bell, Bookmark as BookmarkIcon, Palmtree } from 'lucide-react';
 import { TopBar } from '../../components/navigation/TopBar';
 import { HelpButton } from '../../components/navigation/HelpButton';
 import { MoreMenu } from '../../components/ui/MoreMenu';
@@ -19,13 +19,23 @@ import { useL } from '../projects/useL';
 import { SlipsHere } from '../parkbox/SlipsHere';
 import { PushHintModal } from './PushHintModal';
 import { DayFullView } from './DayFullView';
+import { CalendarMonthView } from './CalendarMonthView';
+import { PeriodSheet, periodDayInfo, periodMeta } from './PeriodSheet';
+import { BookmarkSheet } from './BookmarkSheet';
+import { ReminderSheet } from './ReminderSheet';
+import { ReminderMark } from './ReminderMark';
 import { ScheduleEditSheet } from '../routines/ScheduleEditSheet';
 import { describePattern, markHandled, schedulesOnDay, type RoutineSchedule } from '../routines/routineSchedule';
 import { routinesRepo } from '../routines/routinesRepo';
 import {
   appointmentsOnDay,
   appointmentsRepo,
+  bookmarksOnDay,
   calendarCategoriesRepo,
+  calendarPeriodsRepo,
+  calendarViewStore,
+  offsetLabel,
+  periodsOnDay,
   carryNotesFor,
   dayKey,
   nextSevenDays,
@@ -34,8 +44,13 @@ import {
   seedCalendarCategoriesIfEmpty,
   wishesOnDay,
   wishesRepo,
+  wishIntentsOf,
   type Appointment,
+  type CalendarBookmark,
+  type CalendarPeriod,
+  type WishIntent,
 } from './calendarRepo';
+import { IntentBadges, IntentPicker } from './wishIntents';
 
 seedCalendarCategoriesIfEmpty();
 
@@ -72,7 +87,17 @@ export function CalendarPage() {
   const [dayFull, setDayFull] = useState(false);
   const [schedEdit, setSchedEdit] = useState<RoutineSchedule | null>(null);
   const [wishText, setWishText] = useState('');
-  const [wishIntent, setWishIntent] = useState<'will' | 'soll' | undefined>(undefined);
+  const [wishIntents, setWishIntents_] = useState<WishIntent[]>([]);
+  const [intentEditId, setIntentEditId] = useState<string | null>(null);
+  const [view, setViewState] = useState<'woche' | 'monat' | 'jahr'>(() => calendarViewStore.get());
+  const setView = (v: 'woche' | 'monat' | 'jahr') => { setViewState(v); calendarViewStore.set(v); };
+  const periodParam = searchParams.get('zeitraum');
+  const [periodSheet, setPeriodSheet] = useState<{ existing?: CalendarPeriod; pdf?: boolean } | null>(() => {
+    const ex = periodParam ? calendarPeriodsRepo.getById(periodParam) : undefined;
+    return ex ? { existing: ex, pdf: true } : null;
+  });
+  const [bookmarkSheet, setBookmarkSheet] = useState<{ existing?: CalendarBookmark } | null>(null);
+  const [remindersOpen, setRemindersOpen] = useState(false);
   const [wishHintOpen, setWishHintOpen] = useState(false);
   const [pendingWish, setPendingWish] = useState<string | null>(null);
 
@@ -83,9 +108,11 @@ export function CalendarPage() {
   const colorOf = (a: Appointment) => categories.find((c) => c.id === a.categoryId)?.color ?? 'var(--color-text-faint)';
   const dayAppointments = appointmentsOnDay(selected);
   const daySchedules = schedulesOnDay(selected);
-  type TItem = { time: string; a?: Appointment; s?: RoutineSchedule };
-  const timeline: TItem[] = [...dayAppointments.map((a) => ({ time: a.time, a })), ...daySchedules.map((s) => ({ time: s.time, s }))].sort((x, y) => x.time.localeCompare(y.time));
+  const dayBookmarks = bookmarksOnDay(selected);
+  type TItem = { time: string; a?: Appointment; s?: RoutineSchedule; b?: CalendarBookmark };
+  const timeline: TItem[] = [...dayAppointments.map((a) => ({ time: a.time, a })), ...daySchedules.map((s) => ({ time: s.time, s })), ...dayBookmarks.map((b) => ({ time: b.time, b }))].sort((x, y) => x.time.localeCompare(y.time));
   const dayWishes = wishesOnDay(selected);
+  const dayPeriods = periodsOnDay(selected);
 
   async function exportIcs() {
     const all = appointmentsRepo.getAll();
@@ -110,9 +137,9 @@ export function CalendarPage() {
   }
 
   function saveWish(text: string) {
-    wishesRepo.save({ id: createId('wish'), day: selected, text, done: false, intent: wishIntent, createdAt: new Date().toISOString() });
+    wishesRepo.save({ id: createId('wish'), day: selected, text, done: false, intents: wishIntents, createdAt: new Date().toISOString() });
     setWishText('');
-    setWishIntent(undefined);
+    setWishIntents_([]);
     refresh();
   }
   function addWish() {
@@ -138,9 +165,9 @@ export function CalendarPage() {
     if (w) wishesRepo.save({ ...w, done: !w.done });
     refresh();
   }
-  function cycleIntent(id: string) {
+  function setWishIntents(id: string, v: WishIntent[]) {
     const w = wishesRepo.getById(id);
-    if (w) wishesRepo.save({ ...w, intent: w.intent === undefined ? 'will' : w.intent === 'will' ? 'soll' : undefined });
+    if (w) wishesRepo.save({ ...w, intents: v, intent: undefined });
     refresh();
   }
   function removeWish(id: string) {
@@ -155,17 +182,29 @@ export function CalendarPage() {
           <HelpButton helpKey="kalender" />
           <MoreMenu testId="cal-menu" items={[
             { id: 'overview', label: t.calendar.overview, hint: L('Alle Termine, auch spätere und vergangene', 'All appointments, also later and past ones'), icon: <ListOrdered size={17} />, onClick: () => navigate('/kalender/uebersicht') },
+            { id: 'reminders', label: L('Erinnerungen', 'Reminders'), hint: L('Regeln und einzelne Erinnerungen bearbeiten', 'Edit rules and single reminders'), icon: <Bell size={17} />, onClick: () => setRemindersOpen(true) },
             { id: 'categories', label: t.calendar.categories, hint: L('Eigene Kategorien und Farben', 'Own categories and colours'), icon: <Tag size={17} />, onClick: () => setCategoriesOpen(true) },
             { id: 'ics', label: t.calendar.icsButton, hint: L('Termine in den Kalender des Handys', 'Appointments into the phone’s calendar'), icon: <CalendarPlus size={17} />, divider: true, onClick: () => setInfo('ics') },
-            { id: 'intent', label: L('Was heißt „will ich / soll ich“?', 'What does “I want to / I should” mean?'), icon: <Info size={17} />, onClick: () => setInfo('intent') },
+            { id: 'intent', label: L('Was heißen „will ich“, „kann ich“, „soll ich“ …?', 'What do “I want to”, “I can”, “I should” … mean?'), icon: <Info size={17} />, onClick: () => setInfo('intent') },
           ]} />
         </div>
       } />
       <div className="px-5 pb-12">
         <h1 className="text-[24px] mb-1">{t.calendar.title}</h1>
-        <p className="text-[14px] text-[var(--color-text-muted)] mb-7">{t.calendar.subtitle}</p>
+        <p className="text-[14px] text-[var(--color-text-muted)] mb-4">{view === 'woche' ? t.calendar.subtitle : L('Alles auf einen Blick – tippe einen Tag an, darunter siehst du ihn.', 'Everything at a glance – tap a day to see it below.')}</p>
+        <div className="flex gap-1.5 mb-5" role="group" aria-label={L('Ansicht', 'View')} data-testid="cal-view-toggle">
+          {([['woche', L('7 Tage', '7 days')], ['monat', L('Monat', 'Month')], ['jahr', L('Jahr', 'Year')]] as const).map(([k, label]) => (
+            <button key={k} type="button" onClick={() => setView(k)} aria-pressed={view === k} className="flex-1 rounded-full min-h-[40px] text-[13.5px] border" style={view === k ? { background: 'var(--color-primary)', borderColor: 'var(--color-primary)', color: '#fff' } : { borderColor: 'var(--color-border-strong)', color: 'var(--color-text-muted)' }} data-testid={`cal-view-${k}`}>{label}</button>
+          ))}
+        </div>
 
-        <div className="grid grid-cols-4 gap-2.5 mb-3">
+        {view !== 'woche' && (
+          <div className="mb-3">
+            <CalendarMonthView key={view} mode={view} selected={selected} todayKey={todayKey} version={version} onSelect={(k) => setSelected(k)} />
+            <button onClick={openNew} className="mt-2 flex items-center gap-1.5 text-[13.5px] text-[var(--color-primary)] hit44" data-testid="cal-plus-month"><Plus size={15} /> {t.calendar.addAppointment}</button>
+          </div>
+        )}
+        {view === 'woche' && <div className="grid grid-cols-4 gap-2.5 mb-3">
           {days.map((d, i) => {
             const key = dayKey(d);
             const isToday = i === 0;
@@ -183,6 +222,7 @@ export function CalendarPage() {
                 style={{
                   background: isSelected ? 'var(--color-primary-soft)' : 'var(--color-surface)',
                   border: isToday ? '2.5px solid var(--color-primary)' : '1px solid var(--color-border)',
+                  boxShadow: periodsOnDay(key)[0] ? `inset 0 4px 0 ${periodsOnDay(key)[0].color ?? periodMeta(periodsOnDay(key)[0].kind).color}` : undefined,
                 }}
               >
                 <span className="text-[10.5px] uppercase tracking-wide text-[var(--color-text-faint)] leading-none mt-0.5">{d.toLocaleDateString(locale, { weekday: 'short' })}</span>
@@ -217,7 +257,7 @@ export function CalendarPage() {
             <Plus size={22} />
             <span className="text-[11px]">{t.calendar.addShort}</span>
           </button>
-        </div>
+        </div>}
 
         <div className="mb-6" />
 
@@ -230,9 +270,44 @@ export function CalendarPage() {
           <button type="button" onClick={() => setDayFull(true)} className="flex items-center gap-1.5 px-3 min-h-[44px] rounded-full border border-[var(--color-border-strong)] text-[13px] text-[var(--color-text-muted)] shrink-0" data-testid="cal-day-big"><Maximize2 size={15} />{L('Tag groß', 'Day large')}</button>
         </div>
 
+        {dayPeriods.length > 0 && (
+          <div className="flex flex-col gap-2 mb-3" data-testid="day-periods">
+            {dayPeriods.map((p) => {
+              const m = periodMeta(p.kind);
+              const info = periodDayInfo(p, selected);
+              return (
+                <button key={p.id} type="button" onClick={() => setPeriodSheet({ existing: p })} className="w-full text-left flex items-center gap-3 rounded-[22px] p-3.5" style={{ background: `${p.color ?? m.color}1f`, border: `2px solid ${p.color ?? m.color}` }} data-testid="period-card">
+                  <span className="w-11 h-11 rounded-full flex items-center justify-center text-[22px] shrink-0" style={{ background: `${p.color ?? m.color}40` }} aria-hidden>{m.emoji}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11.5px] text-[var(--color-text-muted)]">{lang === 'en' ? m.en : m.de}{info ? ` · ${L(`Tag ${info.n} von ${info.total}`, `day ${info.n} of ${info.total}`)}` : ''}</span>
+                    <span className="block text-[15.5px] leading-snug">{p.title}</span>
+                    {p.note && <span className="block text-[12.5px] text-[var(--color-text-muted)] truncate">{p.note}</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <div className="flex flex-col gap-2.5 mb-3">
           {timeline.length === 0 && <p className="text-[13px] text-[var(--color-text-faint)]">{t.calendar.nothingToday}</p>}
           {timeline.map((it) => {
+            if (it.b) {
+              const bm = it.b;
+              return (
+                <div key={`b-${bm.id}`} className="flex items-stretch rounded-[22px] overflow-hidden" style={{ background: 'var(--color-surface-muted)', border: '2px dotted var(--color-primary)' }} data-testid="bm-card">
+                  <button onClick={() => setBookmarkSheet({ existing: bm })} className="flex-1 min-w-0 text-left flex items-center gap-3 p-3.5" data-testid="bm-card-edit" aria-label={L('Lesezeichen ändern', 'Edit bookmark')}>
+                    <span className="w-11 h-11 rounded-full flex items-center justify-center text-[22px] shrink-0 bg-[var(--color-primary-soft)]" aria-hidden>{bm.emoji ?? '🔖'}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[11.5px] tabular-nums text-[var(--color-text-muted)]">🔖 {L('Lesezeichen', 'Bookmark')} · {bm.time}{bm.remind != null ? ` · 🔔 ${offsetLabel(bm.remind, lang)}` : ''}</span>
+                      <span className="block text-[15.5px] text-[var(--color-text)] leading-snug">{bm.title}</span>
+                      {bm.note && <span className="block text-[12.5px] text-[var(--color-text-muted)]">{bm.note}</span>}
+                    </span>
+                  </button>
+                  <button onClick={() => navigate(bm.path)} className="shrink-0 w-[76px] flex flex-col items-center justify-center gap-0.5 text-[12px] bg-[var(--color-primary-soft)]" data-testid="bm-card-go"><ArrowRight size={18} />{L('Öffnen', 'Open')}</button>
+                </div>
+              );
+            }
             if (it.s) {
               const sc = it.s;
               const r = routinesRepo.getById(sc.routineId);
@@ -260,7 +335,7 @@ export function CalendarPage() {
                   <button onClick={() => openEdit(a)} className="flex-1 min-w-0 text-left flex items-center gap-3 p-3.5" data-testid="plan-card-edit">
                     <span className="w-11 h-11 rounded-full flex items-center justify-center text-[22px] shrink-0" style={{ background: `${pi.color}40` }} aria-hidden>{pi.emoji}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[11.5px] tabular-nums" style={{ color: pi.color, filter: 'brightness(0.8)' }}>{pi.label === 'Routine' ? L('Routine', 'Routine') : L('Projekt', 'Project')} · {a.time}</span>
+                      <span className="block text-[11.5px] tabular-nums" style={{ color: pi.color, filter: 'brightness(0.8)' }}>{pi.label === 'Routine' ? L('Routine', 'Routine') : L('Projekt', 'Project')} · {a.time}<ReminderMark a={a} lang={lang} /></span>
                       <span className="block text-[15.5px] text-[var(--color-text)] leading-snug">{a.title}</span>
                     </span>
                   </button>
@@ -280,6 +355,7 @@ export function CalendarPage() {
                 <p className="text-[12px] tabular-nums text-[var(--color-text-faint)]">
                   {a.time}{a.endTime ? `–${a.endTime}` : ''}
                   {categories.find((c) => c.id === a.categoryId) && <span style={{ color: colorOf(a) }}> · {categories.find((c) => c.id === a.categoryId)!.label}</span>}
+                  <ReminderMark a={a} lang={lang} />
                 </p>
                 <p className="text-[15px] text-[var(--color-text)] mb-1">{a.title}</p>
                 {person && (
@@ -313,54 +389,43 @@ export function CalendarPage() {
         <div className="rounded-[var(--radius-lg)] p-4" style={{ background: 'var(--color-surface-muted)' }}>
           <p className="text-[14px] font-medium text-[var(--color-text)] mb-1">{t.calendar.wishesTitle}</p>
           <p className="text-[11.5px] text-[var(--color-text-faint)] mb-3">{t.calendar.wishBodyCheck}</p>
-          <div className="flex flex-col gap-1.5 mb-3">
+          <div className="flex flex-col gap-2.5 mb-3">
             {dayWishes.map((w) => (
-              <div key={w.id} className="flex items-center gap-2.5 flex-wrap">
-                <button
-                  onClick={() => toggleWish(w.id)}
-                  aria-pressed={w.done}
-                  className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
-                  style={w.done ? { background: 'var(--color-text-faint)', color: '#fff' } : { border: '1.5px solid var(--color-primary)' }}
-                >
-                  {w.done && <Check size={14} />}
-                </button>
-                <span className="flex-1 text-[14px]" style={{ color: w.done ? 'var(--color-text-faint)' : 'var(--color-text)', opacity: w.done ? 0.75 : 1, textDecoration: w.done ? 'line-through' : 'none' }}>
-                  {w.text}
-                </span>
-                {/* one single tag per entry: tap to cycle  –  will ich  →  soll ich  →  – */}
-                <button
-                  onClick={() => cycleIntent(w.id)}
-                  aria-label={t.calendar.intentCycleLabel}
-                  className="rounded-full px-2.5 py-0.5 text-[11px] border flex-shrink-0"
-                  style={
-                    w.intent === 'will'
-                      ? { background: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)', color: 'var(--color-primary)' }
-                      : w.intent === 'soll'
-                        ? { background: 'var(--color-surface)', borderColor: 'var(--color-accent-clay)', color: 'var(--color-accent-clay)' }
-                        : { borderColor: 'var(--color-border)', color: 'var(--color-text-faint)', borderStyle: 'dashed' }
-                  }
-                >
-                  {w.intent === 'will' ? t.calendar.intentWill : w.intent === 'soll' ? t.calendar.intentSoll : t.calendar.intentUnset}
-                </button>
-                <button onClick={() => removeWish(w.id)} aria-label={t.calendar.wishDelete} className="p-1 text-[var(--color-text-faint)] hit44">
-                  <X size={14} />
-                </button>
+              <div key={w.id} className="rounded-[var(--radius-md)] p-2.5" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }} data-testid="wish-card">
+                <div className="flex items-center gap-2.5">
+                  <button
+                    onClick={() => toggleWish(w.id)}
+                    aria-pressed={w.done}
+                    aria-label={w.text}
+                    className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
+                    style={w.done ? { background: 'var(--color-text-faint)', color: '#fff' } : { border: '1.5px solid var(--color-primary)' }}
+                  >
+                    {w.done && <Check size={15} />}
+                  </button>
+                  <span className="flex-1 text-[15px]" style={{ color: w.done ? 'var(--color-text-faint)' : 'var(--color-text)', opacity: w.done ? 0.75 : 1, textDecoration: w.done ? 'line-through' : 'none' }}>
+                    {w.text}
+                  </span>
+                  <button onClick={() => removeWish(w.id)} aria-label={t.calendar.wishDelete} className="p-1 text-[var(--color-text-faint)] hit44">
+                    <X size={14} />
+                  </button>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap mt-2 pl-[38px]">
+                  <IntentBadges wish={w} lang={lang} />
+                  <button onClick={() => setIntentEditId(intentEditId === w.id ? null : w.id)} aria-expanded={intentEditId === w.id} className="rounded-full px-2.5 py-0.5 text-[11.5px] border border-dashed border-[var(--color-border-strong)] text-[var(--color-text-muted)] min-h-[30px]" data-testid="wish-intent-edit">
+                    {wishIntentsOf(w).length === 0 ? L('＋ will / kann / soll …', '＋ want / can / should …') : L('ändern', 'change')}
+                  </button>
+                </div>
+                {intentEditId === w.id && (
+                  <div className="mt-2 pl-[38px]">
+                    <IntentPicker value={wishIntentsOf(w)} lang={lang} onChange={(v) => setWishIntents(w.id, v)} />
+                  </div>
+                )}
               </div>
             ))}
           </div>
-          <div className="flex items-center gap-1.5 mb-2 flex-wrap">
-            <span className="text-[11.5px] text-[var(--color-text-faint)]">{t.calendar.intentFormLabel}</span>
-            {(['will', 'soll'] as const).map((k) => (
-              <button
-                key={k}
-                onClick={() => setWishIntent(wishIntent === k ? undefined : k)}
-                aria-pressed={wishIntent === k}
-                className="rounded-full px-2.5 py-0.5 text-[11px] border"
-                style={wishIntent === k ? { background: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)', color: 'var(--color-primary)' } : { borderColor: 'var(--color-border)', color: 'var(--color-text-faint)' }}
-              >
-                {k === 'will' ? t.calendar.intentWill : t.calendar.intentSoll}
-              </button>
-            ))}
+          <div className="mb-2">
+            <span className="block text-[11.5px] text-[var(--color-text-faint)] mb-1.5">{L('Wie ist das für dich? (mehrere möglich, alles freiwillig)', 'How is it for you? (several possible, all optional)')}</span>
+            <IntentPicker value={wishIntents} lang={lang} onChange={setWishIntents_} />
           </div>
           <div className="flex gap-2">
             <input className="input flex-1" value={wishText} onChange={(e) => setWishText(e.target.value)} placeholder={t.calendar.wishPlaceholder} onKeyDown={(e) => e.key === 'Enter' && addWish()} />
@@ -383,7 +448,7 @@ export function CalendarPage() {
         onSaved={(a) => {
           setFormOpen(false);
           if (newWithPerson) setSearchParams({}, { replace: true });
-          if (a.date >= todayKey && days.some((d) => dayKey(d) === a.date)) setSelected(a.date);
+          if (view !== 'woche' || (a.date >= todayKey && days.some((d) => dayKey(d) === a.date))) setSelected(a.date);
           refresh();
         }}
         onDeleted={() => {
@@ -406,18 +471,29 @@ export function CalendarPage() {
               <FolderKanban size={22} className="shrink-0" style={{ color: '#2f6f7e' }} />
               <span><span className="block text-[15.5px] text-[var(--color-text)]">{L('Projekt einplanen', 'Plan a project')}</span><span className="block text-[12.5px] text-[var(--color-text-muted)]">{L('Zeit für ein Projekt – mit „Öffnen“-Knopf', 'Time for a project – with an “Open” button')}</span></span>
             </button>
+            <button type="button" onClick={() => { setChooser(false); setPeriodSheet({}); }} className="flex items-center gap-3 text-left rounded-2xl px-4 py-3.5 min-h-[60px] border-2" style={{ borderColor: '#4a6fa5', background: '#4a6fa51f' }} data-testid="cal-choose-period">
+              <Palmtree size={22} className="shrink-0" style={{ color: '#4a6fa5' }} />
+              <span><span className="block text-[15.5px] text-[var(--color-text)]">{L('Zeitraum / Aufenthalt / Urlaub', 'Period / stay / holiday')}</span><span className="block text-[12.5px] text-[var(--color-text-muted)]">{L('Von–bis, mit Notizen – und später ein PDF-Rückblick', 'From–to, with notes – and a PDF review later')}</span></span>
+            </button>
+            <button type="button" onClick={() => { setChooser(false); setBookmarkSheet({}); }} className="flex items-center gap-3 text-left rounded-2xl px-4 py-3.5 min-h-[60px] border-2 border-dotted" style={{ borderColor: 'var(--color-primary)' }} data-testid="cal-choose-bookmark">
+              <BookmarkIcon size={22} className="shrink-0 text-[var(--color-primary)]" />
+              <span><span className="block text-[15.5px] text-[var(--color-text)]">{L('Lesezeichen einfügen', 'Add a bookmark')}</span><span className="block text-[12.5px] text-[var(--color-text-muted)]">{L('Tag + Uhrzeit + Link zu etwas in der App', 'Day + time + a link to something in the app')}</span></span>
+            </button>
           </div>
         </Modal>
       )}
       {plan && <PlanSheet key={plan.existing?.id ?? plan.kind} kind={plan.kind} day={selected} existing={plan.existing} onClose={() => { setPlan(null); if (planParam) setSearchParams({}, { replace: true }); }} onSaved={(a) => { setPlan(null); if (planParam) setSearchParams({}, { replace: true }); if (days.some((d) => dayKey(d) === a.date)) setSelected(a.date); refresh(); }} />}
       {info && (
-        <Modal open onClose={() => setInfo(null)} title={info === 'ics' ? t.calendar.icsButton : L('„will ich“ und „soll ich“', '“I want to” and “I should”')}>
+        <Modal open onClose={() => setInfo(null)} title={info === 'ics' ? t.calendar.icsButton : L('„will ich“, „kann ich“, „soll ich“ …', '“I want to”, “I can”, “I should” …')}>
           <div className="flex flex-col gap-3" data-testid="cal-info">
-            <p className="text-[14px] leading-relaxed text-[var(--color-text-muted)]">{info === 'ics' ? t.calendar.icsNotice : t.calendar.intentExplain}</p>
+            <p className="text-[14px] leading-relaxed text-[var(--color-text-muted)]">{info === 'ics' ? t.calendar.icsNotice : L('Zu jedem „Ich will“-Eintrag kannst du, wenn du magst, dazuschreiben, wie er für dich ist – mehrere Antworten gleichzeitig sind möglich: will ich · kann ich · soll ich · kann ich nicht · mach ich nich · in Überlegung. Die Reihenfolge ist die der Wichtigkeit. Nichts davon ist Pflicht, und nichts wird bewertet. Nur „soll ich“ (ohne „will ich“) zählt in den Rückblicken nicht als etwas Positives, damit Pflichten dich nicht unter Druck setzen.', 'For each “I’d like to” entry you can add how it is for you – several answers at once are possible: I want to · I can · I should · I can’t · I won’t · thinking about it. The order is by importance. None of it is required and nothing is judged. Only “I should” (without “I want to”) does not count as something positive in the reviews, so duties do not put pressure on you.')}</p>
             {info === 'ics' && <button type="button" onClick={() => { setInfo(null); void exportIcs(); }} className="h-11 px-5 rounded-full text-white text-[14.5px] self-start" style={{ background: 'var(--color-primary)' }} data-testid="cal-ics-go">{t.calendar.icsButton}</button>}
           </div>
         </Modal>
       )}
+      {periodSheet && <PeriodSheet key={periodSheet.existing?.id ?? 'new'} day={selected} existing={periodSheet.existing} startPdf={periodSheet.pdf} onClose={() => { setPeriodSheet(null); if (periodParam) setSearchParams({}, { replace: true }); }} onSaved={() => { setPeriodSheet(null); if (periodParam) setSearchParams({}, { replace: true }); refresh(); }} />}
+      {bookmarkSheet && <BookmarkSheet key={bookmarkSheet.existing?.id ?? 'new'} day={selected} existing={bookmarkSheet.existing} onClose={() => setBookmarkSheet(null)} onSaved={() => { setBookmarkSheet(null); refresh(); }} />}
+      {remindersOpen && <ReminderSheet onClose={() => setRemindersOpen(false)} onChanged={refresh} />}
       {categoriesOpen && <CategoriesModal open onClose={() => setCategoriesOpen(false)} onChanged={refresh} />}
       {schedEdit && <ScheduleEditSheet schedule={schedEdit} day={selected} onClose={() => setSchedEdit(null)} onChanged={refresh} />}
       {dayFull && <DayFullView day={selected} todayKey={todayKey} onClose={() => setDayFull(false)} onEditAppt={(a) => { setDayFull(false); openEdit(a); }} onEditSched={(sc) => { setDayFull(false); setSchedEdit(sc); }} />}

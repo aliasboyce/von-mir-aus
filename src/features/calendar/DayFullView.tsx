@@ -7,10 +7,13 @@ import { useSettings } from '../../state/SettingsContext';
 import { networkRepo } from '../safetyNet/networkRepo';
 import { routinesRepo } from '../routines/routinesRepo';
 import { describePattern, markHandled, schedulesOnDay, type RoutineSchedule } from '../routines/routineSchedule';
-import { appointmentsOnDay, calendarCategoriesRepo, parseDay, wishesOnDay, wishesRepo, type Appointment } from './calendarRepo';
+import { appointmentsOnDay, bookmarksOnDay, calendarCategoriesRepo, parseDay, periodsOnDay, wishesOnDay, wishesRepo, type Appointment, type CalendarBookmark } from './calendarRepo';
+import { ReminderMark } from './ReminderMark';
+import { periodDayInfo, periodMeta } from './PeriodSheet';
 import { planInfo } from './PlanSheet';
+import { IntentBadges } from './wishIntents';
 
-type Item = { time: string; kind: 'appt'; a: Appointment } | { time: string; kind: 'sched'; s: RoutineSchedule };
+type Item = { time: string; kind: 'appt'; a: Appointment } | { time: string; kind: 'sched'; s: RoutineSchedule } | { time: string; kind: 'bm'; b: CalendarBookmark };
 
 /**
  * „Tag groß“: der gewählte Tag füllt den ganzen Bildschirm – Termine, Routinen (mit großem Starten-Knopf) und
@@ -29,8 +32,10 @@ export function DayFullView({ day, todayKey, onClose, onEditAppt, onEditSched }:
   const items: Item[] = [
     ...appointmentsOnDay(day).map((a) => ({ time: a.time, kind: 'appt' as const, a })),
     ...schedulesOnDay(day).map((s) => ({ time: s.time, kind: 'sched' as const, s })),
+    ...bookmarksOnDay(day).map((b) => ({ time: b.time, kind: 'bm' as const, b })),
   ].sort((x, y) => x.time.localeCompare(y.time));
   const wishes = wishesOnDay(day);
+  const periods = periodsOnDay(day);
   const isToday = day === todayKey;
   const nowHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   const markerIdx = isToday ? items.findIndex((i) => i.time > nowHM) : -1;
@@ -48,12 +53,30 @@ export function DayFullView({ day, todayKey, onClose, onEditAppt, onEditSched }:
           <button onClick={onClose} aria-label={L('Schließen', 'Close')} className="w-12 h-12 rounded-full border border-[var(--color-border-strong)] flex items-center justify-center shrink-0" data-testid="day-full-close"><X size={22} /></button>
         </div>
 
+        {periods.map((p) => {
+          const m = periodMeta(p.kind);
+          const info = periodDayInfo(p, day);
+          return (
+            <div key={p.id} className="flex items-center gap-3.5 rounded-[22px] p-4 mb-3" style={{ background: `${p.color ?? m.color}1f`, border: `2px solid ${p.color ?? m.color}` }} data-testid="day-full-period">
+              <span className="text-[28px]" aria-hidden>{m.emoji}</span>
+              <span><span className="block text-[13px] text-[var(--color-text-muted)]">{lang === 'en' ? m.en : m.de}{info ? ` · ${L(`Tag ${info.n} von ${info.total}`, `day ${info.n} of ${info.total}`)}` : ''}</span><span className="block text-[18px]">{p.title}</span></span>
+            </div>
+          );
+        })}
         {items.length === 0 && <p className="text-[15px] text-[var(--color-text-muted)] mb-6" data-testid="day-full-empty">{L('Für diesen Tag steht nichts an.', 'Nothing is planned for this day.')}</p>}
         <div className="flex flex-col gap-3 mb-8">
           {items.map((it, i) => (
-            <div key={it.kind === 'appt' ? it.a.id : `${it.s.id}`}>
+            <div key={it.kind === 'appt' ? it.a.id : it.kind === 'bm' ? `b-${it.b.id}` : `${it.s.id}`}>
               {markerIdx === i && <div className="flex items-center gap-2 my-1 text-[12px] text-[var(--color-primary)]" aria-hidden="true"><span className="flex-1 border-t-2 border-[var(--color-primary)]" />{L('jetzt', 'now')} {nowHM}</div>}
-              {it.kind === 'sched' ? (
+              {it.kind === 'bm' ? (
+                <div className="flex items-stretch rounded-[22px] overflow-hidden" style={{ background: 'var(--color-surface-muted)', border: '2px dotted var(--color-primary)' }} data-testid="day-full-bm">
+                  <div className="flex-1 min-w-0 flex items-center gap-3.5 p-4">
+                    <span className="w-14 h-14 rounded-full flex items-center justify-center text-[28px] shrink-0 bg-[var(--color-primary-soft)]" aria-hidden>{it.b.emoji ?? '🔖'}</span>
+                    <span className="min-w-0"><span className="block text-[13px] tabular-nums text-[var(--color-text-muted)]">{it.b.time} · {L('Lesezeichen', 'Bookmark')}</span><span className="block text-[18px] leading-snug">{it.b.title}</span></span>
+                  </div>
+                  <button onClick={() => navigate(it.b.path)} className="shrink-0 w-[92px] flex flex-col items-center justify-center gap-1 text-[14px] bg-[var(--color-primary-soft)]"><ArrowRight size={22} />{L('Öffnen', 'Open')}</button>
+                </div>
+              ) : it.kind === 'sched' ? (
                 (() => {
                   const r = routinesRepo.getById(it.s.routineId);
                   const color = r?.color ?? '#6fbf73';
@@ -81,7 +104,7 @@ export function DayFullView({ day, todayKey, onClose, onEditAppt, onEditSched }:
                       <button onClick={() => onEditAppt(a)} className={`${big} flex-1`}>
                         {pi && <span className="w-14 h-14 rounded-full flex items-center justify-center text-[28px] shrink-0" style={{ background: `${color}40` }} aria-hidden>{pi.emoji}</span>}
                         <span className="min-w-0">
-                          <span className="block text-[13px] tabular-nums text-[var(--color-text-muted)]">{a.time}{a.endTime ? `–${a.endTime}` : ''}{person ? ` · ${person.name}` : ''}</span>
+                          <span className="block text-[13px] tabular-nums text-[var(--color-text-muted)]">{a.time}{a.endTime ? `–${a.endTime}` : ''}{person ? ` · ${person.name}` : ''}<ReminderMark a={a} lang={lang} /></span>
                           <span className="block text-[18px] leading-snug">{a.title}</span>
                           {a.note && <span className="block text-[13.5px] text-[var(--color-text-muted)] mt-1 whitespace-pre-line">{a.note}</span>}
                         </span>
@@ -102,7 +125,10 @@ export function DayFullView({ day, todayKey, onClose, onEditAppt, onEditSched }:
             {wishes.map((w) => (
               <button key={w.id} onClick={() => { wishesRepo.save({ ...w, done: !w.done }); setV((v) => v + 1); }} aria-pressed={w.done} className="w-full flex items-center gap-3 min-h-[52px] text-left">
                 <span className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={w.done ? { background: 'var(--color-text-faint)', color: '#fff' } : { border: '1.5px solid var(--color-primary)' }}>{w.done && <Check size={15} />}</span>
-                <span className="text-[16px]" style={{ textDecoration: w.done ? 'line-through' : 'none', opacity: w.done ? 0.7 : 1 }}>{w.text}</span>
+                <span className="flex flex-col gap-1.5 py-1.5">
+                  <span className="text-[17px]" style={{ textDecoration: w.done ? 'line-through' : 'none', opacity: w.done ? 0.7 : 1 }}>{w.text}</span>
+                  <IntentBadges wish={w} lang={lang} size={13} />
+                </span>
               </button>
             ))}
           </div>

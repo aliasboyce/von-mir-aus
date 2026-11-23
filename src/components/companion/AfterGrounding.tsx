@@ -239,6 +239,11 @@ export function AfterGrounding({ onClose, startPhase = 'safety' }: { onClose: ()
           <button onClick={onClose} className="px-5 py-2.5 rounded-full text-[14px] bg-[var(--color-surface-muted)] text-[var(--color-text)] hit44" data-testid="after-grounding-done">
             {tx({ de: 'Heute nicht atmen – fertig', en: 'No breathing today – done' })}
           </button>
+        ) : null}
+        {phase === 'breath' ? (
+          <Link to="/einstellungen/wesen-inhalte?tab=orientierung" onClick={onClose} data-testid="after-grounding-adapt" className="text-[13px] text-[var(--color-primary)] underline underline-offset-2 hit44 text-center">
+            {tx({ de: '🧭 Orientierung für mich anpassen', en: '🧭 Adapt the orientation for me' })}
+          </Link>
         ) : (
           <button onClick={next} className="flex items-center gap-2 px-5 py-2.5 rounded-full text-[14px] bg-[var(--color-surface-muted)] text-[var(--color-text)] hit44">
             {phase === 'name' ? tx({ de: 'Stoppen', en: 'Stop' }) : phase === 'soma' ? tx({ de: 'Zum Schluss: Atmen', en: 'Last: breathing' }) : tx({ de: 'Weiter', en: 'Continue' })}

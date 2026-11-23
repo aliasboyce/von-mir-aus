@@ -1,3 +1,4 @@
+import { FundusHere } from '../parkbox/fundus/FundusHere';
 import { LinkPreview } from '../../components/shared/LinkPreview';
 import { AttachedLists } from '../lists/AttachedLists';
 import { useState } from 'react';
@@ -109,6 +110,8 @@ export function ResourceDetailModal({
 
         <AttachedLists kind="resource" refId={resource.id} contextTitle={resource.title} />
 
+        <FundusHere kind="resource" id={resource.id} />
+
         {/* "Es soll den Button geben 'Skill starten'"-Auftrag — opens the
          * run page (count-up timer without an end + the step list),
          * only for skills, not for Hilfsmittel or other resources. */}
@@ -209,9 +212,12 @@ export function ResourceDetailModal({
         {resource.favorite && (
           <p data-hint className="text-[11px] text-[var(--color-text-faint)] mb-1">{t.resources.favoriteToNetworkHint}</p>
         )}
-        <Button variant="ghost" fullWidth icon={<TimerIcon size={15} />} onClick={() => setTimerOpen(true)}>
-          {t.bridges.startTimer}
-        </Button>
+        {/* Skills: „Skill starten“ fragt selbst nach Zeit laufen lassen / Timer — der eigene Timer-Knopf entfällt dort */}
+        {RESOURCE_CATEGORY_TO_GROUP[resource.category] !== 'faehigkeiten' && (
+          <Button variant="ghost" fullWidth icon={<TimerIcon size={15} />} onClick={() => setTimerOpen(true)}>
+            {t.bridges.startTimer}
+          </Button>
+        )}
         <Button
           variant="secondary"
           fullWidth

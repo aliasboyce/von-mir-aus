@@ -48,7 +48,10 @@ export function WeatherWheel({ onSelect, selected }: WeatherWheelProps) {
 
   const selectedIndex = selected ? WEATHER_ORDER.indexOf(selected) : 0;
   const [rotation, setRotation] = useState(() => -(selectedIndex >= 0 ? selectedIndex : 0) * stepDeg);
-  const dragState = useRef<{ startAngle: number; startRotation: number; lastAngle: number; moved: boolean } | null>(null);
+  const dragState = useRef<{ startAngle: number; startRotation: number; lastAngle: number; moved: boolean; startX: number; startY: number } | null>(null);
+  // always the latest rotation, so confirm() can take the shortest way round
+  const rotationRef = useRef(rotation);
+  rotationRef.current = rotation;
   const wheelRef = useRef<HTMLDivElement>(null);
   // After a drag, the browser still fires a "click" on whatever element
   // the pointer was released over — which used to confirm that condition
@@ -85,7 +88,8 @@ export function WeatherWheel({ onSelect, selected }: WeatherWheelProps) {
 
   function snapToNearest(rot: number) {
     const idx = indexAtTop(rot);
-    const snapped = -idx * stepDeg;
+    // snap to the nearest step WITHOUT unwinding the turns already made
+    const snapped = Math.round(rot / stepDeg) * stepDeg;
     setRotation(snapped);
     const condition = WEATHER_ORDER[idx];
     if (condition !== framed) {
@@ -102,7 +106,21 @@ export function WeatherWheel({ onSelect, selected }: WeatherWheelProps) {
       let delta = angle - dragState.current.lastAngle;
       if (delta > 180) delta -= 360;
       if (delta < -180) delta += 360;
-      if (Math.abs(angle - dragState.current.startAngle) > 3) dragState.current.moved = true;
+      // "Rad spinnt / nur manche Symbole gehen"-Fund — a press only becomes a
+      // drag once the finger has really travelled (8 px). Before that the
+      // wheel stays completely still, so a plain tap on a symbol is never
+      // turned into a "drag" (which used to switch off the transitions and
+      // move the symbol out from under the finger, so the click got lost).
+      if (!dragState.current.moved) {
+        const dist = Math.hypot(e.clientX - dragState.current.startX, e.clientY - dragState.current.startY);
+        if (dist < 8) return;
+        dragState.current.moved = true;
+        dragState.current.lastAngle = dragState.current.startAngle;
+        delta = angle - dragState.current.lastAngle;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        setDragging(true);
+      }
       dragState.current.lastAngle = angle;
       setRotation((r) => r + delta);
     }
@@ -114,10 +132,7 @@ export function WeatherWheel({ onSelect, selected }: WeatherWheelProps) {
       if (wasMoved) {
         suppressClick.current = true;
         window.setTimeout(() => { suppressClick.current = false; }, 120);
-        setRotation((r) => {
-          snapToNearest(r);
-          return r;
-        });
+        snapToNearest(rotationRef.current);
       }
     }
     window.addEventListener('pointermove', onMove);
@@ -135,14 +150,17 @@ export function WeatherWheel({ onSelect, selected }: WeatherWheelProps) {
     if (!wheelRef.current) return;
     const rect = wheelRef.current.getBoundingClientRect();
     const angle = angleFromCenter(e.clientX, e.clientY, rect);
-    dragState.current = { startAngle: angle, startRotation: rotation, lastAngle: angle, moved: false };
-    setDragging(true);
+    dragState.current = { startAngle: angle, startRotation: rotation, lastAngle: angle, moved: false, startX: e.clientX, startY: e.clientY };
   }
 
   function confirm(condition: WeatherCondition) {
     if (suppressClick.current) return;
     const idx = WEATHER_ORDER.indexOf(condition);
-    setRotation(-idx * stepDeg);
+    // shortest way round: the wheel may have been turned several times
+    const cur = rotationRef.current;
+    let target = -idx * stepDeg;
+    target += Math.round((cur - target) / 360) * 360;
+    setRotation(target);
     setFramed(condition);
     if (condition !== selected) triggerHaptic('select', settings);
     onSelect(condition);

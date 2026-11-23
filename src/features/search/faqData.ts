@@ -25,8 +25,8 @@ export const FAQ: FaqItem[] = [
   },
   {
     id: 'zettel',
-    de: { q: 'Parkbox, Wartezimmer, Zettel – was ist was?', a: 'Die Parkbox ist für kurze Zettel („nicht vergessen!“). Das Wartezimmer ist für größere Vorhaben, die auf ihre Zeit warten. Die Farbe eines Zettels zeigt, wie eilig er ist: orange = dringend, dunkelgrün = wichtig, grau = später, weiß = „weiß ich noch nicht“. Ein Zettel kann später an einen Termin, ein Projekt, eine Person oder eine Mindmap gehängt werden.', toLabel: 'Zur Parkbox' },
-    en: { q: 'Park box, waiting room, slips – what is what?', a: 'The park box is for short slips (“don’t forget!”). The waiting room is for bigger plans that wait for their time. A slip’s colour shows how urgent it is: orange = urgent, dark green = important, grey = later, white = “not sure yet”. A slip can later be pinned to an appointment, a project, a person or a mind map.', toLabel: 'To the park box' },
+    de: { q: 'Parkbox, Wartezimmer, Zettel – was ist was?', a: 'Die Parkbox ist für kurze Zettel („nicht vergessen!“). Das Wartezimmer ist für größere Vorhaben, die auf ihre Zeit warten. Die Farbe eines Zettels zeigt, wie eilig er ist: orange = dringend, dunkelgrün = wichtig, grau = später, weiß = „weiß ich noch nicht“. Der Fundus ist für Bilder und Texte, die du dir merken willst (Screenshots, Fotos) – der Text im Bild wird auf dem Gerät gelesen, die Lupe findet ihn. Ein Zettel kann später an einen Termin, ein Projekt, eine Person oder eine Mindmap gehängt werden.', toLabel: 'Zur Parkbox' },
+    en: { q: 'Park box, waiting room, slips – what is what?', a: 'The park box is for short slips (“don’t forget!”). The waiting room is for bigger plans that wait for their time. A slip’s colour shows how urgent it is: orange = urgent, dark green = important, grey = later, white = “not sure yet”. The Fundus is for pictures and texts you want to remember (screenshots, photos) – text in pictures is read on your device, the magnifier finds it. A slip can later be pinned to an appointment, a project, a person or a mind map.', toLabel: 'To the park box' },
     to: '/parkbox',
   },
   {

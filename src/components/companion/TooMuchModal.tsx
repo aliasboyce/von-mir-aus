@@ -22,6 +22,13 @@ export function TooMuchModal({ onClose }: TooMuchModalProps) {
   const navigate = useNavigate();
   const { settings, updateSettings } = useSettings();
 
+  const en = settings.language === 'en';
+
+  function crisis() {
+    onClose();
+    navigate('/krisenmodus');
+  }
+
   function activate() {
     updateSettings({ nurJetztMode: true });
     onClose();
@@ -39,11 +46,17 @@ export function TooMuchModal({ onClose }: TooMuchModalProps) {
         {settings.nurJetztMode ? (
           <p className="text-[13px] text-[var(--color-primary)] mb-4">{t.companion.tooMuchAlreadyOn}</p>
         ) : null}
-        <button onClick={activate} className="w-full py-3 rounded-full text-[14px] mb-2" style={{ background: 'var(--color-primary)', color: 'var(--color-surface)' }}>
-          {t.companion.tooMuchCta}
+        <p className="text-[12.5px] text-[var(--color-text-faint)] mb-2">{en ? 'Choose what helps right now – both are always there:' : 'Such dir aus, was gerade hilft – beides ist immer da:'}</p>
+        <button onClick={activate} className="w-full text-left rounded-[var(--radius-lg)] px-4 py-3 mb-2" style={{ background: 'var(--color-primary)', color: 'var(--color-surface)' }} data-testid="toomuch-nurjetzt">
+          <span className="block text-[15px] font-medium">{en ? '"Only now"' : '„Nur jetzt“'}</span>
+          <span className="block text-[12.5px] opacity-90 leading-snug">{en ? 'The app shows very little: home, check-in, access.' : 'Die App zeigt nur ganz wenig: Startseite, Check-in, Zugang.'}</span>
+        </button>
+        <button onClick={crisis} className="w-full text-left rounded-[var(--radius-lg)] px-4 py-3 mb-2 border" style={{ borderColor: 'var(--color-primary)', color: 'var(--color-text)', background: 'var(--color-surface)' }} data-testid="toomuch-krise">
+          <span className="block text-[15px] font-medium">{en ? 'Crisis mode' : 'Krisenmodus'}</span>
+          <span className="block text-[12.5px] text-[var(--color-text-muted)] leading-snug">{en ? 'A few big steps: orientation, emergency call, your safety plan.' : 'Wenige, große Schritte: Orientierung, Notruf, dein Sicherheitsplan.'}</span>
         </button>
         <button onClick={onClose} className="w-full py-2 text-[13px] text-[var(--color-text-faint)]">
-          {t.common.cancel}
+          {en ? 'Not now – I stay here' : 'Gerade nicht – ich bleibe hier'}
         </button>
       </div>
     </div>

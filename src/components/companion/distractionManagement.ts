@@ -1,4 +1,5 @@
 import { createKeyValueStore } from '../../services/storage/keyValueStore';
+import { logCustomization } from '../../services/settingChangeLog';
 
 // DistractionItem has no stable id field (unlike CompanionLine), so the
 // German text itself is used as the key — unique enough in practice
@@ -11,6 +12,7 @@ export function getDeactivatedDistractionTexts(): Set<string> {
 }
 
 export function setDistractionActive(text: string, active: boolean): void {
+  logCustomization('Ablenkungen angepasst', 'Distractions adjusted', 'distraction');
   const current = store.get() ?? [];
   const next = active ? current.filter((t) => t !== text) : [...new Set([...current, text])];
   store.set(next);

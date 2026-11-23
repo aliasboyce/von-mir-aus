@@ -6,6 +6,8 @@ import { layoutDayChart, layoutRangeChart, type ChartLayout } from './reviewChar
 import { reviewSummaryLines } from './reviewStats';
 import { skillUseLine, skillUseTime, skillUseIsSuccess } from '../resources/skillUseText';
 import { networkRepo } from '../safetyNet/networkRepo';
+import { wishCountsAsWanted, wishIntentsOf } from '../calendar/calendarRepo';
+import { WISH_INTENT_META } from '../calendar/wishIntentMeta';
 import type { ReviewDay } from './reviewData';
 import type { TranslationDictionary } from '../../i18n/de';
 
@@ -133,6 +135,10 @@ function dayBlock(doc: PdfDoc, d: ReviewDay, t: TranslationDictionary, locale: s
     sectionTitle(doc, t.reviewSummary.pdfUsedTitle);
     d.activities.forEach((a) => doc.paragraph(`- ${a.label}`, { size: 10, indent: 8, gap: 1 }));
   }
+  if (d.changes.length > 0) {
+    sectionTitle(doc, t.reviewSummary.pdfChangesTitle);
+    d.changes.forEach((c) => doc.paragraph(`${c.time}  ${c.label}`, { size: 9, indent: 8, gap: 1, color: [120, 120, 120] }));
+  }
   if (d.zugangCount > 0) doc.paragraph(`${t.reviewSummary.pdfZugangTitle}: ${t.reviewSummary.pdfZugangCount.replace('{n}', String(d.zugangCount))}`, { size: 10, gap: 3 });
   if (d.garden.length > 0) {
     sectionTitle(doc, t.reviewSummary.pdfGardenTitle);
@@ -144,7 +150,7 @@ function dayBlock(doc: PdfDoc, d: ReviewDay, t: TranslationDictionary, locale: s
   }
   if (d.wishes.length > 0) {
     sectionTitle(doc, t.calendar.reviewWishes);
-    d.wishes.forEach((w) => doc.paragraph(`${w.done ? (w.intent === 'soll' ? '[-]' : '[x]') : '[ ]'}  ${w.text}${w.intent === 'soll' ? ` (${t.calendar.intentSoll})` : ''}`, { size: 10, indent: 8, color: w.done ? [120, 120, 120] : [40, 40, 40], gap: 1 }));
+    d.wishes.forEach((w) => doc.paragraph(`${w.done ? (wishCountsAsWanted(w) ? '[x]' : '[-]') : '[ ]'}  ${w.text}${wishIntentsOf(w).length > 0 ? ` (${wishIntentsOf(w).map((k) => WISH_INTENT_META[k][locale.startsWith('en') ? 'en' : 'de']).join(', ')})` : ''}`, { size: 10, indent: 8, color: w.done ? [120, 120, 120] : [40, 40, 40], gap: 1 }));
   }
   if (d.weather.length > 0) {
     doc.paragraph(d.weather.map((w) => WEATHER_META[w.condition].label(t)).join(', '), { size: 10, color: [80, 80, 80], gap: 3 });
@@ -178,6 +184,9 @@ export interface ReviewPdfInput {
   locale: string;
   /** Extra summary paragraphs printed under the title (e.g. the weekly narrative). */
   extraLines?: string[];
+  /** Fotos (schon als JPEG), die am Ende in einem eigenen Abschnitt gedruckt werden. */
+  photos?: { day: string; jpeg: { bytes: Uint8Array; w: number; h: number }; caption?: string }[];
+  photosTitle?: string;
 }
 
 /**
@@ -226,6 +235,15 @@ export function buildReviewPdf(input: ReviewPdfInput): Uint8Array {
     doc.space(6);
     dayBlock(doc, d, t, locale, { chart: kind === 'week' || kind === 'range', headingLevel: 2 });
   });
+  if (input.photos && input.photos.length > 0) {
+    doc.ensure(80);
+    doc.space(10);
+    doc.heading(input.photosTitle ?? 'Fotos', 2);
+    input.photos.forEach((ph) => {
+      doc.paragraph(`${dayDate(ph.day, locale, false)}${ph.caption ? `  ·  ${ph.caption}` : ''}`, { size: 9, color: [120, 120, 120], gap: 1 });
+      doc.imageFlow(ph.jpeg.bytes, ph.jpeg.w, ph.jpeg.h, 300, 230, false);
+    });
+  }
   return doc.toBytes();
 }
 

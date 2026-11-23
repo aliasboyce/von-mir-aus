@@ -107,7 +107,7 @@ export const HINTS: HintDef[] = [
     id: 'tip-bruecken', kind: 'tip',
     de: { title: 'Brücken', text: 'Brücken sind kleine Schritte zwischen „ich" und „die Welt". Sie hängen an deinen Bedürfnissen – darum tauchen sie auch im Zugang auf.' },
     en: { title: 'Bridges', text: 'Bridges are small steps between “me” and “the world”. They are tied to your needs – that is why they also appear in Zugang.' },
-    links: [{ to: '/entdecken/bruecken', de: 'Zu den Brücken', en: 'To bridges' }],
+    links: [{ to: '/bruecken', de: 'Zu den Brücken', en: 'To bridges' }],
   },
 ];
 

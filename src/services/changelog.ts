@@ -16,6 +16,38 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-11-kalender-zeitraeume',
+    date: '2026',
+    items: [
+      'Kalender: Zeiträume, Aufenthalte, Urlaub planen (von–bis, mit Notizen). Danach holst du dir ein PDF und wählst selbst, was hineinkommt – Tagebuch, Medikamente, Fotos und alle anderen Bereiche.',
+      'Kalender: Ansicht 7 Tage, Monat oder Jahr. „Lesezeichen einfügen“: Tag, Uhrzeit und ein Link zu irgendetwas in der App. Erinnerungen: allgemeine Regeln und einzelne Änderungen im Drei-Punkte-Menü, ein 🔔 am Termin.',
+      '„Ich muss gar nichts, aber ich will“: will ich, kann ich, soll ich, kann ich nicht, mach ich nich, in Überlegung – mehrere gleichzeitig, gut lesbar am Tag.',
+      'Außerdem: „Skill starten“ fragt jetzt, ob die Zeit einfach laufen oder ein Timer gesetzt werden soll. Neu: eigene Kommunikationskarten (auch im Sammelalbum), „Mir ist das hier alles zu viel“ bietet Krisenmodus oder Nur-jetzt-Modus an, kleine Änderungen stehen leise im Rückblick, die Anleitung ist aktuell und endet bei deinen Begleitern.',
+    ],
+    itemsEn: [
+      'Calendar: plan periods, stays and holidays (from–to, with notes). Afterwards you get a PDF and choose what goes in – diary, medication, photos and every other area.',
+      'Calendar: view 7 days, month or year. “Add a bookmark”: a day, a time and a link to anything in the app. Reminders: general rules and single changes in the three-dot menu, a 🔔 on the appointment.',
+      '“I don’t have to, but I want to”: I want to, I can, I should, I can’t, I won’t, thinking about it – several at once, easy to read on the day.',
+      'Also: “Start skill” now asks whether time should just run or a timer should be set. New: own communication cards (also in the collection album), “This is all too much” offers crisis mode or only-now mode, small changes appear quietly in the review, the tour is up to date and ends with your companions.',
+    ],
+  },
+  {
+    id: '2026-11-fundus',
+    date: '2026',
+    items: [
+      'Neu: Fundus – bei den Notizen (neben Parkbox und Wartezimmer). Screenshots, Fotos und Texte einfach hineinlegen, ohne Titel und ohne Ordner. Der Text im Bild wird auf deinem Gerät gelesen (nichts wird hochgeladen), damit die Lupe ihn findet. Bilder werden verkleinert, die Speichergröße steht dabei.',
+      'Verknüpfen statt kopieren: Ein Fundstück kann zu einem Hilfsmittel, einer Person, einem Projekt, einer Mindmap, einer Routine oder einem Wort gehören – dort steht dann „Im Fundus“. Sortieren ist freiwillig; „Noch lose“ und „Überrasch mich“ helfen beim Wiederfinden. Ab und zu (höchstens alle 3 Tage, abschaltbar) zeigt die Startseite ein Fundstück: „Das hattest du dir mal gemerkt“.',
+      '„Wohin damit?“ kennt jetzt auch den Fundus. Neue Seite „Wo kommt was hin?“ (Notizen und Lupe): Was hast du da? – und wo gehört es hin?',
+      'Behoben: „Alles ansehen“ im Tagesrückblick (Postfach) und „Zum Tagesrückblick“ führten ins Tagebuch statt zum Rückblick. Kleine Texte und Verlinkungen aufgeräumt; körperlich intensive Skills werden nicht mehr als Startseiten-Tipp „in den Weg gelegt“.',
+    ],
+    itemsEn: [
+      'New: Fundus – with the notes (next to park box and waiting room). Simply drop in screenshots, photos and texts, no title and no folder. Text in pictures is read on your device (nothing is uploaded) so the magnifier finds it. Pictures are shrunk; the storage size is shown.',
+      'Link instead of copy: a find can belong to a tool, a person, a project, a mind map, a routine or a word – it then shows “In the Fundus” there. Sorting is optional; “Not linked yet” and “Surprise me” help with finding things again. Now and then (at most every 3 days, can be switched off) the start page shows a find: “You wanted to remember this”.',
+      '“Where does it go?” now knows the Fundus. New page “Where does what go?” (notes and magnifier): what do you have – and where does it belong?',
+      'Fixed: “Show all” in the daily review (Postfach) and “To the daily review” led to the diary instead of the review. Small texts and links tidied; physically intense skills are no longer put in your way as a start-page tip.',
+    ],
+  },
+  {
     id: '2026-11-kalender-routinen',
     date: '2026',
     items: [
@@ -671,10 +703,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     id: '2026-etwas-melden',
     date: '2026',
     items: [
-      'Danke, dass du „von mir aus“ testest! Wenn dir etwas auffällt, kannst du es jetzt anonym melden: Einstellungen → Test-Version → „Etwas melden“ (ca. 1 Minute, alles freiwillig).',
+      'Danke, dass du „von mir aus“ testest! Wenn dir etwas auffällt, kannst du es jetzt anonym melden: Einstellungen → Test-Version → „Etwas melden“ (anonym, alles freiwillig).',
     ],
     itemsEn: [
-      'Thank you for testing “von mir aus”! If something stands out you can now report it anonymously: Settings → Test version → “Report something” (about 1 minute, everything optional).',
+      'Thank you for testing “von mir aus”! If something stands out you can now report it anonymously: Settings → Test version → “Report something” (anonymous, everything optional).',
     ],
   },
   {

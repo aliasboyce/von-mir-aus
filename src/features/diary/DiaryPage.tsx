@@ -234,7 +234,7 @@ export function DiaryPage() {
   const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const [bookCodeOpen, setBookCodeOpen] = useState(false);
   const langEn = settings.language === 'en';
-  // /sicherheit/tagebuch?tab=review opens straight on the Tagesrueckblick (used by "Heute bisher" on Home)
+  // Der Tagesrückblick liegt unter /wochenrueckblick?tab=tag (nicht hier); ?tab=briefe öffnet die Briefe
   const [view, setView] = useState<'entries' | 'review' | 'letters'>(() => {
     const tab = new URLSearchParams(window.location.search).get('tab');
     return tab === 'briefe' ? 'letters' : 'entries';

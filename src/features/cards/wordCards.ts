@@ -1,3 +1,4 @@
+import { fundusRepo, fundusTitle } from '../parkbox/fundus/fundusRepo';
 import { BODY_SENSATIONS_DE, CONNECTION_ITEMS_DE, FEELING_GROUPS, NEED_CATEGORY_GROUPS } from '../zugang/zugangContent';
 import { SENSATION_DESCRIPTIONS_DE, SENSATION_DESCRIPTIONS_EN } from '../zugang/sensationDescriptions';
 import { bandForSensation, colorForSensation } from '../zugang/sensationZones';
@@ -64,7 +65,15 @@ export function buildWordDrafts(ctx: BuildCtx): Draft[] {
   const L = (de: string, e: string) => (en ? e : de);
   const out: Draft[] = [];
   const echo = buildEchoIndex();
-  const echoDetail = (kind: 'koerper' | 'gefuehl' | 'beduerfnis', w: string) => { const x = echoLines(echo, kind, w, lang); return x ? [{ label: L('Das kennst du schon', 'You already know this'), text: x }] : []; };
+  const fundusItems = fundusRepo.getAll();
+  const echoDetail = (kind: 'koerper' | 'gefuehl' | 'beduerfnis', w: string) => {
+    const x = echoLines(echo, kind, w, lang);
+    const inFundus = fundusItems.filter((f) => f.links?.some((l) => l.kind === 'word' && l.id === w)).map((f) => fundusTitle(f, lang));
+    return [
+      ...(x ? [{ label: L('Das kennst du schon', 'You already know this'), text: x }] : []),
+      ...(inFundus.length ? [{ label: L('Im Fundus', 'In the Fundus'), text: inFundus.join(' · ') }] : []),
+    ];
+  };
   let i = 0;
   const at = () => `${LATE}-${String(i++).padStart(4, '0')}`;
 

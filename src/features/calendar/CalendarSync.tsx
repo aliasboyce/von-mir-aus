@@ -4,7 +4,7 @@ import { useSettings } from '../../state/SettingsContext';
 import { addMail } from '../../services/mailbox';
 import { notifyHint } from '../../services/hintFeedback';
 import { networkRepo } from '../safetyNet/networkRepo';
-import { appointmentsRepo, carryNotesFor, dayKey, startOf, type Appointment } from './calendarRepo';
+import { appointmentsRepo, calendarBookmarksRepo, calendarPeriodsRepo, carryNotesFor, dayKey, getReminderRules, reminderOffsets, startOf, wishesOnDay, wishIntentsOf, type Appointment } from './calendarRepo';
 import { waitItemsRepo } from '../parkbox/parkboxRepo';
 
 const MIN = 60 * 1000;
@@ -45,33 +45,40 @@ export function CalendarSync() {
         const person = a.personId ? people.find((p) => p.id === a.personId) : undefined;
         let changed: Partial<Appointment> = {};
 
-        // --- reminder -------------------------------------------------
-        if (a.reminderMinutes != null && !a.reminderDeliveredAt) {
-          const due = start - a.reminderMinutes * MIN;
-          if (now >= due) {
-            if (now < start + 3 * 60 * MIN) {
-              const when =
-                a.date === todayKey
-                  ? t.calendar.todayAt.replace('{time}', a.time)
-                  : a.date === tomorrowKey
-                    ? t.calendar.tomorrowAt.replace('{time}', a.time)
-                    : t.calendar.onDateAt.replace('{date}', new Date(`${a.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit' })).replace('{time}', a.time);
-              const lines = [when + (person ? ` · ${person.name}` : '')];
-              if (a.note) lines.push(a.note);
-              carryNotesFor(a).forEach((n) => lines.push(`${t.calendar.carryNoteTitle}: ${n}`));
-              const rem = addMail({
-                id: `appt-reminder-${tag}`,
-                kind: 'reminder',
-                title: t.calendar.reminderMailTitle.replace('{title}', a.title),
-                text: lines.join('\n'),
-                prominent: true,
-                payload: { appointmentId: a.id },
-              });
-              if (rem) notifyHint(settings.hintMode);
-            }
-            changed = { ...changed, reminderDeliveredAt: new Date(now).toISOString() };
+        // --- reminders (one or several, "x vorher") ----------------------
+        const offs = reminderOffsets(a);
+        const legacy = a.reminders === undefined;
+        const deliveredSet = new Set(a.remindersDelivered ?? []);
+        let deliveredChanged = false;
+        offs.forEach((off) => {
+          const dk = `${tag}|${off}`;
+          if (legacy ? !!a.reminderDeliveredAt : deliveredSet.has(dk)) return;
+          const due = start - off * MIN;
+          if (now < due) return;
+          if (now < start + 3 * 60 * MIN) {
+            const when =
+              a.date === todayKey
+                ? t.calendar.todayAt.replace('{time}', a.time)
+                : a.date === tomorrowKey
+                  ? t.calendar.tomorrowAt.replace('{time}', a.time)
+                  : t.calendar.onDateAt.replace('{date}', new Date(`${a.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit' })).replace('{time}', a.time);
+            const lines = [when + (person ? ` · ${person.name}` : '')];
+            if (a.note) lines.push(a.note);
+            carryNotesFor(a).forEach((n) => lines.push(`${t.calendar.carryNoteTitle}: ${n}`));
+            const rem = addMail({
+              id: legacy ? `appt-reminder-${tag}` : `appt-reminder-${tag}-${off}`,
+              kind: 'reminder',
+              title: t.calendar.reminderMailTitle.replace('{title}', a.title),
+              text: lines.join('\n'),
+              prominent: true,
+              payload: { appointmentId: a.id },
+            });
+            if (rem) notifyHint(settings.hintMode);
           }
-        }
+          if (legacy) changed = { ...changed, reminderDeliveredAt: new Date(now).toISOString() };
+          else { deliveredSet.add(dk); deliveredChanged = true; }
+        });
+        if (deliveredChanged) changed = { ...changed, remindersDelivered: [...deliveredSet].slice(-60) };
 
         // --- follow-up: one hour after the start ------------------------
         // a period from the waiting room is followed up when it ends; everything else one hour after the start
@@ -104,6 +111,84 @@ export function CalendarSync() {
         }
 
         if (Object.keys(changed).length > 0) appointmentsRepo.save({ ...a, ...changed });
+      });
+
+      const en = settings.language === 'en';
+
+      // --- „Ich will“-Erinnerung (Regel der Person): ein leiser Hinweis am Tag selbst / am Tag davor ---
+      const wr = getReminderRules().wishes;
+      if (wr.enabled) {
+        const [hh, mm] = wr.time.split(':').map(Number);
+        const dueToday = new Date(`${todayKey}T12:00:00`);
+        dueToday.setHours(hh || 0, mm || 0, 0, 0);
+        const targets = [{ day: todayKey, before: false }, ...(wr.dayBefore ? [{ day: tomorrowKey, before: true }] : [])];
+        if (now >= dueToday.getTime()) {
+          targets.forEach(({ day, before }) => {
+            const open = wishesOnDay(day).filter((w) => !w.done && !wishIntentsOf(w).some((k) => k === 'machnicht' || k === 'kannnicht'));
+            if (open.length === 0) return;
+            addMail({
+              id: `wishes-${day}-${before ? 'vor' : 'tag'}`,
+              kind: 'reminder',
+              title: before ? (en ? 'Tomorrow, if you like' : 'Morgen, wenn du magst') : (en ? 'Today, if you like' : 'Heute, wenn du magst'),
+              text: (en ? 'Nothing has to happen. Your ideas:\n' : 'Nichts muss. Deine Ideen:\n') + open.map((w) => `· ${w.text}`).join('\n'),
+              actionKind: 'link',
+              actionTo: '/kalender',
+              actionLabel: en ? 'Open calendar' : 'Kalender öffnen',
+            });
+          });
+        }
+      }
+
+      // --- Lesezeichen mit Uhrzeit ---
+      calendarBookmarksRepo.getAll().forEach((b) => {
+        if (b.remind == null) return;
+        const key = `${b.day}-${b.time}-${b.remind}`;
+        if (b.delivered === key) return;
+        const start = new Date(`${b.day}T${b.time || '00:00'}:00`).getTime();
+        if (Number.isNaN(start) || now < start - b.remind * MIN) return;
+        if (now < start + 3 * 60 * MIN) {
+          addMail({
+            id: `cal-bm-${b.id}-${key}`,
+            kind: 'reminder',
+            title: `🔖 ${b.title}`,
+            text: `${b.time} · ${b.targetLabel}${b.note ? `\n${b.note}` : ''}`,
+            prominent: true,
+            actionKind: 'link',
+            actionTo: b.path,
+            actionLabel: en ? 'Open' : 'Öffnen',
+          });
+        }
+        calendarBookmarksRepo.save({ ...b, delivered: key });
+      });
+
+      // --- Zeiträume: Hinweis am Vortag, und nach dem Ende das Angebot für den PDF-Rückblick ---
+      calendarPeriodsRepo.getAll().forEach((p) => {
+        if (p.remindStart !== false && tomorrowKey === p.from && new Date(now).getHours() >= 12) {
+          addMail({
+            id: `period-start-${p.id}-${p.from}`,
+            kind: 'reminder',
+            title: en ? `Tomorrow: ${p.title}` : `Morgen: ${p.title}`,
+            text: p.note || (en ? 'Your period begins tomorrow.' : 'Dein Zeitraum beginnt morgen.'),
+            actionKind: 'link',
+            actionTo: `/kalender?zeitraum=${p.id}`,
+            actionLabel: en ? 'Open' : 'Öffnen',
+          });
+        }
+        if (p.offerPdfAtEnd !== false && !p.endMailSent && todayKey > p.to) {
+          const daysAfter = (now - new Date(`${p.to}T23:59:00`).getTime()) / (24 * 60 * MIN);
+          if (daysAfter < 21) {
+            addMail({
+              id: `period-end-${p.id}-${p.to}`,
+              kind: 'reminder',
+              title: en ? `${p.title} is over` : `${p.title} ist vorbei`,
+              text: en ? 'If you like, you can get a PDF of this time – everything you chose, in one place. No hurry.' : 'Wenn du magst, kannst du dir diese Zeit als PDF holen – alles, was du auswählst, an einem Ort. Kein Stress.',
+              actionKind: 'link',
+              actionTo: `/kalender?zeitraum=${p.id}`,
+              actionLabel: en ? 'Get the PDF' : 'PDF ansehen',
+            });
+          }
+          calendarPeriodsRepo.save({ ...p, endMailSent: true });
+        }
       });
     }
 

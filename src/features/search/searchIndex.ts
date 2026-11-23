@@ -68,6 +68,7 @@ const SOURCES: DataSource[] = [
   { key: 'budget-accounts', emoji: '🏦', de: 'Konto', en: 'Account', to: () => '/budget/konten' },
   { key: 'budget-pots', emoji: '🐷', de: 'Sparschwein / Rücklage', en: 'Piggy bank / savings', to: () => '/budget/sparschwein' },
   { key: 'park-notes', emoji: '🗒️', de: 'Zettel (Parkbox)', en: 'Slip (Park box)', to: () => '/parkbox' },
+  { key: 'fundus-items', emoji: '🧺', de: 'Fundus', en: 'Fundus', to: (i) => `/parkbox?ort=fundus&id=${id(i)}` },
   { key: 'waiting-room', emoji: '🪑', de: 'Wartezimmer', en: 'Waiting room', to: () => '/parkbox' },
   {
     key: 'letters-to-self',

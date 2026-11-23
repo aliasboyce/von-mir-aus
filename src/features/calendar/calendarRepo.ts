@@ -27,6 +27,10 @@ export interface Appointment {
   note?: string;
   /** Minutes before the start; 0 = at the time; null/undefined = no reminder. */
   reminderMinutes?: number | null;
+  /** Mehrere Erinnerungen (Minuten vorher). Fehlt das Feld, gilt nur `reminderMinutes`. */
+  reminders?: number[];
+  /** Schon verschickte Erinnerungen: `${id}-${date}-${time}|${minuten}` */
+  remindersDelivered?: string[];
   reminderDeliveredAt?: string;
   followUpDeliveredAt?: string;
   /** "Wie war dein Termin?" — written in the Postfach one hour after. */
@@ -53,12 +57,123 @@ export interface Wish {
   /** "Will ich das, oder soll ich das?" — the person's own answer. Only 'soll' is kept
    * out of the positive counts in the reviews (an undecided or old entry counts as before). */
   intent?: 'will' | 'soll';
+  /** Mehrere Einordnungen möglich (will ich / kann ich / soll ich / …). Hat Vorrang vor `intent`. */
+  intents?: WishIntent[];
   createdAt: string;
+}
+
+/** Reihenfolge = Reihenfolge der Wichtigkeit, wie von der Person gewünscht. */
+export type WishIntent = 'will' | 'kann' | 'soll' | 'kannnicht' | 'machnicht' | 'ueberlegung';
+export const WISH_INTENT_ORDER: WishIntent[] = ['will', 'kann', 'soll', 'kannnicht', 'machnicht', 'ueberlegung'];
+
+export function wishIntentsOf(w: Pick<Wish, 'intent' | 'intents'>): WishIntent[] {
+  const list = w.intents ?? (w.intent ? [w.intent] : []);
+  return WISH_INTENT_ORDER.filter((k) => list.includes(k));
+}
+/** Nur „soll ich“ (ohne „will ich“) zählt in den Rückblicken nicht als Positives. */
+export function wishCountsAsWanted(w: Pick<Wish, 'intent' | 'intents'>): boolean {
+  const list = wishIntentsOf(w);
+  return !(list.includes('soll') && !list.includes('will'));
+}
+
+/** Ein Zeitraum / Aufenthalt / Urlaub – mit Notizen und (später) einem PDF-Rückblick. */
+export type PeriodKind = 'aufenthalt' | 'urlaub' | 'zeitraum';
+export interface PeriodNote { id: string; at: string; text: string }
+export interface CalendarPeriod {
+  id: string;
+  title: string;
+  kind: PeriodKind;
+  /** 'YYYY-MM-DD' (beide Tage inklusive) */
+  from: string;
+  to: string;
+  note?: string;
+  notes: PeriodNote[];
+  color?: string;
+  /** Erinnerung am Tag vorher / zum Ende mit PDF-Angebot (individuell) */
+  remindStart?: boolean;
+  offerPdfAtEnd?: boolean;
+  /** vom Ende-Hinweis schon verschickt */
+  endMailSent?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** „Lesezeichen einfügen“: ein Tag + Uhrzeit mit einem Link zu irgendetwas in der App. */
+export interface CalendarBookmark {
+  id: string;
+  title: string;
+  day: string;
+  time: string;
+  /** Pfad in der App, z. B. /entdecken/projekte/abc */
+  path: string;
+  /** Anzeigename des Ziels */
+  targetLabel: string;
+  emoji?: string;
+  note?: string;
+  /** Minuten vorher; null = keine Erinnerung im Postfach */
+  remind: number | null;
+  delivered?: string;
+  createdAt: string;
+}
+
+/** Allgemeine Erinnerungs-Regeln – gelten als Voreinstellung für Neues, jederzeit einzeln änderbar. */
+export interface ReminderRule { enabled: boolean; offsets: number[] }
+export interface ReminderRules {
+  appointments: ReminderRule;
+  /** To-dos / „Ich will“: eine Erinnerung am Tag selbst (Uhrzeit) und/oder am Tag davor */
+  wishes: { enabled: boolean; time: string; dayBefore: boolean };
+  periods: { remindStart: boolean; offerPdfAtEnd: boolean };
+  bookmarks: ReminderRule;
+}
+export const DEFAULT_REMINDER_RULES: ReminderRules = {
+  appointments: { enabled: true, offsets: [15] },
+  wishes: { enabled: false, time: '09:00', dayBefore: false },
+  periods: { remindStart: true, offerPdfAtEnd: true },
+  bookmarks: { enabled: true, offsets: [0] },
+};
+
+/** Anzeigename einer Vorlaufzeit in Minuten */
+export function offsetLabel(min: number, lang: 'de' | 'en'): string {
+  const en = lang === 'en';
+  if (min === 0) return en ? 'at the time' : 'zur Uhrzeit';
+  if (min < 60) return en ? `${min} min before` : `${min} Min. vorher`;
+  if (min < 1440) { const h = min / 60; return en ? `${h} h before` : `${h} Std. vorher`; }
+  const d = min / 1440;
+  if (d === 7) return en ? '1 week before' : '1 Woche vorher';
+  return en ? `${d} day${d > 1 ? 's' : ''} before` : d === 1 ? '1 Tag vorher' : `${d} Tage vorher`;
+}
+export const OFFSET_CHOICES = [0, 15, 30, 60, 120, 1440, 2880, 10080];
+
+/** Alle Vorlaufzeiten eines Termins (neu: `reminders`, alt: `reminderMinutes`). */
+export function reminderOffsets(a: Pick<Appointment, 'reminders' | 'reminderMinutes'>): number[] {
+  if (a.reminders) return [...a.reminders].sort((x, y) => y - x);
+  return a.reminderMinutes != null ? [a.reminderMinutes] : [];
+}
+/** Setzt beide Felder gleichzeitig (reminderMinutes bleibt für Export & ältere Teile der App die „erste“). */
+export function withReminders<T extends Partial<Appointment>>(a: T, offsets: number[]): T {
+  const sorted = [...new Set(offsets)].sort((x, y) => y - x);
+  return { ...a, reminders: sorted, reminderMinutes: sorted.length ? sorted[sorted.length - 1] : null };
 }
 
 export const appointmentsRepo = createRepository<Appointment>('calendar-appointments');
 export const calendarCategoriesRepo = createRepository<CalendarCategory>('calendar-categories');
 export const wishesRepo = createRepository<Wish>('calendar-wishes');
+export const calendarPeriodsRepo = createRepository<CalendarPeriod>('calendar-periods');
+export const calendarBookmarksRepo = createRepository<CalendarBookmark>('calendar-bookmarks');
+export const reminderRulesStore = createKeyValueStore<ReminderRules>('calendar-reminder-rules', DEFAULT_REMINDER_RULES);
+export const calendarViewStore = createKeyValueStore<'woche' | 'monat' | 'jahr'>('calendar-view', 'woche');
+export function getReminderRules(): ReminderRules {
+  const r = reminderRulesStore.get();
+  return { ...DEFAULT_REMINDER_RULES, ...r, wishes: { ...DEFAULT_REMINDER_RULES.wishes, ...r.wishes }, periods: { ...DEFAULT_REMINDER_RULES.periods, ...r.periods } };
+}
+/** Zeiträume, die diesen Tag enthalten */
+export function periodsOnDay(key: string): CalendarPeriod[] {
+  return calendarPeriodsRepo.getAll().filter((p) => p.from <= key && key <= p.to).sort((a, b) => a.from.localeCompare(b.from));
+}
+export function bookmarksOnDay(key: string): CalendarBookmark[] {
+  return calendarBookmarksRepo.getAll().filter((b) => b.day === key).sort((a, b) => a.time.localeCompare(b.time));
+}
+
 export const pushHintSeenStore = createKeyValueStore<boolean>('calendar-push-hint-seen', false);
 
 /** Starting suggestions, fully editable/deletable by the person. */

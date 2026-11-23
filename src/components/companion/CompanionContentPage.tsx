@@ -108,7 +108,11 @@ export function CompanionContentPage() {
   // not five: "Tipps & Mitteilungen" (which internally keeps the
   // seitenbezogen/zufällig/feedback distinction via a sub-filter row
   // rather than as its own top-level tab), "Orientierung", "Ablenkung".
-  const [tab, setTab] = useState<'mitteilungen' | 'ablenken' | 'orientierung'>('mitteilungen');
+  const [tab, setTab] = useState<'mitteilungen' | 'ablenken' | 'orientierung'>(() => {
+    // ?tab=orientierung — vom Ende der Orientierung direkt zum Anpassen
+    const q = new URLSearchParams(window.location.search).get('tab');
+    return q === 'orientierung' || q === 'ablenken' ? q : 'mitteilungen';
+  });
   const [mitteilungenFilter, setMitteilungenFilter] = useState<'alle' | 'seitenbezogen' | 'zwischendurch' | 'feedback'>('alle');
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<CompanionCategory | 'all'>('all');
@@ -329,8 +333,6 @@ export function CompanionContentPage() {
                   <span>{t.companionContent.categoryLabels[line.category]}</span>
                   <span>·</span>
                   <span>{line.page === '*' ? t.companionContent.anyPage : line.page}</span>
-                  <span>·</span>
-                  <span>{line.trigger}</span>
                   {custom && (
                     <>
                       <span>·</span>

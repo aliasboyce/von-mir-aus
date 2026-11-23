@@ -92,7 +92,7 @@ export function computeInsights(days: number, now = new Date()): ReviewInsights 
   const uses = skillUsesRepo.getAll().filter((u) => inRange(u.endedAt));
   const realUses = uses.filter((u) => !u.practice);
   const runs = routineRunsRepo.getAll().filter((r) => inRange(r.endedAt));
-  const acts = activityRepo.getAll().filter((a) => inRange(a.createdAt));
+  const acts = activityRepo.getAll().filter((a) => a.type !== 'setting' && inRange(a.createdAt));
 
   const byDay = new Map<string, number[]>();
   checkIns.forEach((c) => {

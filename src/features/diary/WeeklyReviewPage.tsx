@@ -55,7 +55,7 @@ export function WeeklyReviewPage() {
   const t = useT();
   const { settings } = useSettings();
   const isEn = settings.language === 'en';
-  const [period, setPeriod] = useState<'week' | 'month'>('week');
+  const [period, setPeriod] = useState<'week' | 'month'>(() => (new URLSearchParams(window.location.search).get('monat') === '1' ? 'month' : 'week'));
   // „Tag“ ist der frühere Tagesrückblick aus dem Tagebuch – jetzt neben Woche und Monat
   const [dayMode, setDayMode] = useState<boolean>(() => new URLSearchParams(window.location.search).get('tab') === 'tag');
   const dayEntries = useMemo(

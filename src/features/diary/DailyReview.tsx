@@ -1,7 +1,7 @@
 import { ItemTile, ResourceTile, BridgeTile } from '../../components/shared/ItemTile';
 import { resourcesRepo } from '../resources/resourcesRepo';
 import { bridgesRepo } from '../bridges/bridgesRepo';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -24,7 +24,8 @@ import { groupByDay } from '../../services/groupByDay';
 import { skillUsesRepo } from '../resources/skillUsesRepo';
 import { routineRunsRepo } from '../routines/routinesRepo';
 import { routineRunLine, routineRunTime } from '../routines/routineRunText';
-import { appointmentsRepo, wishesRepo, type Appointment, type Wish } from '../calendar/calendarRepo';
+import { appointmentsRepo, wishesRepo, wishCountsAsWanted, wishIntentsOf, type Appointment, type Wish } from '../calendar/calendarRepo';
+import { intentLabel } from '../calendar/wishIntentMeta';
 import { activityRepo } from '../../services/activityLog';
 import { zugangRepo } from '../zugang/zugangRepo';
 import { gardenRepo } from '../garden/gardenRepo';
@@ -52,6 +53,13 @@ const ACHIEVEMENT_CATEGORY_LABEL = 'Erfolge';
  */
 export function DailyReview({ diaryEntries }: DailyReviewProps) {
   const t = useT();
+  // „Alles ansehen“ aus dem Postfach: ?tag=JJJJ-MM-TT scrollt sanft zu diesem Tag
+  useEffect(() => {
+    const day = new URLSearchParams(window.location.search).get('tag');
+    if (!day) return;
+    const timer = window.setTimeout(() => document.getElementById(`rueckblick-${day}`)?.scrollIntoView({ block: 'start' }), 250);
+    return () => window.clearTimeout(timer);
+  }, []);
   const { settings } = useSettings();
   const locale = settings.language === 'de' ? 'de-DE' : 'en-US';
 
@@ -105,7 +113,8 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
     const routinesByDay = groupByDay(routineRunsRepo.getAll(), (r) => r.endedAt);
     const apByDay = new Map<string, Appointment[]>();
     appointmentsRepo.getAll().forEach((a) => apByDay.set(a.date, [...(apByDay.get(a.date) ?? []), a]));
-    const actByDay = groupByDay(activityRepo.getAll().filter((e) => e.type !== 'checkin'), (e) => e.createdAt);
+    const actByDay = groupByDay(activityRepo.getAll().filter((e) => e.type !== 'checkin' && e.type !== 'setting'), (e) => e.createdAt);
+    const chgByDay = groupByDay(activityRepo.getAll().filter((e) => e.type === 'setting'), (e) => e.createdAt);
     const zugByDay = groupByDay(zugangRepo.getAll(), (z) => z.createdAt);
     const letByDay = groupByDay(lettersRepo.getAll().filter((l) => l.inReview === true), (l) => l.createdAt);
     const gardenByDay = new Map<string, string[]>();
@@ -116,7 +125,7 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
     const dayKeys = new Set<string>([
       ...weatherByDay.keys(), ...polyvagalByDay.keys(), ...tensionByDay.keys(),
       ...diaryByDay.keys(), ...mediLogByDay.keys(), ...achievementsByDay.keys(), ...skillUsesByDay.keys(), ...routinesByDay.keys(),
-      ...apByDay.keys(), ...wiByDay.keys(), ...actByDay.keys(), ...zugByDay.keys(), ...letByDay.keys(), ...gardenByDay.keys(),
+      ...apByDay.keys(), ...wiByDay.keys(), ...actByDay.keys(), ...chgByDay.keys(), ...zugByDay.keys(), ...letByDay.keys(), ...gardenByDay.keys(),
     ]);
 
     return Array.from(dayKeys)
@@ -135,6 +144,7 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
         appointments: (apByDay.get(day) ?? []).sort((a, b) => a.time.localeCompare(b.time)),
         wishes: wiByDay.get(day) ?? [],
         activities: actByDay.get(day) ?? [],
+        changes: (chgByDay.get(day) ?? []).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
         zugangCount: (zugByDay.get(day) ?? []).length,
         letters: letByDay.get(day) ?? [],
         garden: gardenByDay.get(day) ?? [],
@@ -147,8 +157,9 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      {days.map(({ day, weather, polyvagal, tension, diary, mediLog, achievements, skillUses, routineRuns, appointments, wishes, activities, zugangCount, letters, garden }) => (
-        <Card key={day}>
+      {days.map(({ day, weather, polyvagal, tension, diary, mediLog, achievements, skillUses, routineRuns, appointments, wishes, activities, changes, zugangCount, letters, garden }) => (
+        <div key={day} id={`rueckblick-${day}`} style={{ scrollMarginTop: 80 }}>
+        <Card>
           <p className="text-[13px] font-medium text-[var(--color-text)] mb-3">
             {new Date(`${day}T12:00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
@@ -259,6 +270,17 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
             </div>
           )}
 
+          {changes.length > 0 && (
+            <div className="mb-3" data-testid="review-changes">
+              <p className="text-[11.5px] text-[var(--color-text-faint)] mb-1">{t.reviewSummary.pdfChangesTitle}</p>
+              {changes.map((c) => (
+                <p key={c.id} className="text-[11.5px] text-[var(--color-text-faint)] leading-snug">
+                  {new Date(c.createdAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })} · {c.label}
+                </p>
+              ))}
+            </div>
+          )}
+
           {letters.length > 0 && (
             <div className="mb-3">
               <p className="text-[12px] text-[var(--color-text-faint)] mb-1.5">{t.reviewSummary.pdfLettersTitle}</p>
@@ -298,8 +320,8 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
               <p className="text-[12px] text-[var(--color-text-faint)] mb-1.5">{t.calendar.reviewWishes}</p>
               {wishes.map((w) => (
                 <p key={w.id} className="text-[13px] flex items-start gap-1.5" style={{ color: w.done ? 'var(--color-text-faint)' : 'var(--color-text)' }}>
-                  <span aria-hidden="true">{w.done ? (w.intent === 'soll' ? '·' : '✓') : '○'}</span>
-                  <span style={{ textDecoration: w.done ? 'line-through' : 'none' }}>{w.text}{w.intent === 'soll' && <span className="text-[11px] text-[var(--color-text-faint)]"> · {t.calendar.intentSoll}</span>}</span>
+                  <span aria-hidden="true">{w.done ? (wishCountsAsWanted(w) ? '✓' : '·') : '○'}</span>
+                  <span style={{ textDecoration: w.done ? 'line-through' : 'none' }}>{w.text}{wishIntentsOf(w).length > 0 && <span className="text-[11px] text-[var(--color-text-faint)]"> · {wishIntentsOf(w).map((k) => intentLabel(k, settings.language === 'en' ? 'en' : 'de')).join(', ')}</span>}</span>
                 </p>
               ))}
             </div>
@@ -358,12 +380,14 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
             appointments.length === 0 &&
             wishes.length === 0 &&
             activities.length === 0 &&
+            changes.length === 0 &&
             zugangCount === 0 &&
             letters.length === 0 &&
             garden.length === 0 && (
               <p className="text-[13px] text-[var(--color-text-faint)]">{t.diary.reviewNothingThisDay}</p>
             )}
         </Card>
+        </div>
       ))}
       <Link
         to="/entdecken/tageskurve/entwicklung"

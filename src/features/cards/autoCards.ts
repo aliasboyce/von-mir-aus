@@ -19,6 +19,7 @@ import type { UserSettings } from '../../data/types';
 import { assignNumbers, cardCategoriesRepo, colorForKind, getPrefs, ownCardsRepo, reflexionCardsRepo } from './cardStore';
 import { KIND_META, type CardKind, type CardModel } from './cardTypes';
 import { buildWordDrafts } from './wordCards';
+import { ensureCommCards } from '../nonverbal/commCardsRepo';
 
 export interface BuildCtx {
   t: TranslationDictionary;
@@ -250,6 +251,22 @@ export function buildAutoDrafts(ctx: BuildCtx): Draft[] {
       emoji: '🛟',
       createdAt: '0001',
       route: '/sicherheit/plan',
+    });
+  });
+
+  // Kommunikationskarten („Ohne Worte“): die mitgelieferten und alle eigenen – eine Karte = ein Satz zum Zeigen
+  safe(() => ensureCommCards(lang), []).forEach((c) => {
+    out.push({
+      key: `komm:${c.id}`,
+      kind: 'kommunikation',
+      title: clip(c.text, 70),
+      subtitle: L('Zum Zeigen, wenn Sprechen nicht geht', 'To show when speaking is not possible'),
+      text: full(c.text),
+      details: [...dt(L('Der Satz', 'The sentence'), c.text), ...dt('', c.isExample ? L('Beispielkarte – du kannst sie ändern oder löschen.', 'Example card – you can change or delete it.') : L('Von mir gemacht.', 'Made by me.'))],
+      emoji: c.emoji,
+      color: c.color,
+      createdAt: c.createdAt,
+      route: '/sicherheit/nonverbal/karten',
     });
   });
 

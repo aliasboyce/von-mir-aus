@@ -1,3 +1,4 @@
+import { FundusHere } from '../parkbox/fundus/FundusHere';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SlipsHere } from '../parkbox/SlipsHere';
 import { SLIPS_CHANGED } from '../parkbox/slipDelivery';
@@ -273,6 +274,7 @@ export function SlipsOnMap({ mapId, lang, top }: { mapId: string; lang: 'de' | '
       {open && (
         <div className="mt-2 rounded-[var(--radius-lg)] bg-[var(--color-surface)] shadow-[var(--shadow-md)] p-3 overflow-y-auto" style={{ width: 'min(330px, 88vw)', maxHeight: '48vh' }}>
           <SlipsHere kind="mindmap" id={mapId} />
+          <FundusHere kind="mindmap" id={mapId} />
         </div>
       )}
     </div>

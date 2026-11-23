@@ -30,6 +30,8 @@ export interface ReviewDay {
   wishes: Wish[];
   /** resources / bridges / contacts the person used (activity log) */
   activities: { label: string; type: string }[];
+  /** kleine Änderungen/Individualisierungen (Einstellungen), leise mit Uhrzeit */
+  changes: { time: string; label: string }[];
   /** number of Zugang passes */
   zugangCount: number;
   /** letters to self the person chose to include */
@@ -45,12 +47,12 @@ export function dayKeyOf(date: Date): string {
 /** Everything the reviews and their PDFs show, gathered for the local
  * days from..to (both inclusive, 'YYYY-MM-DD'), oldest day first. Days
  * with nothing recorded are left out. Reads only — never writes. */
-export function gatherReviewDays(fromDay: string, toDay: string): ReviewDay[] {
+export function gatherReviewDays(fromDay: string, toDay: string, opts: { allDiary?: boolean } = {}): ReviewDay[] {
   const inRange = (key: string) => key >= fromDay && key <= toDay;
   const achievementCategoryId = diaryCategoriesStore.getAll().find((c) => c.label === 'Erfolge')?.id;
   const allDiary = diaryRepo.getAll().filter((d) => !isBookLocked(d.categoryId)).map((d) => ({ ...d, content: richToPlain(d.content) }));
   // only entries the person chose to include (switch on the entry)
-  const general = allDiary.filter((d) => d.inReview === true);
+  const general = opts.allDiary ? allDiary.filter((d) => d.categoryId !== achievementCategoryId) : allDiary.filter((d) => d.inReview === true);
   const achievements = achievementCategoryId ? allDiary.filter((d) => d.categoryId === achievementCategoryId) : [];
 
   const cByDay = groupByDay(polyvagalRepo.getAll(), (c) => c.createdAt);
@@ -64,7 +66,8 @@ export function gatherReviewDays(fromDay: string, toDay: string): ReviewDay[] {
   // grouped by that string directly (not parsed through Date).
   const apByDay = new Map<string, Appointment[]>();
   appointmentsRepo.getAll().forEach((a) => apByDay.set(a.date, [...(apByDay.get(a.date) ?? []), a]));
-  const actByDay = groupByDay(activityRepo.getAll().filter((e) => e.type !== 'checkin'), (e) => e.createdAt);
+  const actByDay = groupByDay(activityRepo.getAll().filter((e) => e.type !== 'checkin' && e.type !== 'setting'), (e) => e.createdAt);
+  const chgByDay = groupByDay(activityRepo.getAll().filter((e) => e.type === 'setting'), (e) => e.createdAt);
   const zugByDay = groupByDay(zugangRepo.getAll(), (z) => z.createdAt);
   const letByDay = groupByDay(lettersRepo.getAll().filter((l) => l.inReview === true), (l) => l.createdAt);
   const gardenByDay = new Map<string, string[]>();
@@ -73,7 +76,7 @@ export function gatherReviewDays(fromDay: string, toDay: string): ReviewDay[] {
   wishesRepo.getAll().forEach((w) => wiByDay.set(w.day, [...(wiByDay.get(w.day) ?? []), w]));
 
   const keys = new Set<string>();
-  [cByDay, sByDay, rrByDay, wByDay, dByDay, aByDay, mByDay, apByDay, wiByDay, actByDay, zugByDay, letByDay, gardenByDay].forEach((m) => m.forEach((_, k) => inRange(k) && keys.add(k)));
+  [cByDay, sByDay, rrByDay, wByDay, dByDay, aByDay, mByDay, apByDay, wiByDay, actByDay, chgByDay, zugByDay, letByDay, gardenByDay].forEach((m) => m.forEach((_, k) => inRange(k) && keys.add(k)));
 
   return Array.from(keys)
     .sort((a, b) => a.localeCompare(b))
@@ -89,6 +92,7 @@ export function gatherReviewDays(fromDay: string, toDay: string): ReviewDay[] {
       appointments: (apByDay.get(day) ?? []).sort((a, b) => a.time.localeCompare(b.time)),
       wishes: wiByDay.get(day) ?? [],
       activities: (actByDay.get(day) ?? []).map((e) => ({ label: e.label, type: e.type })),
+      changes: (chgByDay.get(day) ?? []).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((e) => ({ time: new Date(e.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), label: e.label })),
       zugangCount: (zugByDay.get(day) ?? []).length,
       letters: letByDay.get(day) ?? [],
       garden: gardenByDay.get(day) ?? [],

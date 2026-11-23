@@ -99,7 +99,7 @@ export function AchievementSection() {
       )}
       <p className="text-[12px] text-[var(--color-text-faint)] mb-3 leading-relaxed">
         {t.home.achievementDayHint}{' '}
-        <Link to="/sicherheit/tagebuch" className="underline text-[var(--color-primary)]">
+        <Link to="/wochenrueckblick?tab=tag" className="underline text-[var(--color-primary)]">
           {t.home.achievementReviewLink}
         </Link>
       </p>

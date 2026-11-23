@@ -119,6 +119,9 @@ export function AlbumPage() {
           <Link to="/sammelalbum/neu" className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-[13.5px] bg-[var(--color-primary)] text-[var(--color-surface)]" data-testid="album-new">
             <Plus size={15} /> {L('Neue Karte', 'New card')}
           </Link>
+          <Link to="/sicherheit/nonverbal/karten?neu=1" className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-[13.5px] bg-[var(--color-surface-muted)] text-[var(--color-text)]" data-testid="album-comm-new">
+            💬 {L('Kommunikationskarte', 'Communication card')}
+          </Link>
           <Link to="/sammelalbum/tageskarte" className="flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-[13.5px] bg-[var(--color-surface-muted)] text-[var(--color-text)]" data-testid="album-day">
             <Moon size={15} /> {L('Tageskarte', 'Day card')}
           </Link>
@@ -492,6 +495,7 @@ const CHAPTER_HELP: Record<string, { de: string; en: string }> = {
   gefuehl: { de: 'Gefühlskarten: zuerst die Gefühlsfamilien (z. B. Angst), dann jedes Gefühlswort einzeln (z. B. „ängstlich“) mit Beschreibung.', en: 'Feeling cards: first the feeling families (e.g. fear), then each feeling word on its own, with a description.' },
   wert: { de: 'Wertekarten: alle Werte aus dem Wertekompass mit „Woran ich es merke“. Hast du dort etwas Eigenes notiert, steht es auf der Rückseite.', en: 'Value cards: all values from the values compass with “how I notice it”. Anything you wrote there appears on the back.' },
   beduerfnis: { de: 'Bedürfniskarten: jedes Bedürfnis aus dem Bedürfniskompass einzeln, mit einer kurzen Erklärung.', en: 'Need cards: every need from the needs compass, each with a short explanation.' },
+  kommunikation: { de: 'Kommunikationskarten: alle Sätze zum Zeigen, wenn Sprechen gerade nicht geht – die mitgelieferten und deine eigenen. Neue legst du an über „Kommunikationskarte“ oben; geändert wird sie unter „Zur Quelle“.', en: 'Communication cards: all the sentences to show when speaking is not possible – the supplied ones and your own. Create new ones via “Communication card” above; change them under “Open source”.' },
   zugang: { de: 'Zugangskanalkarten: die zehn Wege, auf denen du dich gerade erreichen kannst, mit Beispielen für „da“ und „fehlt gerade“.', en: 'Access channel cards: the ten ways you can reach yourself right now, with examples of “there” and “missing right now”.' },
 };
 
@@ -509,7 +513,7 @@ function AlbumIntro({ L, chapterId }: { L: (de: string, en: string) => string; c
         <div className="text-[13px] text-[var(--color-text-muted)] leading-relaxed rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] p-3.5" data-testid="album-intro">
           <p className="mb-2">{L('Das Album sammelt alles, was es in deiner App gibt, als Karten. Es verändert nichts – es liest nur mit.', 'The album gathers everything in your app as cards. It changes nothing – it only reads along.')}</p>
           <ul className="list-disc pl-5 space-y-1">
-            <li>{L('Deine Dinge: Menschen (Held:innen), Skills, Hilfsmittel, Orte, Aktivitäten, Routinen, Lesezeichen, Termine, Begleiter, Notfallpläne.', 'Your things: people, skills, aids, places, activities, routines, bookmarks, appointments, companions, emergency plans.')}</li>
+            <li>{L('Deine Dinge: Menschen (Held:innen), Skills, Hilfsmittel, Orte, Aktivitäten, Routinen, Lesezeichen, Termine, Begleiter, Notfallpläne, Kommunikationskarten.', 'Your things: people, skills, aids, places, activities, routines, bookmarks, appointments, companions, emergency plans, communication cards.')}</li>
             <li>{L('Fertige Wort-Karten: Körperwahrnehmung, Gefühle, Werte, Bedürfnisse und Zugangskanäle – jeder Begriff einzeln mit Beschreibung, zum Nachschlagen und Wiedererkennen.', 'Ready-made word cards: body sensations, feelings, values, needs and access channels – every term on its own with a description, for looking up and recognising.')}</li>
             <li>{L('Selbst gemacht: eigene Karten und Tageskarten.', 'Made by you: own cards and day cards.')}</li>
           </ul>

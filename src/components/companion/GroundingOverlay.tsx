@@ -9,6 +9,7 @@ import { triggerHaptic } from '../../services/haptics';
 import { useRegisterModalOpen } from '../../state/ModalStackContext';
 import { AfterGrounding } from './AfterGrounding';
 import { logActivity } from '../../services/activityLog';
+import { Link } from 'react-router-dom';
 
 interface GroundingOverlayProps {
   onClose: () => void;
@@ -168,6 +169,9 @@ export function GroundingOverlay({ onClose }: GroundingOverlayProps) {
           <button onClick={() => { setAfterStart('breath'); setAfterOpen(true); }} data-testid="grounding-breath-choice" className="text-[13px] text-[var(--color-primary)] underline underline-offset-2">
             {isEn ? '🌬 Choose a breathing exercise' : '🌬 Atemübung auswählen'}
           </button>
+          <Link to="/einstellungen/wesen-inhalte?tab=orientierung" onClick={onClose} data-testid="grounding-adapt" className="text-[13px] text-[var(--color-primary)] underline underline-offset-2 hit44 text-center">
+            {isEn ? '🧭 Adapt the orientation for me' : '🧭 Orientierung für mich anpassen'}
+          </Link>
           <button onClick={onClose} className="text-[13px] text-[var(--color-text-faint)] underline">
             {t.common.close}
           </button>

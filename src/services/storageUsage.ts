@@ -29,7 +29,7 @@ function categoryLabelFor(key: string): string {
   if (key.startsWith('garden')) return 'Garten';
   if (key.startsWith('network') || key.startsWith('safety-')) return 'Sicherheitsnetz';
   if (key.startsWith('medi-log') || key.startsWith('recurring-medications') || key.startsWith('saved-medications')) return 'Medi-Log';
-  if (key.startsWith('park-notes') || key.startsWith('waiting-room')) return 'Parkbox & Wartezimmer';
+  if (key.startsWith('park-notes') || key.startsWith('waiting-room') || key.startsWith('fundus')) return 'Parkbox, Wartezimmer & Fundus';
   if (key.startsWith('glaubenssaetze')) return 'Denkmaschine';
   if (key.startsWith('sorgenfresser-worries')) return 'Loslassen';
   if (key.startsWith('letters-to-self')) return 'Briefe an mich';
@@ -81,7 +81,7 @@ export function formatBytes(bytes: number): string {
 const EN_LABELS: Record<string, string> = {
   'Briefe an mich': 'Letters to myself', 'Brücken': 'Bridges', 'Check-in-Verläufe': 'Check-in history', 'Denkmaschine': 'Thought machine',
   'Einstellungen': 'Settings', 'Garten': 'Garden', 'Kalender': 'Calendar', 'Lesezeichen': 'Bookmarks', 'Loslassen': 'Letting go',
-  'Medi-Log': 'Medication log', 'Parkbox & Wartezimmer': 'Park box & waiting room', 'Postfach & Erinnerungen': 'Mailbox & reminders',
+  'Medi-Log': 'Medication log', 'Parkbox, Wartezimmer & Fundus': 'Park box, waiting room & Fundus', 'Postfach & Erinnerungen': 'Mailbox & reminders',
   'Ressourcen': 'Resources', 'Schutzstrategien & Hindernisse': 'Protection strategies & obstacles', 'Sicherheitsnetz': 'Safety net',
   'Skills & Zugang': 'Skills & Zugang', 'Sonstiges': 'Other', 'Sortierungen': 'Orderings', 'Tagebuch & Vorlagen': 'Diary & templates',
   'Wertekompass': 'Values compass', 'Wesen & Ablenkung': 'Companion & distraction', 'Wesen & Aussehen': 'Companion & look', 'Zugang': 'Zugang',

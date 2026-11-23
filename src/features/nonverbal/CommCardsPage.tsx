@@ -15,7 +15,8 @@ export function CommCardsPage() {
   const { L, lang } = useL();
   const [cards, setCards] = useState<CommCard[]>(() => ensureCommCards(lang));
   const [viewAt, setViewAt] = useState<number | null>(null);
-  const [editing, setEditing] = useState<CommCard | null>(null);
+  // ?neu=1 (vom Sammelalbum): gleich das Gestalten einer neuen Karte öffnen
+  const [editing, setEditing] = useState<CommCard | null>(() => (new URLSearchParams(window.location.search).get('neu') === '1' ? newCommCard() : null));
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const refresh = () => setCards(commCardsRepo.getAll());
 

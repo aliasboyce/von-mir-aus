@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { logSettingChanges } from '../services/settingChangeLog';
 import { DEFAULT_SETTINGS, type UserSettings } from '../data/types';
 import { createKeyValueStore } from '../services/storage/keyValueStore';
 
@@ -25,7 +26,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     settingsStore.set(settings);
   }, [settings]);
 
+  // der zuletzt gesehene Stand – damit Änderungen leise im Rückblick notiert werden können
+  const latest = useRef(settings);
+  latest.current = settings;
+
   function updateSettings(partial: Partial<UserSettings>) {
+    logSettingChanges(latest.current, partial);
     setSettings((prev) => ({ ...prev, ...partial }));
   }
 

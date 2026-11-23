@@ -45,6 +45,9 @@ import { PostfachButton, PostfachPanel, type LiveEntry } from './PostfachPanel';
 import { useMailbox, markMailRead } from '../../services/mailbox';
 import { useDueSlips } from '../parkbox/slipDelivery';
 import { SlipNotice } from '../parkbox/SlipNotice';
+import { pickFundstueck, markFundstueckShown } from '../parkbox/fundus/fundusNotice';
+import { fundusTitle } from '../parkbox/fundus/fundusRepo';
+import { FundusThumb } from '../parkbox/fundus/FundusThumb';
 import { FollowUpBody, isFollowUpMail } from '../calendar/FollowUpBody';
 import { ReviewMailBody, isReviewMail } from '../reviews/ReviewMailBody';
 
@@ -112,6 +115,7 @@ export function HomePage() {
   const [backupDue, setBackupDue] = useState(() => backupReminderDue(Date.now(), settings.backupReminder !== false));
   // Routine zur eingeplanten Uhrzeit: eine ruhige Karte, kein Druck („Heute nicht“ geht immer)
   const [dueRoutine, setDueRoutine] = useState(() => dueSchedule());
+  const [fundstueck, setFundstueck] = useState(() => (settings.fundusResurface === false ? null : pickFundstueck()));
   useEffect(() => {
     const id = window.setInterval(() => setDueRoutine(dueSchedule()), 30000);
     return () => window.clearInterval(id);
@@ -251,6 +255,26 @@ export function HomePage() {
       });
     }
   }
+  if (fundstueck) {
+    const f = fundstueck;
+    notices.push({
+      key: 'fundus',
+      node: (
+        <Card padding="md" className="animate-in" data-testid="due-fundus">
+          <p className="text-[13px] text-[var(--color-text-muted)]">{isEn ? 'You wanted to remember this:' : 'Das hattest du dir mal gemerkt:'}</p>
+          <div className="flex items-center gap-3 mt-2">
+            {f.mediaId && <FundusThumb mediaId={f.mediaId} className="w-16 h-16 rounded-[8px] object-cover border border-[var(--color-border)] flex-shrink-0" />}
+            <p className="text-[14.5px] text-[var(--color-text)] leading-snug">{fundusTitle(f, isEn ? 'en' : 'de')}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 mt-3">
+            <Button size="sm" onClick={() => { markFundstueckShown(f.id); setFundstueck(null); homeNav(`/parkbox?ort=fundus&id=${f.id}`); }} data-testid="due-fundus-open">{isEn ? 'Look' : 'Ansehen'}</Button>
+            <Button size="sm" variant="ghost" onClick={() => { markFundstueckShown(f.id); setFundstueck(null); }} data-testid="due-fundus-later">{isEn ? 'Not now' : 'Nicht jetzt'}</Button>
+            <button type="button" className="text-[12px] text-[var(--color-text-faint)] underline underline-offset-2 min-h-[44px] px-1" onClick={() => { updateSettings({ fundusResurface: false }); setFundstueck(null); }} data-testid="due-fundus-off">{isEn ? 'Stop showing these' : 'Nicht mehr zeigen'}</button>
+          </div>
+        </Card>
+      ),
+    });
+  }
   if (pendingToken) {
     notices.push({
       key: 'pending',
@@ -332,7 +356,7 @@ export function HomePage() {
     });
   }
   // letters first, then the rare backup reminder, then everything else
-  const rank = (k: string) => (k === 'slip' ? -1 : k === 'letter' ? 0 : k === 'routine' ? 0.5 : k === 'pending' ? 1 : k === 'backup' ? 2 : 3);
+  const rank = (k: string) => (k === 'slip' ? -1 : k === 'letter' ? 0 : k === 'routine' ? 0.5 : k === 'pending' ? 1 : k === 'backup' ? 2 : k === 'fundus' ? 4 : 3);
   const shownNotices = settings.tourActive ? [] : [...notices].sort((x, y) => rank(x.key) - rank(y.key));
 
   const chip = 'flex items-center justify-center gap-2 px-3 py-2.5 min-h-[44px] rounded-[var(--radius-lg)] text-[13px] text-[var(--color-text-muted)] border border-[var(--color-border)]';

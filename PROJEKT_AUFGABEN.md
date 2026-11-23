@@ -2,6 +2,11 @@
 
 Diese Datei wird bei jeder Sitzung aktualisiert (siehe Abschnitt 23 des Grundsatz-Auftrags). Nichts geht verloren.
 
+## ✅ Stand 23.11.2026 — Kalender-Erweiterung + Kleinkorrekturen
+- [x] Wetter-Rad, Parkbox-Regal (Tap-Animation überschrieb Position), „Skill starten“ + Timer zusammen, Intro-Text, Tiere-Schritt (/willkommen/wesen), „1 Minute“ entfernt, Rundgang ergänzt, Orientierung anpassen-Button, „Kleine Änderungen“ im Rückblick, „zu viel“ → Krisen-/Nur-jetzt-Modus, eigene Kommunikationskarten + Album.
+- [x] Kalender: Zeiträume/Aufenthalte/Urlaub (calendarPeriodsRepo, PeriodSheet, periodPdf mit Bereichs-Auswahl inkl. Tagebuch/Medis/Fotos), Ansicht 7 Tage/Monat/Jahr (CalendarMonthView), Lesezeichen (calendarBookmarksRepo, BookmarkSheet, appLinks), Erinnerungen (Mehrfach pro Termin, Regeln in reminderRulesStore, ReminderSheet, 🔔-Kennzeichnung, CalendarSync für Postfach), „will/kann/soll/kann nicht/mach nich/in Überlegung“ (Wish.intents, mehrfach).
+- Offen/zu klären: „kann ich“ stand zweimal in der Liste – als „kann ich nicht“ umgesetzt. Älteste offene Punkte siehe unten (Audit-Punkte 1–6, Sprüche, Test am echten Handy).
+
 ## 🔴 AKTUELLER AUFTRAG (Oktober 2026) — Skills/Skillketten/Postfach/Kalender — wird Block fuer Block abgearbeitet
 Reihenfolge: A Kleinkorrekturen → B Fehler (PDF, Update-Meldung) → C Postfach → D Skill starten/Timer/Reflexion → E Regenbogen-Skill-Button + Zonen-Seite → F Rueckblicke + PDFs → G F-Zustaende/Texte/Wie-haengt-alles-zusammen → H Kalender/Termine/Kategorien/'Ich muss gar nichts'/Erinnerungen
 Erledigt wird hier abgehakt ([x]).
@@ -748,3 +753,8 @@ Offen/Prüfen: Status-Weitergabe kann nicht automatisch senden (Browser/PWA) –
 ## 18.11.2026 – Kalender-Routinen, Tag groß, Wörter in der Lupe
 Erledigt: wiederkehrende Routinen als Regeln (`features/routines/{routineSchedule,SchedulePicker,ScheduleEditSheet}`, Speicher `routine-schedules`, virtuelle Termine ohne Terminflut); PlanSheet „Einmal/Wiederkehrend“; „Tag groß“ (`features/calendar/DayFullView`); Startseiten-Hinweis `due-routine` (30 s-Intervall, 2,5 h Fenster, „Heute nicht“); „Das kennst du schon“ (`cards/wordEcho.ts`); Wörter in der Lupe (`HitKind 'word'`, Album springt per `?kapitel&wort`); DuplicateHint bei Hilfsmittel, Fertigkeit, Person.
 Offen/Prüfen: Erinnerung nur bei geöffneter App (keine echten Push-Nachrichten); n×/Woche = feste Wochentage-Vorschläge; `CalendarOverviewPage` zeigt Regeln noch nicht; echte Handy-Prüfung.
+
+## 20.11.2026 – Fundus, „Wo kommt was hin?“, Durchsicht
+Erledigt: **Fundus** als vierter Reiter der Notizen (`features/parkbox/fundus/*`: `fundusRepo` Key `fundus-items`, `fundusImage` Verkleinerung 1600 px/JPEG, `ocr.ts` Tesseract lokal aus `public/ocr/` (≈16 MB im Repo, geladen erst bei Bedarf ≈6 MB; Service-Worker merkt `/ocr/` für Offline), `FundusSection`, `FundusDetail`, `fundusLinks` (Verknüpfungen zu Ressource/Person/Projekt/Mindmap/Routine/Wort), `FundusHere` (Gegenrichtung an Hilfsmittel, Person, Mindmap, Projekt; Wortkarten-Detail „Im Fundus“), `fundusNotice` (Startseiten-Fundstück, ≥1 Tag alt, höchstens alle 3 Tage, Rang unter allen anderen Hinweisen)); Lupe indexiert Fundus inkl. erkanntem Text; „Wohin damit?“ → „In den Fundus legen“ (Foto wandert mit); neue Seite `/wo-liegt-was` (`features/notes/WhereIsWhatPage`); Einstellungen `fundusAutoOcr`, `fundusResurface`.
+Behoben: „Alles ansehen“/„Zum Tagesrückblick“ führten ins Tagebuch (jetzt `/wochenrueckblick?tab=tag&tag=<Tag>`, scrollt zum Tag); Hilfetext Tagebuch („zweiter Reiter“); tote Verlinkung `/entdecken/bruecken`; Startseiten-Nudge ohne ⚠️-Skills; technischer Schlüssel in „Wesen-Inhalte“ ausgeblendet; Grammatik (Check-in-Hinweis, Denkmaschine).
+Offen/Prüfen: Texterkennung auf schwachen Handys (Arbeitsspeicher) am echten Gerät testen; iOS: Teilen→„In die App“ gibt es bei Web-Apps nicht (Bild muss in der App ausgewählt werden); Backup-Grenze für Bilder 60 MB; Impressum fehlt (nur Datenschutzseite); Beispielfotos von picsum.photos sind standardmäßig an; Lesezeichen-Hilfestellen sind teils regional (Berlin/Bayern); Herkunft/Lizenz der 18 Ablenkungsbilder bestätigen.

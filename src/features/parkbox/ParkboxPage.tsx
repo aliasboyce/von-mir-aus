@@ -15,14 +15,19 @@ import { SlipScheduler, formatDeliver } from './SlipScheduler';
 import { setSlipDelivery } from './slipDelivery';
 import { slipPlace, slipToPark } from './slipAttach';
 import { BoxArt } from './BoxArt';
+import { FundusSection } from './fundus/FundusSection';
 import { PhotoButton, SlipPhoto, usePhotoPicker } from './SlipPhoto';
 import { deleteOwnMedia } from '../../services/mediaStore';
 import { SLIP_COLORS, SLIP_LEVELS, WAIT_CALENDAR_CATEGORY_ID, levelInfo, levelRank, parkNotesRepo, slipLevel, waitItemsRepo, type ParkNote, type SlipLevel, type WaitItem, type WaitKind } from './parkboxRepo';
 
 const TXT = {
   de: {
-    title: 'Notizen: Parkbox, Wartezimmer & Tagebuch',
-    intro: 'Zwei verschiedene Orte – für zwei verschiedene Arten von „später“. Such dir den, der gerade passt.',
+    title: 'Notizen',
+    intro: 'Vier Orte für vier Arten von „später“. Such dir den, der gerade passt.',
+    tabFundus: 'Fundus',
+    tabFundusSub: 'Bilder & Texte, die du dir merken willst',
+    fundusExplain: 'Der Fundus ist für alles, was du dir merken willst, aber nicht gleich ordnen kannst: ein Screenshot, ein Foto, ein Absatz aus dem Internet. Einfach hineinlegen. Der Text im Bild wird auf deinem Gerät gelesen, damit die Lupe ihn findet. Verknüpfen mit einem Hilfsmittel, einer Person, einem Projekt oder einem Wort kannst du später – oder nie.',
+    whereTitle: 'Wo kommt was hin? Wo liegt was?',
     tabPark: 'Parkbox',
     tabParkSub: 'kurze Zettel · „Nicht vergessen!“',
     tabWait: 'Wartezimmer',
@@ -31,7 +36,7 @@ const TXT = {
     parkExplain: 'Ein Einfall, eine Aufgabe, ein Gedanke – du willst ihn nicht verlieren, aber heute nicht mehr tragen. Aufschreiben, in die Box legen, fertig. Später ordnest du den Zettel zu: einem Projekt, einem Termin, einer Person, einer Mindmap oder dem Tagebuch. Nichts geht verloren.',
     waitExplainTitle: 'Was ist das Wartezimmer?',
     waitExplain: 'Hier sitzen größere Dinge, die passieren dürfen, wenn ihre Zeit kommt: Ideen, Vorhaben, Aktivitäten, Wünsche. Sie haben einen festen Platz und warten auf einen Zeitraum im Kalender – oder auf ein Projekt oder eine Mindmap.',
-    differ: 'Der Unterschied: Parkbox = kurzer Zettel, den du nicht vergessen willst. Wartezimmer = ein Vorhaben, das noch auf seine Zeit wartet. Tagebuch = etwas, das du ausführlicher festhalten möchtest.',
+    differ: 'Der Unterschied: Parkbox = kurzer Zettel, den du nicht vergessen willst. Wartezimmer = ein Vorhaben, das noch auf seine Zeit wartet. Fundus = Bild oder Text, den du dir merken willst. Tagebuch = etwas, das du ausführlicher festhalten möchtest.',
     pinned: 'Angeheftete Zettel',
     pinnedHint: 'Diese Zettel hängen an einem Termin, einer Person oder einer Mindmap – dort stehen sie ganz oben. Hier findest du sie wieder.',
     pinnedBack: 'Zurück in die Parkbox',
@@ -84,8 +89,12 @@ const TXT = {
     openCalendar: 'Zum Kalender',
   },
   en: {
-    title: 'Notes: park box, waiting room & diary',
-    intro: 'Two different places – for two different kinds of “later”. Pick the one that fits right now.',
+    title: 'Notes',
+    intro: 'Four places for four kinds of “later”. Pick the one that fits right now.',
+    tabFundus: 'Fundus',
+    tabFundusSub: 'pictures & texts you want to remember',
+    fundusExplain: 'The Fundus is for everything you want to remember but cannot sort right away: a screenshot, a photo, a paragraph from the internet. Just put it in. Text in pictures is read on your device so the magnifier can find it. Linking to a tool, a person, a project or a word is something for later – or never.',
+    whereTitle: 'Where does what go? Where is what?',
     tabPark: 'Park box',
     tabParkSub: 'short slips · “don’t forget!”',
     tabWait: 'Waiting room',
@@ -94,7 +103,7 @@ const TXT = {
     parkExplain: 'An idea, a task, a thought – you don’t want to lose it, but you don’t want to carry it today. Write it down, put it in the box, done. Later you assign the slip: to a project, an appointment, a person, a mind map or the diary. Nothing gets lost.',
     waitExplainTitle: 'What is the waiting room?',
     waitExplain: 'Bigger things sit here that may happen when their time comes: ideas, plans, activities, wishes. They have a fixed seat and wait for a period in the calendar – or for a project or a mind map.',
-    differ: 'The difference: Park box = a short slip you don’t want to forget. Waiting room = a plan still waiting for its time. Diary = something you want to write down in more detail.',
+    differ: 'The difference: Park box = a short slip you don’t want to forget. Waiting room = a plan still waiting for its time. Fundus = a picture or text you want to remember. Diary = something you want to write down in more detail.',
     pinned: 'Pinned slips',
     pinnedHint: 'These slips hang on an appointment, a person or a mind map – there they sit at the very top. Here you can find them again.',
     pinnedBack: 'Back to the Park box',
@@ -168,8 +177,8 @@ export function ParkboxPage() {
   const [notes, setNotes] = useState<ParkNote[]>(() => parkNotesRepo.getAll());
   const [wait, setWait] = useState<WaitItem[]>(() => waitItemsRepo.getAll());
   const [params, setParams] = useSearchParams();
-  const section: 'park' | 'wait' = params.get('ort') === 'wartezimmer' ? 'wait' : 'park';
-  const setSection = (s: 'park' | 'wait') => setParams(s === 'wait' ? { ort: 'wartezimmer' } : {}, { replace: true });
+  const section: 'park' | 'wait' | 'fundus' = params.get('ort') === 'wartezimmer' ? 'wait' : params.get('ort') === 'fundus' ? 'fundus' : 'park';
+  const setSection = (s: 'park' | 'wait' | 'fundus') => setParams(s === 'wait' ? { ort: 'wartezimmer' } : s === 'fundus' ? { ort: 'fundus' } : {}, { replace: true });
   const [text, setText] = useState('');
   const [newPhoto, setNewPhoto] = useState<string | undefined>();
   const [photoFor, setPhotoFor] = useState<string | null>(null);
@@ -390,22 +399,26 @@ export function ParkboxPage() {
       <div className="px-5 pb-12">
         <h1 className="text-[24px] mb-3 leading-tight">{T.title}</h1>
 
-        <div className="grid grid-cols-3 gap-1 p-1 rounded-full mb-3" style={{ background: 'var(--color-surface-muted)' }} role="tablist" aria-label={T.title}>
-          <button type="button" role="tab" aria-selected={section === 'park'} onClick={() => setSection('park')} className="rounded-full px-3 py-2.5 text-[15px] transition hit44" style={section === 'park' ? { background: '#f3e3a8', boxShadow: '0 1px 4px rgba(0,0,0,0.12)', color: '#3d3a2e' } : { color: 'var(--color-text-muted)' }} data-testid="section-park">
-            <span aria-hidden="true">📦 </span>{T.tabPark}
+        <div className="grid grid-cols-4 gap-0.5 p-1 rounded-[24px] mb-3" style={{ background: 'var(--color-surface-muted)' }} role="tablist" aria-label={T.title}>
+          <button type="button" role="tab" aria-selected={section === 'park'} onClick={() => setSection('park')} className="rounded-[20px] px-0.5 py-2 text-[12.5px] leading-tight transition hit44 flex flex-col items-center justify-center gap-0.5" style={section === 'park' ? { background: '#f3e3a8', boxShadow: '0 1px 4px rgba(0,0,0,0.12)', color: '#3d3a2e' } : { color: 'var(--color-text-muted)' }} data-testid="section-park">
+            <span aria-hidden="true" className="text-[17px]">📦</span>{T.tabPark}
           </button>
-          <button type="button" role="tab" aria-selected={section === 'wait'} onClick={() => setSection('wait')} className="rounded-full px-3 py-2.5 text-[15px] transition hit44" style={section === 'wait' ? { background: '#5f8fb0', boxShadow: '0 1px 4px rgba(0,0,0,0.12)', color: '#fff' } : { color: 'var(--color-text-muted)' }} data-testid="section-wait">
-            <span aria-hidden="true">🪑 </span>{T.tabWait}
+          <button type="button" role="tab" aria-selected={section === 'wait'} onClick={() => setSection('wait')} className="rounded-[20px] px-0.5 py-2 text-[12.5px] leading-tight transition hit44 flex flex-col items-center justify-center gap-0.5" style={section === 'wait' ? { background: '#5f8fb0', boxShadow: '0 1px 4px rgba(0,0,0,0.12)', color: '#fff' } : { color: 'var(--color-text-muted)' }} data-testid="section-wait">
+            <span aria-hidden="true" className="text-[17px]">🪑</span>{T.tabWait}
           </button>
-          <Link to="/sicherheit/tagebuch" className="rounded-full px-3 py-2.5 text-[15px] transition hit44 text-center" style={{ color: 'var(--color-text-muted)' }} data-testid="section-diary">
-            <span aria-hidden="true">📔 </span>{lang === 'en' ? 'Diary' : 'Tagebuch'}
+          <button type="button" role="tab" aria-selected={section === 'fundus'} onClick={() => setSection('fundus')} className="rounded-[20px] px-0.5 py-2 text-[12.5px] leading-tight transition hit44 flex flex-col items-center justify-center gap-0.5" style={section === 'fundus' ? { background: '#c9b6e8', boxShadow: '0 1px 4px rgba(0,0,0,0.12)', color: '#2e2540' } : { color: 'var(--color-text-muted)' }} data-testid="section-fundus">
+            <span aria-hidden="true" className="text-[17px]">🧺</span>{T.tabFundus}
+          </button>
+          <Link to="/sicherheit/tagebuch" className="rounded-[20px] px-0.5 py-2 text-[12.5px] leading-tight transition hit44 flex flex-col items-center justify-center gap-0.5 text-center" style={{ color: 'var(--color-text-muted)' }} data-testid="section-diary">
+            <span aria-hidden="true" className="text-[17px]">📔</span>{lang === 'en' ? 'Diary' : 'Tagebuch'}
           </Link>
         </div>
-        <p className="text-[12.5px] text-[var(--color-text-faint)] mb-4" data-testid="park-sub">{section === 'park' ? T.tabParkSub : T.tabWaitSub}</p>
+        <p className="text-[12.5px] text-[var(--color-text-faint)] mb-4" data-testid="park-sub">{section === 'park' ? T.tabParkSub : section === 'wait' ? T.tabWaitSub : T.tabFundusSub}</p>
         <details className="mb-4 text-[13px] text-[var(--color-text-muted)]" data-testid="park-differ">
           <summary className="cursor-pointer select-none text-[12.5px] text-[var(--color-text-faint)] min-h-[32px]">{T.info}</summary>
-          <p className="mt-2 leading-relaxed">{section === 'park' ? T.parkExplain : T.waitExplain}</p>
+          <p className="mt-2 leading-relaxed">{section === 'park' ? T.parkExplain : section === 'wait' ? T.waitExplain : T.fundusExplain}</p>
           <p className="mt-2 leading-relaxed">{T.differ}</p>
+          <Link to="/wo-liegt-was" className="inline-block mt-2 underline underline-offset-2 text-[var(--color-primary)] min-h-[32px]" data-testid="park-where-link">{T.whereTitle} →</Link>
         </details>
 
         {section === 'park' && (
@@ -545,6 +558,8 @@ export function ParkboxPage() {
         )}
         </div>
         )}
+
+        {section === 'fundus' && <FundusSection />}
 
         {/* Wartezimmer */}
         {section === 'wait' && (

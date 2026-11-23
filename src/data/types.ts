@@ -675,7 +675,7 @@ export interface Bookmark {
   updatedAt: string;
 }
 
-export type ActivityType = 'resource' | 'bridge' | 'contact' | 'checkin' | 'grounding' | 'routine' | 'project';
+export type ActivityType = 'resource' | 'bridge' | 'contact' | 'checkin' | 'grounding' | 'routine' | 'project' | 'setting';
 
 /**
  * A lightweight, shared log of "I used/did this" moments — the single
@@ -1063,6 +1063,10 @@ export interface UserSettings {
    * backward-looking content on the home screen. Off by default, and
    * meant to be turned on/off in the moment, not a long-term setting. */
   nurJetztMode: boolean;
+  /** Fundus: Text in neu abgelegten Bildern automatisch erkennen (Standard: an) */
+  fundusAutoOcr?: boolean;
+  /** Fundus: ab und zu ein Fundstück auf der Startseite zeigen (Standard: an, höchstens alle 3 Tage) */
+  fundusResurface?: boolean;
   /** id of the selected Lichtwesen companion (see components/companion/lichtwesen.ts) */
   selectedBrainId: string;
   /** true once the person has answered "Wer darf dich heute begleiten?" at least once */

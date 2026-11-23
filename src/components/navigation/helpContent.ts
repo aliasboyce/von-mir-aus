@@ -95,11 +95,11 @@ If none of the options fits, “Neither” still moves on. After picking a need 
 ### Karte
 Die fünf Hauptbereiche in Farbe: Wo bin ich? · Mich regulieren · Mich verbinden · Mich sichern · Zurückschauen. Dazu die Zusätze, grau abgesetzt. Tippe auf einen Bereich oder eine Seite, um zu ihr zu springen.
 
-### Liste
-Dieselben Seiten in Reihen: **Erforschen** (verstehen, was los ist) und **Tun** (etwas für mich tun). Jede Reihe lässt sich einzeln umsortieren.
+### Oben
+Drei Türen: **Etwas erhalten** (was dir jemand geschickt hat), **Wörterbuch** und **Sammelalbum**.
 
-### Anpassen
-Du kannst Seiten anpinnen (dann stehen sie ganz oben) oder archivieren (dann liegen sie grau ganz unten). So bleibt sichtbar, was du wirklich nutzt.
+### Alltag
+Das Praktische (Kalender, Listen, Routinen, Medikamente, Parkbox …) findest du auch unter „Alltag“ im Menü unten. Dort kannst du Seiten mit der Stecknadel oben festhalten.
 
 Du musst nichts davon nutzen. Wähle, was gerade passt.`,
     bodyEn: `Everything the app can do, in one place.
@@ -107,11 +107,11 @@ Du musst nichts davon nutzen. Wähle, was gerade passt.`,
 ### Map
 The five main areas in colour: Where am I? · Regulate · Connect · Secure · Look back. Plus the add-ons, set apart in grey. Tap an area or a page to jump to it.
 
-### List
-The same pages in rows: **Explore** (understand what is going on) and **Do** (do something for myself). Each row can be re-ordered separately.
+### At the top
+Three doors: **Received something** (what someone sent you), **Dictionary** and **Collector album**.
 
-### Customize
-You can pin pages (they then sit at the very top) or archive them (they then sit greyed at the very bottom). So what you really use stays visible.
+### Everyday
+The practical things (calendar, lists, routines, medication, park box …) are also under "Everyday" in the menu at the bottom. There you can pin pages to the top with the pin.
 
 You do not have to use any of it. Pick what fits right now.`,
   },
@@ -162,7 +162,7 @@ A resource is a single thing; a bridge is the path to a value. More on the Bridg
 
 ### So nutzt du sie
 • Tippe einen Skill an, um ihn zu lesen.
-• „Skill starten“ öffnet die Anleitung mit Uhr. Die Uhr zählt nur mit, es gibt kein Ende, das du erreichen musst.
+• „Skill starten“ fragt dich kurz: Zeit einfach laufen lassen (die Uhr zählt nur mit, es gibt kein Ende, das du erreichen musst) oder einen Timer setzen (2 Minuten bis 2 Stunden oder eine eigene Zeit, mit leisem Signal am Ende). Danach siehst du die Anleitung.
 • Danach schaust du kurz, wo deine Anspannung jetzt ist.
 
 ### Skillketten
@@ -177,7 +177,7 @@ Mit dem Filter siehst du zuerst die Skills, die zu deiner jetzigen Energie und S
 
 ### How to use them
 • Tap a skill to read it.
-• "Start skill" opens the instructions with a clock. The clock simply runs along, there is no end you have to reach.
+• "Start skill" first asks you: just let the time run (the clock only counts along, there is no end you have to reach) or set a timer (2 minutes to 2 hours or your own time, with a soft signal at the end). Then you see the instructions.
 • Afterwards you briefly check where your tension is now.
 
 ### Skill chains
@@ -949,7 +949,7 @@ Unter dem Text kannst du eine deiner Mindmaps an den Eintrag hängen. Ein Tipp �
 Wenn du magst, schützt du einzelne Tagebücher (Kategorien) mit einem eigenen Wort. Das ist ein Sichtschutz, keine Verschlüsselung. Vergessen? Mit deiner App-PIN lässt sich das Wort entfernen, die Einträge bleiben.
 
 ### Tagesrückblick
-Über den zweiten Reiter siehst du, was am Tag passiert ist: Check-ins, Skills, Termine. Das ist getrennt von deinen Einträgen.
+Was am Tag passiert ist (Check-ins, Skills, Termine), siehst du im Tagesrückblick – er liegt beim Wochenrückblick unter „Tag“. Das ist getrennt von deinen Einträgen.
 
 ### Schreibt die App etwas hinein?
 Nein. Nur wenn du selbst etwas ins Tagebuch übernimmst, zum Beispiel nach einer Brücke oder ein Erfolgserlebnis.
@@ -971,7 +971,7 @@ Below the text you can attach one of your mind maps to the entry. One tap opens 
 If you like, you protect single diaries (categories) with your own word. It is a privacy screen, not encryption. Forgotten? Your app PIN can remove the word, the entries stay.
 
 ### Daily review
-The second tab shows what happened during the day: check-ins, skills, appointments. This is separate from your entries.
+What happened during the day (check-ins, skills, appointments) is shown in the daily review – it sits in the weekly review under “Day”. This is separate from your entries.
 
 ### Does the app write anything in?
 No. Only when you yourself put something into the diary, for example after a bridge or an achievement.
@@ -1157,7 +1157,19 @@ Du trägst sie mit Datum, Uhrzeit, Kategorie und, wenn du magst, einer Person au
 Für Erinnerungen bei geschlossener App übernimmst du die Termine als Kalenderdatei in den Handy-Kalender. Das ist eine Momentaufnahme, bei Änderungen exportierst du neu.
 
 ### Ich muss gar nichts, aber ich will
-Hier sammelst du Dinge für den Tag. Markiere, ob du etwas willst oder sollst, und spür vorher kurz in den Körper.`,
+Hier sammelst du Dinge für den Tag. Du kannst jedem Eintrag sagen, wie er für dich ist – mehrere Antworten gleichzeitig sind möglich: will ich, kann ich, soll ich, kann ich nicht, mach ich nich, in Überlegung. Spür vorher kurz in den Körper. Nichts davon ist Pflicht.
+
+### 7 Tage, Monat, Jahr
+Oben wechselst du die Ansicht. Monat und Jahr zeigen auf einen Blick, wo etwas steht; ein Tipp auf einen Tag zeigt ihn darunter.
+
+### Zeitraum, Aufenthalt, Urlaub
+Über das Plus planst du einen Zeitraum von–bis, zum Beispiel einen Klinikaufenthalt oder einen Urlaub, mit Notizen. Die App schreibt in dieser Zeit ohnehin alles mit. Danach kannst du dir ein PDF holen und selbst wählen, was hineinkommt: Tagebuch, Medikamente, Fotos und alle anderen Bereiche.
+
+### Lesezeichen
+Ein Tag, eine Uhrzeit und ein Link zu irgendetwas in der App: eine Ressource, ein Projekt, ein Tagebuch-Buch, ein Medikament, jede Seite. Zur Uhrzeit liegt im Postfach ein Hinweis mit „Öffnen“.
+
+### Erinnerungen
+Im Drei-Punkte-Menü stellst du allgemeine Regeln ein (zum Beispiel immer 1 Tag vorher oder 2 Stunden vorher) und änderst einzelne Erinnerungen. Du bestimmst, ob, wann und wie oft. Ein 🔔 am Termin zeigt, dass er eine Erinnerung hat.`,
     bodyEn: `Your next seven days at a glance, today is framed.
 
 ### Appointments
@@ -1167,7 +1179,19 @@ You enter them with date, time, category and, if you like, a person from your ne
 For reminders while the app is closed you put the appointments into your phone calendar as a calendar file. It is a snapshot, export again after changes.
 
 ### I do not have to do anything, but I want to
-Here you collect things for the day. Mark whether you want to or should, and feel into your body first.`,
+Here you collect things for the day. You can tell each entry how it is for you – several answers at once are possible: I want to, I can, I should, I can't, I won't, thinking about it. Feel into your body first. None of it is required.
+
+### 7 days, month, year
+At the top you switch the view. Month and year show at a glance where something is planned; tapping a day shows it below.
+
+### Period, stay, holiday
+With the plus you plan a period from–to, for example a clinic stay or a holiday, with notes. The app keeps track of everything in that time anyway. Afterwards you can get a PDF and choose what goes in: diary, medication, photos and all other areas.
+
+### Bookmarks
+A day, a time and a link to anything in the app: a resource, a project, a diary book, a medication, any page. At that time a note with "Open" waits in the mailbox.
+
+### Reminders
+In the three-dot menu you set general rules (for example always 1 day before or 2 hours before) and change single reminders. You decide whether, when and how often. A 🔔 on an appointment shows that it has a reminder.`,
   },
   skillLauf: {
     title: `Skill oder Skillkette starten`,

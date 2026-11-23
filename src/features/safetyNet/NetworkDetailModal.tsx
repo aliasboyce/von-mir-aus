@@ -1,3 +1,4 @@
+import { FundusHere } from '../parkbox/fundus/FundusHere';
 import { useState } from 'react';
 import { AttachedLists } from '../lists/AttachedLists';
 import { shareOrCopy } from '../../services/shareOrCopy';
@@ -116,6 +117,7 @@ export function NetworkDetailModal({
       {!editing ? (
         <div className="flex flex-col gap-4">
           <SlipsHere kind="person" id={active.id} />
+          <FundusHere kind="person" id={active.id} />
           <div className="flex items-center gap-3">
             <span
               className="w-12 h-12 rounded-full flex items-center justify-center text-[var(--color-surface)] flex-shrink-0 overflow-hidden"

@@ -4,6 +4,8 @@ import { CommCardsPage } from './features/nonverbal/CommCardsPage';
 import { SearchPage } from './features/search/SearchPage';
 import { LockGate } from './features/lock/LockGate';
 import { ParkboxPage } from './features/parkbox/ParkboxPage';
+import { BeingsInvitePage } from './features/onboarding/BeingsInvitePage';
+import { WhereIsWhatPage } from './features/notes/WhereIsWhatPage';
 import { NurJetztListPage } from './features/nurJetzt/NurJetztListPage';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ErrorBoundary } from './app/ErrorBoundary';
@@ -111,6 +113,8 @@ function App() {
                 <Route path="/suche" element={<SearchPage />} />
                 <Route path="/krisenmodus" element={<CrisisModePage />} />
                 <Route path="/parkbox" element={<ParkboxPage />} />
+                <Route path="/wo-liegt-was" element={<WhereIsWhatPage />} />
+                <Route path="/willkommen/wesen" element={<BeingsInvitePage />} />
                 <Route path="/nur-jetzt/:kind" element={<NurJetztListPage />} />
                 <Route path="/helfermodus" element={<HelperModePage />} />
                 <Route path="/erste-hilfe" element={<FirstAidPage />} />

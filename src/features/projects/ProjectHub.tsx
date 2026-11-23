@@ -1,3 +1,4 @@
+import { FundusHere } from '../parkbox/fundus/FundusHere';
 import { useState } from 'react';
 import { AttachedLists } from '../lists/AttachedLists';
 import { ProjectIcon } from './ui';
@@ -170,6 +171,7 @@ export function ProjectHub({ api, onLooks, onInfos, onShare, onFinish, onAddBloc
         </div>
       )}
 
+      <div className="mb-4"><FundusHere kind="project" id={p.id} /></div>
       <button type="button" onClick={quickNote} className="w-full mb-2 inline-flex items-center justify-center gap-2 py-3 rounded-full text-[15px] text-white" style={{ background: 'var(--color-primary)' }} data-testid="quicknote-button"><Zap size={17} />{L('Schnellnotiz – gleich festhalten', 'Quick note – catch it right away')}</button>
       <div className="flex gap-2">
         <button type="button" onClick={onShare} className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-full border border-[var(--color-border-strong)] text-[14px] hit44" data-testid="project-share"><FileDown size={16} />{L('Teilen / PDF', 'Share / PDF')}</button>
