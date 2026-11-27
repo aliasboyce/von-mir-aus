@@ -4,6 +4,7 @@ import { LichtCompanion } from './LichtCompanion';
 import { useSettings } from '../../state/SettingsContext';
 import { useT } from '../../i18n';
 import { Button } from '../ui/Button';
+import type { ThemeMode } from '../../data/types';
 
 const FIRST_COMPANION_ID = 'verlaesslich';
 
@@ -18,7 +19,8 @@ interface FirstNameStepProps {
  * afterward for actually choosing/changing a companion.
  */
 export function FirstNameStep({ onDone }: FirstNameStepProps) {
-  const { updateSettings } = useSettings();
+  const { settings, updateSettings } = useSettings();
+  const en = settings.language === 'en';
   const t = useT();
   const [name, setName] = useState('');
   const [greeted, setGreeted] = useState(false);
@@ -46,6 +48,32 @@ export function FirstNameStep({ onDone }: FirstNameStepProps) {
       className="min-h-screen flex flex-col items-center px-6 pt-14 animate-in"
       style={{ paddingBottom: 'max(32px, env(safe-area-inset-bottom))' }}
     >
+      {/* the very first option: how bright it should be – before anything else is seen */}
+      <div className="w-full max-w-[320px] flex flex-col items-center gap-1.5 -mt-6 mb-2" data-testid="first-theme">
+        <p className="text-[12px] text-[var(--color-text-faint)]">{en ? 'Light or dark – whatever is easier on your eyes:' : 'Hell oder dunkel – was für deine Augen angenehmer ist:'}</p>
+        <div className="flex gap-2" role="group" aria-label={en ? 'Appearance' : 'Darstellung'}>
+          {([
+            ['light', '☀️', en ? 'Light' : 'Hell'],
+            ['dark', '🌙', en ? 'Dark' : 'Dunkel'],
+            ['system', '📱', en ? 'Like device' : 'Wie Gerät'],
+          ] as [ThemeMode, string, string][]).map(([mode, icon, label]) => {
+            const on = settings.themeMode === mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => updateSettings({ themeMode: mode })}
+                aria-pressed={on}
+                data-testid={`first-theme-${mode}`}
+                className="h-10 px-3.5 rounded-full text-[13px] border flex items-center gap-1.5"
+                style={{ background: on ? 'var(--color-primary-soft)' : 'var(--color-surface)', borderColor: on ? 'var(--color-primary)' : 'var(--color-border-strong)', color: 'var(--color-text)', fontWeight: on ? 600 : 400 }}
+              >
+                <span aria-hidden="true">{icon}</span>{label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
       <div className="flex-1 w-full flex flex-col items-center justify-center min-h-0">
         <LichtCompanion size="large" beingOverride={being} presence joyBurst={joyBurst} />
 

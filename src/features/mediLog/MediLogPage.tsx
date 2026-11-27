@@ -742,6 +742,7 @@ export function MediLogPage() {
                         />
                       )}
                       {m.name}
+                      {m.kind === 'asNeeded' && <span className="text-[10.5px] opacity-75">· {settings.language === 'en' ? 'as needed' : 'Bedarf'}</span>}
                     </button>
                   ))}
                 </div>

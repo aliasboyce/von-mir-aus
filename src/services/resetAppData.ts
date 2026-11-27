@@ -155,6 +155,7 @@ export const ALL_STORAGE_KEYS: string[] = [
   'calendar-bookmarks',
   'calendar-reminder-rules',
   'calendar-view',
+  'crisis-theme',
 ];
 
 const NAMESPACE = 'innerpath';

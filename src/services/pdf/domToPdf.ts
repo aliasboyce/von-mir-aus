@@ -1,5 +1,9 @@
 import { PdfDoc, hexToRgb, type RGB } from './pdfBuilder';
 import { deliverPdf, safeFilename } from './pdfShare';
+import { toJpeg, type JpegImage } from './jpeg';
+
+/** pictures marked `data-pdf-image` (finished pictures like the net drawing) are carried into the PDF as real images */
+const pdfImages = new Map<Element, JpegImage>();
 
 /**
  * "Das PDF funktioniert nicht, er sagt er braucht Safari" — fuer ALLE
@@ -10,8 +14,8 @@ import { deliverPdf, safeFilename } from './pdfShare';
  * builder per page this walks that block's DOM and writes the same
  * content as a real PDF: headings, paragraphs, list items, table rows
  * (cells joined with " | "), with the inline size / weight / color
- * where the view set them. Charts (SVG) and images cannot be carried
- * over and are left out — pages where the chart matters (the tension
+ * where the view set them. Charts (SVG) cannot be carried over and are
+ * left out; images only if the view marks them with `data-pdf-image` — pages where the chart matters (the tension
  * curve) have their own chart PDF.
  */
 const BLOCK = new Set(['DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'UL', 'OL', 'TABLE', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'BLOCKQUOTE', 'PRE', 'LI', 'TR', 'THEAD', 'TBODY']);
@@ -40,11 +44,16 @@ function styleOf(el: HTMLElement, base: { size: number; bold: boolean; color?: R
 }
 
 function hasBlockChild(el: HTMLElement): boolean {
-  return [...el.children].some((c) => BLOCK.has(c.tagName) || c.tagName === 'SVG' || c.tagName === 'svg');
+  return [...el.children].some((c) => BLOCK.has(c.tagName) || c.tagName === 'SVG' || c.tagName === 'svg' || (c.tagName === 'IMG' && pdfImages.has(c)));
 }
 
 function walk(doc: PdfDoc, el: HTMLElement, base: { size: number; bold: boolean; color?: RGB }, indent: number) {
   const tag = el.tagName;
+  if (tag === 'IMG') {
+    const pic = pdfImages.get(el);
+    if (pic) doc.imageFlow(pic.bytes, pic.w, pic.h, doc.contentWidth, 480, true);
+    return;
+  }
   if (tag === 'SVG' || tag === 'svg' || tag === 'IMG' || tag === 'SCRIPT' || tag === 'STYLE') return;
   const st = styleOf(el, base);
 
@@ -121,6 +130,14 @@ function walk(doc: PdfDoc, el: HTMLElement, base: { size: number; bold: boolean;
 export async function exportPrintBlocksToPdf(fallbackTitle = 'dokument', only?: string): Promise<boolean> {
   const roots = [...document.querySelectorAll<HTMLElement>('.print-only')].filter((e) => !only || e.dataset.printId === only);
   if (roots.length === 0) return false;
+  // load the marked pictures first (reading a picture is asynchronous, writing the page is not)
+  pdfImages.clear();
+  for (const root of roots) {
+    for (const img of root.querySelectorAll<HTMLImageElement>('img[data-pdf-image]')) {
+      const j = await toJpeg(img.src, 2200, 0.9);
+      if (j) pdfImages.set(img, j);
+    }
+  }
   const doc = new PdfDoc('von mir aus');
   roots.forEach((root, i) => {
     if (i > 0) doc.addPage();

@@ -33,6 +33,9 @@ export function MedicationManagerModal({ open, onClose, onChange, onAddAsRecurri
       .catch(() => undefined);
   }
 
+  const isNewMed = !!editing && !medications.some((m) => m.id === editing.id);
+  const needsKind = !!editing && isNewMed && !editing.kind;
+
   function refresh() {
     const list = savedMedicationsRepo.getAll();
     setMedications(list);
@@ -51,7 +54,7 @@ export function MedicationManagerModal({ open, onClose, onChange, onAddAsRecurri
   }
 
   function save() {
-    if (!editing || !editing.name.trim()) return;
+    if (!editing || !editing.name.trim() || (!editing.kind && !medications.some((m) => m.id === editing.id))) return;
     savedMedicationsRepo.save(editing);
     setEditing(null);
     refresh();
@@ -76,6 +79,32 @@ export function MedicationManagerModal({ open, onClose, onChange, onAddAsRecurri
               onChange={(e) => setEditing({ ...editing, name: e.target.value })}
             />
           </label>
+          <div data-testid="med-kind">
+            <span className="text-[13px] font-medium text-[var(--color-text-muted)] mb-1.5 block">{en ? 'Kind of medication' : 'Art der Medikation'}</span>
+            <div className="grid grid-cols-2 gap-2" role="group">
+              {([
+                ['regular', en ? 'Regular medication' : 'Regelmedikation', en ? 'taken fixed, regularly' : 'fest, regelmäßig'],
+                ['asNeeded', en ? 'As-needed medication' : 'Bedarfsmedikation', en ? 'only when needed' : 'nur bei Bedarf'],
+              ] as const).map(([k, label, sub]) => {
+                const on = editing.kind === k;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setEditing({ ...editing, kind: k })}
+                    aria-pressed={on}
+                    data-testid={`med-kind-${k}`}
+                    className="rounded-[var(--radius-md)] border px-3 py-2.5 text-left min-h-[52px]"
+                    style={{ borderColor: on ? 'var(--color-primary)' : 'var(--color-border-strong)', background: on ? 'var(--color-primary-soft)' : 'var(--color-surface)', borderWidth: on ? 2 : 1 }}
+                  >
+                    <span className="block text-[14px] text-[var(--color-text)]" style={{ fontWeight: on ? 600 : 400 }}>{label}</span>
+                    <span className="block text-[11.5px] text-[var(--color-text-muted)]">{sub}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {needsKind && <p className="text-[12px] text-[var(--color-text-faint)] mt-1.5" data-testid="med-kind-hint">{en ? 'Please choose one of the two.' : 'Bitte wähle eins von beiden.'}</p>}
+          </div>
           <div className="flex gap-2">
             <label className="flex flex-col gap-1.5 flex-1">
               <span className="text-[13px] font-medium text-[var(--color-text-muted)]">{t.mediLog.typicalDoseLabel}</span>
@@ -169,7 +198,7 @@ export function MedicationManagerModal({ open, onClose, onChange, onAddAsRecurri
             </button>
           )}
           <div className="flex gap-2">
-            <Button fullWidth onClick={save} disabled={!editing.name.trim()}>
+            <Button fullWidth onClick={save} disabled={!editing.name.trim() || needsKind}>
               {t.common.save}
             </Button>
             <Button variant="ghost" onClick={() => setEditing(null)}>
@@ -194,7 +223,14 @@ export function MedicationManagerModal({ open, onClose, onChange, onAddAsRecurri
                     <span className="w-3.5 h-3.5 rounded-full flex-shrink-0" style={{ background: m.color }} />
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="text-[14px] text-[var(--color-text)]">{m.name}</p>
+                    <p className="text-[14px] text-[var(--color-text)]">
+                      {m.name}
+                      {m.kind && (
+                        <span className="ml-2 align-middle text-[10.5px] uppercase tracking-wide rounded-full px-2 py-0.5" style={{ background: m.kind === 'asNeeded' ? 'color-mix(in srgb, var(--color-accent-clay, #C1683F) 18%, transparent)' : 'var(--color-primary-soft)', color: 'var(--color-text)' }} data-testid={`med-kind-badge-${m.kind}`}>
+                          {m.kind === 'asNeeded' ? (en ? 'As needed' : 'Bei Bedarf') : en ? 'Regular' : 'Regel'}
+                        </span>
+                      )}
+                    </p>
                     {m.typicalDoseValue != null && (
                       <p className="text-[12px] text-[var(--color-text-faint)]">
                         {t.mediLog.typicalDoseHint.replace('{value}', String(m.typicalDoseValue)).replace('{unit}', m.typicalDoseUnit ?? '')}

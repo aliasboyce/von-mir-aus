@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { shareOrCopy } from '../../services/shareOrCopy';
 import { exportPrintBlocksToPdf } from '../../services/pdf/domToPdf';
 import { triggerPrint } from '../../services/printSupport';
@@ -13,6 +13,7 @@ import { TIER_LABELS } from './tierMeta';
 import { tierColorsStore } from './tierColorsStore';
 import { planTexts } from './planTexts';
 import { resourcesRepo } from '../resources/resourcesRepo';
+import { hasOwnNetwork, networkImageForPlan } from '../safetyNet/netPlanImage';
 import type { SafetyPlan } from '../../data/types';
 
 /** Der Plan als Text (für Mail, WhatsApp, Nachricht …) – nur die gewählten Teile. */
@@ -91,6 +92,15 @@ export function PlanShareSheet({ plan: planProp, open, onClose, onPlanChange }: 
   const list = getRucksackList();
   const rucksack = list ? { title: list.title, items: list.items.map((i) => i.text), lastPacked: rucksackStore.get().lastPacked } : null;
   const tierColors = tierColorsStore.getAll();
+  // the safety net as a real picture in the PDF (made when the sheet opens, so the PDF has it for sure)
+  const hasNetwork = hasOwnNetwork();
+  const [netImage, setNetImage] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (!open || !hasNetwork) return;
+    let off = false;
+    void networkImageForPlan(lang).then((u) => { if (!off) setNetImage(u); });
+    return () => { off = true; };
+  }, [open, hasNetwork, lang]);
 
   function setParts(next: PdfParts) {
     setLocalParts(next);
@@ -112,6 +122,7 @@ export function PlanShareSheet({ plan: planProp, open, onClose, onPlanChange }: 
         personal={personal}
         clinic={clinic}
         rucksack={rucksack}
+        netImage={parts.network !== false ? netImage : undefined}
         lang={lang}
       />
       <SharePlanModal
@@ -123,6 +134,7 @@ export function PlanShareSheet({ plan: planProp, open, onClose, onPlanChange }: 
         hasPersonal={personalHasContent(personal)}
         hasClinic={clinicHasContent(clinic)}
         hasRucksack={!!rucksack && (rucksack.items.length > 0 || !!rucksack.lastPacked)}
+        hasNetwork={hasNetwork}
         onPdf={() => exportPrintBlocksToPdf(plan.name || 'sicherheitsplan', 'safety-plan')}
         onPrint={() => {
           onClose();

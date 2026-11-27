@@ -795,6 +795,7 @@ export function ResourcesPage() {
                 padding="none"
                 interactive
                 className="overflow-hidden flex flex-col"
+                style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 250px' }}
                 onClick={() => {
                   setViewing(resource);
                   say(pickLine({ page: '/entdecken/ressourcen', trigger: 'ressource_auswahl' }));

@@ -20,11 +20,11 @@ const TIER_MARK: Record<WarningTier, string> = { gelb: '●', orange: '●●', 
 
 function ItemButton({ emoji, label, sub, onClick, testId }: { emoji: string; label: string; sub?: string; onClick: () => void; testId?: string }) {
   return (
-    <button onClick={onClick} className="w-full flex items-center gap-3 px-4 py-3.5 rounded-[12px] border-2 border-black text-left bg-white hover:bg-black/5" data-testid={testId}>
+    <button onClick={onClick} className="w-full flex items-center gap-3 px-4 py-3.5 rounded-[12px] border-2 cm-border text-left cm-bg cm-hover-5" data-testid={testId}>
       <span className="text-[22px] flex-shrink-0" aria-hidden="true">{emoji}</span>
       <span className="flex-1 min-w-0">
         <span className="block text-[16px] font-medium leading-snug">{label}</span>
-        {sub && <span className="block text-[13px] text-black/65 truncate">{sub}</span>}
+        {sub && <span className="block text-[13px] cm-fg-65 truncate">{sub}</span>}
       </span>
       <span className="text-[13px] font-medium flex-shrink-0">{'›'}</span>
     </button>
@@ -46,7 +46,7 @@ export function CrisisPlanView({ planId, onPick }: { planId?: string; onPick?: (
   const [activeId, setActiveId] = useState<string | undefined>(planId ?? plans[0]?.id);
   const [open, setOpen] = useState<CrisisItemRef | null>(null);
   const plan = plans.find((p) => p.id === activeId) ?? plans[0];
-  if (!plan) return <p className="text-[15px] text-black/70 leading-relaxed mt-4">{t.crisisMode.noPlanYet}</p>;
+  if (!plan) return <p className="text-[15px] cm-fg-70 leading-relaxed mt-4">{t.crisisMode.noPlanYet}</p>;
 
   const personal = personalInfoStore.get();
   const clinic = clinicWishesStore.get();
@@ -76,7 +76,7 @@ export function CrisisPlanView({ planId, onPick }: { planId?: string; onPick?: (
               role="tab"
               aria-selected={p.id === plan.id}
               onClick={() => { setActiveId(p.id); onPick?.(p.id); }}
-              className={`px-4 py-2.5 rounded-full border-2 border-black text-[15px] font-medium ${p.id === plan.id ? 'bg-black text-white' : 'bg-white text-black'}`}
+              className={`px-4 py-2.5 rounded-full border-2 cm-border text-[15px] font-medium ${p.id === plan.id ? 'cm-solid' : 'cm-bg cm-fg'}`}
               data-testid="crisis-plan-tab"
             >
               {p.name}
@@ -97,11 +97,11 @@ export function CrisisPlanView({ planId, onPick }: { planId?: string; onPick?: (
         if (warn.length + help.length + resources.length + bridges.length + routines.length + contacts.length === 0) return null;
         anything = true;
         return (
-          <section key={tier} className="mb-6 border-l-[6px] border-black pl-4" data-testid={`crisis-tier-${tier}`}>
+          <section key={tier} className="mb-6 border-l-[6px] cm-border pl-4" data-testid={`crisis-tier-${tier}`}>
             <h3 className="text-[16px] font-medium leading-snug mb-3"><span aria-hidden="true" className="mr-1.5 tracking-tighter">{TIER_MARK[tier]}</span>{TIER_LABELS[tier]}</h3>
             {warn.length > 0 && (
               <>
-                <p className="text-[12.5px] uppercase tracking-wide text-black/60 mb-1.5">{t.safetyPlan.warningSignals}</p>
+                <p className="text-[12.5px] uppercase tracking-wide cm-fg-60 mb-1.5">{t.safetyPlan.warningSignals}</p>
                 <ul className="mb-3">
                   {warn.map((w) => (
                     <li key={w.id} className="text-[16px] leading-relaxed mb-1">• {w.text}</li>
@@ -119,7 +119,7 @@ export function CrisisPlanView({ planId, onPick }: { planId?: string; onPick?: (
             )}
             {help.length > 0 && (
               <>
-                <p className="text-[12.5px] uppercase tracking-wide text-black/60 mb-1.5">{t.safetyPlan.helpItems}</p>
+                <p className="text-[12.5px] uppercase tracking-wide cm-fg-60 mb-1.5">{t.safetyPlan.helpItems}</p>
                 <ul className="mb-3">
                   {help.map((h) => (
                     <li key={h.id} className="text-[16px] leading-relaxed mb-1">• {h.text}</li>
@@ -129,25 +129,25 @@ export function CrisisPlanView({ planId, onPick }: { planId?: string; onPick?: (
             )}
             {resources.length > 0 && (
               <div className="flex flex-col gap-2 mb-3">
-                <p className="text-[12.5px] uppercase tracking-wide text-black/60">{t.safetyPlan.linkedResources}</p>
+                <p className="text-[12.5px] uppercase tracking-wide cm-fg-60">{t.safetyPlan.linkedResources}</p>
                 {resources.map((r) => <ItemButton key={r.id} emoji={r.skillDetails ? '🧘' : '🧰'} label={r.title} sub={r.skillDetails?.subtitle ?? r.hilfsmittelDetails?.subtitle} onClick={() => setOpen({ kind: 'resource', id: r.id })} testId="crisis-open-resource" />)}
               </div>
             )}
             {bridges.length > 0 && (
               <div className="flex flex-col gap-2 mb-3">
-                <p className="text-[12.5px] uppercase tracking-wide text-black/60">{t.safetyPlan.linkedBridges}</p>
+                <p className="text-[12.5px] uppercase tracking-wide cm-fg-60">{t.safetyPlan.linkedBridges}</p>
                 {bridges.map((b) => <ItemButton key={b.id} emoji="🌉" label={b.title} onClick={() => setOpen({ kind: 'bridge', id: b.id })} testId="crisis-open-bridge" />)}
               </div>
             )}
             {routines.length > 0 && (
               <div className="flex flex-col gap-2 mb-3">
-                <p className="text-[12.5px] uppercase tracking-wide text-black/60">{L('Meine Routinen', 'My routines')}</p>
+                <p className="text-[12.5px] uppercase tracking-wide cm-fg-60">{L('Meine Routinen', 'My routines')}</p>
                 {routines.map((r) => <ItemButton key={r.id} emoji={r.emoji || '🔁'} label={r.title} sub={L(`${r.cards.length} kleine Schritte`, `${r.cards.length} small steps`)} onClick={() => setOpen({ kind: 'routine', id: r.id })} testId="crisis-open-routine" />)}
               </div>
             )}
             {contacts.length > 0 && (
               <div className="flex flex-col gap-2 mb-1">
-                <p className="text-[12.5px] uppercase tracking-wide text-black/60">{t.safetyPlan.linkedContacts}</p>
+                <p className="text-[12.5px] uppercase tracking-wide cm-fg-60">{t.safetyPlan.linkedContacts}</p>
                 {contacts.map((c) => <ItemButton key={c.id} emoji="📞" label={c.name} sub={c.phone ?? c.role} onClick={() => setOpen({ kind: 'contact', id: c.id })} testId="crisis-open-contact" />)}
               </div>
             )}
@@ -167,7 +167,7 @@ export function CrisisPlanView({ planId, onPick }: { planId?: string; onPick?: (
       )}
 
       {hasPersonal && (
-        <section className="mb-6 border-2 border-black/20 rounded-[12px] p-4" data-testid="crisis-personal">
+        <section className="mb-6 border-2 cm-border-20 rounded-[12px] p-4" data-testid="crisis-personal">
           <h3 className="text-[16px] font-medium mb-2.5">{T.personalTitle.replace(/ \(.*\)$/, '')}</h3>
           {personalFilled.slice(0, 3).map(([l, v]) => <Field key={l} label={l} value={v} />)}
           {regular.length > 0 && <Field label={T.regularMeds} value={regular.join('\n')} />}
@@ -175,7 +175,7 @@ export function CrisisPlanView({ planId, onPick }: { planId?: string; onPick?: (
           {personalFilled.slice(3).map(([l, v]) => <Field key={l} label={l} value={v} />)}
           {pcontacts.length > 0 && (
             <div className="mb-2">
-              <p className="text-[12.5px] uppercase tracking-wide text-black/60 mb-0.5">{T.contacts}</p>
+              <p className="text-[12.5px] uppercase tracking-wide cm-fg-60 mb-0.5">{T.contacts}</p>
               {pcontacts.map((c) => (
                 <p key={c.id} className="text-[16px] leading-relaxed">
                   {c.name}{c.phone ? <> · <a href={`tel:${c.phone}`} className="underline">{c.phone}</a></> : null}{c.address ? ` · ${c.address}` : ''}
@@ -187,13 +187,13 @@ export function CrisisPlanView({ planId, onPick }: { planId?: string; onPick?: (
       )}
 
       {clinicFilled.length > 0 && (
-        <section className="mb-6 border-2 border-black/20 rounded-[12px] p-4" data-testid="crisis-clinic">
+        <section className="mb-6 border-2 cm-border-20 rounded-[12px] p-4" data-testid="crisis-clinic">
           <h3 className="text-[16px] font-medium mb-2.5">{T.clinicTitle}</h3>
           {clinicFilled.map((k) => <Field key={k} label={T[k]} value={clinic[k]} />)}
         </section>
       )}
 
-      {!anything && <p className="text-[15px] text-black/70 leading-relaxed">{t.crisisMode.noPlanYet}</p>}
+      {!anything && <p className="text-[15px] cm-fg-70 leading-relaxed">{t.crisisMode.noPlanYet}</p>}
       {open && <CrisisItemSheet item={open} onClose={() => setOpen(null)} />}
     </div>
   );
@@ -204,7 +204,7 @@ function Field({ label, value }: { label: string; value?: string }) {
   if (ls.length === 0) return null;
   return (
     <div className="mb-2">
-      <p className="text-[12.5px] uppercase tracking-wide text-black/60 mb-0.5">{label}</p>
+      <p className="text-[12.5px] uppercase tracking-wide cm-fg-60 mb-0.5">{label}</p>
       {ls.map((l, i) => <p key={i} className="text-[16px] leading-relaxed">{l}</p>)}
     </div>
   );

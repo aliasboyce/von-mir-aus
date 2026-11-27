@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';
 import { resizeImageFile } from '../../services/imageResize';
+import { ImageCropModal } from '../../components/shared/ImageCropModal';
 import { PhotoPositioner } from './PhotoPositioner';
 import { Button } from '../../components/ui/Button';
 import { useT } from '../../i18n';
@@ -20,11 +21,13 @@ export function CenterNodeEditModal({ open, config, onClose, onSave }: CenterNod
   const [draft, setDraft] = useState<CenterNodeConfig>(config);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
   function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    resizeImageFile(file)
-      .then((dataUrl) => setDraft({ ...draft, photoDataUrl: dataUrl, iconKey: undefined }))
+    resizeImageFile(file, 1400, 0.9)
+      .then((dataUrl) => setCropSrc(dataUrl))
       .catch(() => {
         // rare (corrupt file, no canvas support) — leave the photo unchanged
       });
@@ -70,6 +73,7 @@ export function CenterNodeEditModal({ open, config, onClose, onSave }: CenterNod
               <Upload size={14} /> {t.network.uploadPhoto}
             </button>
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
+            {cropSrc && <ImageCropModal src={cropSrc} outSize={640} onCancel={() => setCropSrc(null)} onConfirm={(url) => { setDraft({ ...draft, photoDataUrl: url, iconKey: undefined, photoScale: undefined, photoOffsetX: undefined, photoOffsetY: undefined }); setCropSrc(null); }} />}
             {draft.photoDataUrl && (
               <button
                 type="button"

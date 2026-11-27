@@ -8,6 +8,7 @@ import { Chip } from '../../components/ui/Chip';
 import { Button } from '../../components/ui/Button';
 import { useT } from '../../i18n';
 import { resizeImageFile } from '../../services/imageResize';
+import { ImageCropModal } from '../../components/shared/ImageCropModal';
 import { PhotoPositioner } from './PhotoPositioner';
 import { HELPS_WITH_ORDER, helpsWithLabel, categoryLabel } from './networkMeta';
 import { getIcon, ICON_PICKER_ORDER } from '../../components/icons/networkIcons';
@@ -66,13 +67,14 @@ export function NetworkEntryForm({
     });
   }
 
+  // the picture is first cut to a clean square by the person (sharp, 640 px), then it can still be nudged in place
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
   function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    resizeImageFile(file)
-      .then((dataUrl) => {
-        onChange({ ...draft, photoDataUrl: dataUrl, iconKey: undefined });
-      })
+    resizeImageFile(file, 1400, 0.9)
+      .then((dataUrl) => setCropSrc(dataUrl))
       .catch(() => {
         // Extremely rare (corrupt file, browser without canvas support) —
         // simply don't change the photo rather than show a broken image.
@@ -208,6 +210,7 @@ export function NetworkEntryForm({
               <Upload size={14} /> {t.network.uploadPhoto}
             </button>
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
+            {cropSrc && <ImageCropModal src={cropSrc} outSize={640} onCancel={() => setCropSrc(null)} onConfirm={(url) => { onChange({ ...draft, photoDataUrl: url, iconKey: undefined, photoScale: undefined, photoOffsetX: undefined, photoOffsetY: undefined }); setCropSrc(null); }} />}
             {draft.photoDataUrl && (
               <button
                 type="button"

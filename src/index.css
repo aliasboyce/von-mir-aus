@@ -1110,3 +1110,33 @@ button {
 }
 @media (prefers-reduced-motion: reduce) { .home-shelf__item { animation: none; } }
 [data-reduce-motion='true'] .home-shelf__item { animation: none; }
+
+/* ── Krisenmodus: neutral, hoher Kontrast – hell (weiß/schwarz) oder dunkel (schwarz/weiß) ───────────────
+   Die Seiten benutzen nur diese cm-Klassen; html.crisis-dark kehrt die Farben um (auch für Overlays/Sheets). */
+:root { --cm-bg: #ffffff; --cm-fg: #000000; }
+html.crisis-dark { --cm-bg: #0a0a0a; --cm-fg: #f1f1f1; }
+.cm-bg { background: var(--cm-bg); }
+.cm-fg { color: var(--cm-fg); }
+.cm-fg-85 { color: color-mix(in srgb, var(--cm-fg) 85%, transparent); }
+.cm-fg-80 { color: color-mix(in srgb, var(--cm-fg) 80%, transparent); }
+.cm-fg-75 { color: color-mix(in srgb, var(--cm-fg) 75%, transparent); }
+.cm-fg-70 { color: color-mix(in srgb, var(--cm-fg) 70%, transparent); }
+.cm-fg-65 { color: color-mix(in srgb, var(--cm-fg) 65%, transparent); }
+.cm-fg-60 { color: color-mix(in srgb, var(--cm-fg) 60%, transparent); }
+.cm-fg-55 { color: color-mix(in srgb, var(--cm-fg) 55%, transparent); }
+.cm-border { border-color: var(--cm-fg); }
+.cm-border-30 { border-color: color-mix(in srgb, var(--cm-fg) 30%, transparent); }
+.cm-border-20 { border-color: color-mix(in srgb, var(--cm-fg) 20%, transparent); }
+.cm-border-15 { border-color: color-mix(in srgb, var(--cm-fg) 15%, transparent); }
+.cm-solid { background: var(--cm-fg); color: var(--cm-bg); }
+.cm-solid:hover { background: color-mix(in srgb, var(--cm-fg) 85%, var(--cm-bg)); }
+.cm-hover-5:hover { background: color-mix(in srgb, var(--cm-fg) 5%, transparent); }
+.cm-hover-solid:hover { background: var(--cm-fg); color: var(--cm-bg); }
+
+/* ── Brief versiegeln: Papier gleitet in den Umschlag, Klappe schließt, Siegel, der Brief fliegt davon ── */
+@keyframes ls-paper-in { 0% { transform: translateY(-150px) rotate(-4deg); } 55% { transform: translateY(8px) rotate(1deg); } 100% { transform: translateY(0) rotate(0); } }
+@keyframes ls-flap { 0% { transform: scaleY(-1); z-index: 1; } 49% { z-index: 1; } 50% { transform: scaleY(0.02); z-index: 5; } 100% { transform: scaleY(1); z-index: 5; } }
+@keyframes ls-seal { 0% { transform: translate(-50%, -50%) scale(0); opacity: 0; } 60% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@keyframes ls-fly { 0% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; } 100% { transform: translate(55vw, -75vh) rotate(24deg) scale(0.35); opacity: 0; } }
+@keyframes ls-rise { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes ls-spark { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); } }

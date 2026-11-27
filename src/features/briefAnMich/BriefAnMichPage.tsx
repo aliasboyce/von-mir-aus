@@ -12,6 +12,8 @@ import { LettersList } from './LettersList';
 import { LetterGuide } from './LetterGuide';
 import { LetterShareComposer } from './LetterShareComposer';
 import { LetterReceivePanel } from './LetterReceive';
+import { LetterSealAnimation } from './LetterSealAnimation';
+import { useSettings } from '../../state/SettingsContext';
 import { Send, Inbox } from 'lucide-react';
 
 /**
@@ -32,6 +34,8 @@ export function BriefAnMichPage() {
   const [inReview, setInReview] = useState(false);
   const [date, setDate] = useState('');
   const [time, setTime] = useState('09:00');
+  const [sealed, setSealed] = useState<string | null>(null);
+  const { settings } = useSettings();
 
   function bump() {
     refresh((n) => n + 1);
@@ -39,7 +43,9 @@ export function BriefAnMichPage() {
 
   function save() {
     if (!text.trim() || !date) return;
-    addLetter(text.trim(), new Date(`${date}T${time}`).toISOString(), inReview);
+    const at = new Date(`${date}T${time}`);
+    addLetter(text.trim(), at.toISOString(), inReview);
+    setSealed(`${at.toLocaleDateString(settings.language === 'en' ? 'en-US' : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })} · ${time}`);
     setText('');
     setDate('');
     setTime('09:00');
@@ -124,6 +130,7 @@ export function BriefAnMichPage() {
         )}
 
         <LettersList showPendingList onChanged={bump} />
+        {sealed && <LetterSealAnimation when={sealed} onDone={() => setSealed(null)} />}
       </div>
 
     </div>

@@ -846,6 +846,8 @@ export interface SavedMedication {
   createdAt: string;
   /** optionales Foto der Verpackung (verkleinert), zeigt sich in Medikamenten-Liste, Eintrag und Packungen */
   photoDataUrl?: string;
+  /** Regelmedikation (fest, regelmäßig) oder Bedarfsmedikation (nur bei Bedarf); fehlt bei älteren Einträgen */
+  kind?: 'regular' | 'asNeeded';
 }
 
 /**

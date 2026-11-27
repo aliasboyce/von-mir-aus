@@ -20,6 +20,8 @@ interface SafetyPlanPrintViewProps {
   sectionTitles: Record<string, string>;
   parts: { personal: boolean; plan: boolean; clinic: boolean; rucksack?: boolean };
   rucksack?: { title: string; items: string[]; lastPacked?: RucksackPacked } | null;
+  /** the safety net as a finished picture (data URL) */
+  netImage?: string;
   personal: PersonalInfo;
   clinic: ClinicWishes;
   lang: string;
@@ -63,7 +65,7 @@ const TIER_ORDER: WarningTier[] = ['gelb', 'orange', 'rot'];
  * the person's own, individual plan, not the general numbers that are
  * the same for everyone.
  */
-export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSignalsLabel, helpItemsLabel, sectionTitles, parts, personal, clinic, rucksack, lang }: SafetyPlanPrintViewProps) {
+export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSignalsLabel, helpItemsLabel, sectionTitles, parts, personal, clinic, rucksack, netImage, lang }: SafetyPlanPrintViewProps) {
   if (!plan) return null;
   const T = planTexts(lang);
   const medLine = (m: { name: string; dose?: string; when?: string }) => [m.name, m.dose, m.when].filter((x) => x && x.trim()).join(' · ');
@@ -80,7 +82,7 @@ export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSigna
   const showClinic = parts.clinic && CLINIC_FIELDS.some((k) => lines(clinic[k]).length > 0);
   const showPlan = parts.plan;
   const showRucksack = !!rucksack && parts.rucksack !== false && (rucksack.items.length > 0 || !!rucksack.lastPacked);
-  const heading = showPlan ? plan.name : showPersonal ? T.personalTitle.replace(/ \(.*\)$/, '') : showClinic ? T.clinicTitle : T.rucksackTitle;
+  const heading = showPlan ? plan.name : showPersonal ? T.personalTitle.replace(/ \(.*\)$/, '') : showClinic ? T.clinicTitle : showRucksack ? T.rucksackTitle : T.networkTitle;
 
   const ownCards = commCardsRepo.getAll().filter((c) => !c.isExample);
 
@@ -245,6 +247,13 @@ export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSigna
               </ul>
             </>
           )}
+        </section>
+      )}
+
+      {netImage && (
+        <section data-testid="print-network" style={{ ...box, borderLeft: '6px solid #5F8A7A', breakInside: 'avoid' }}>
+          <h2 style={{ fontSize: 15, fontWeight: 600, marginBottom: 8, color: '#333' }}>🕸️ {T.networkTitle}</h2>
+          <img src={netImage} data-pdf-image="1" alt={T.networkTitle} style={{ display: 'block', width: '100%', maxHeight: '170mm', objectFit: 'contain' }} />
         </section>
       )}
 

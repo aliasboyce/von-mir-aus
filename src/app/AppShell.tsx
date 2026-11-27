@@ -44,7 +44,7 @@ import { BudgetSync } from '../features/budget/budgetCalendar';
 import { ReviewMailSync } from '../features/reviews/ReviewMailSync';
 import { GentleRemindersSync } from '../components/shared/GentleRemindersSync';
 import { registerIOSPrintFallbackListener } from '../services/iosPrintFallbackBus';
-import { playSound, warmUpAudio } from '../services/sounds';
+import { playSound, warmUpAudio, setSoundsActive } from '../services/sounds';
 import { markActiveToday } from '../services/companionGrowth';
 import { UsageCheckInPrompt } from '../components/companion/UsageCheckInPrompt';
 import { SchmuggelPopup } from '../components/companion/SchmuggelPopup';
@@ -135,6 +135,8 @@ export function AppShell() {
   // "settle" tone) and would otherwise double up.
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  // sounds off → the app never touches the device's audio (the person's music keeps playing)
+  useEffect(() => { setSoundsActive(settings.soundsEnabled !== false); }, [settings.soundsEnabled]);
   useEffect(() => {
     // "Sound kommt bei jeder Beruehrung statt nur bei Auswahl"-Auftrag —
     // pointerdown fires the instant a finger touches the screen,
@@ -306,7 +308,7 @@ export function AppShell() {
   // see ModalStackContext's doc comment for why that would unmount
   // CompanionDock's own child overlays (DistractionOverlay etc.) the
   // instant they open.
-  const hideCompanionDock = heroMounted || settings.tourActive || externalModalOpen || location.pathname === '/erste-hilfe';
+  const hideCompanionDock = heroMounted || settings.tourActive || externalModalOpen || location.pathname === '/erste-hilfe' || location.pathname === '/krisenmodus';
 
   // First launch, step 1: no choice yet — always "Verlässlich", just ask the
   // person's name. Changing to a different companion is still possible any

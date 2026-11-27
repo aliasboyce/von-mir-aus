@@ -42,16 +42,37 @@ function getContext(): AudioContext | null {
  * skip the resume-and-wait step entirely and schedule synchronously.
  */
 let unlocked = false;
-export function warmUpAudio() {
-  // "Ton mal ja, mal nein"-Fund (1): iOS keeps Web Audio silent while the
-  // hardware silent switch is on, unless the page declares its audio as
-  // 'playback' (Safari 16.4+). Harmless where unsupported.
+/** false while sounds are switched off: then the app must not touch the device's audio at all (it would stop the person's music) */
+let soundsActive = true;
+let idleTimer: ReturnType<typeof setTimeout> | undefined;
+/** a few seconds after the last click sound the audio context is released again, so the phone/laptop gets its audio back */
+function releaseSoon() {
+  if (idleTimer) clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
+  }, 5000);
+}
+export function setSoundsActive(on: boolean) {
+  soundsActive = on;
+  if (!on) {
+    if (idleTimer) clearTimeout(idleTimer);
+    if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
+  }
+}
+function declareAmbient() {
+  // "Musik soll weiterlaufen"-Auftrag: 'ambient' mixes our soft clicks with whatever the person is listening to
+  // (Safari 16.4+); the old 'playback' made iOS stop their music the moment the app was opened. Harmless where unsupported.
   try {
     const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
-    if (session) session.type = 'playback';
+    if (session && session.type !== 'ambient') session.type = 'ambient';
   } catch {
     // not supported
   }
+}
+export function warmUpAudio() {
+  // sounds off → do not wake the audio system at all
+  if (!soundsActive) return;
+  declareAmbient();
   const audioCtx = getContext();
   if (!audioCtx) return;
   // (2) 'interrupted' (iOS after a call / app switch) needs a resume just
@@ -500,8 +521,10 @@ export function playCompanionSound(kind: CompanionSoundKind, settings: Pick<User
 
 export function playSound(kind: SoundKind, settings: Pick<UserSettings, 'soundsEnabled'>) {
   if (!settings.soundsEnabled) return;
+  declareAmbient();
   const audioCtx = getContext();
   if (!audioCtx) return;
+  releaseSoon();
 
   function schedule() {
     if (!audioCtx) return;

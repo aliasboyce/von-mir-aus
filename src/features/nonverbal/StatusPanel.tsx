@@ -30,20 +30,20 @@ export function StatusPanel({ crisis = false }: { crisis?: boolean }) {
   };
   const chosen = persons.filter((p) => recips.includes(p.id));
 
-  const btn = crisis ? 'border-2 border-black bg-white text-black' : 'border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)]';
+  const btn = crisis ? 'border-2 cm-border cm-bg cm-fg' : 'border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)]';
 
   return (
     <div data-testid="status-panel">
       <div className="mb-5">
-        <p className={`text-[14px] mb-2 ${crisis ? 'text-black/80' : 'text-[var(--color-text-muted)]'}`}>
+        <p className={`text-[14px] mb-2 ${crisis ? 'cm-fg-80' : 'text-[var(--color-text-muted)]'}`}>
           {L('An wen? (frei lassen = du wählst beim Senden)', 'To whom? (leave empty = you choose when sending)')}
         </p>
         {persons.length === 0 ? (
-          <p className={`text-[13.5px] ${crisis ? 'text-black/70' : 'text-[var(--color-text-faint)]'}`}>{L('Im Sicheren Netz sind noch keine Personen eingetragen – du kannst trotzdem über das Teilen-Menü senden.', 'No people in your safe network yet – you can still send via the share menu.')}</p>
+          <p className={`text-[13.5px] ${crisis ? 'cm-fg-70' : 'text-[var(--color-text-faint)]'}`}>{L('Im Sicheren Netz sind noch keine Personen eingetragen – du kannst trotzdem über das Teilen-Menü senden.', 'No people in your safe network yet – you can still send via the share menu.')}</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {persons.map((p) => (
-              <button key={p.id} onClick={() => toggleRecip(p.id)} aria-pressed={recips.includes(p.id)} className={`px-4 py-2.5 rounded-full text-[15px] min-h-[44px] ${recips.includes(p.id) ? (crisis ? 'bg-black text-white border-2 border-black' : 'bg-[var(--color-primary)] text-[var(--color-surface)]') : btn}`} data-testid="status-recipient">
+              <button key={p.id} onClick={() => toggleRecip(p.id)} aria-pressed={recips.includes(p.id)} className={`px-4 py-2.5 rounded-full text-[15px] min-h-[44px] ${recips.includes(p.id) ? (crisis ? 'cm-solid border-2 cm-border' : 'bg-[var(--color-primary)] text-[var(--color-surface)]') : btn}`} data-testid="status-recipient">
                 {p.name}
               </button>
             ))}
@@ -53,7 +53,7 @@ export function StatusPanel({ crisis = false }: { crisis?: boolean }) {
 
       <ul className="flex flex-col gap-3">
         {cards.map((c) => (
-          <li key={c.id} className="rounded-2xl p-4" style={{ background: crisis ? '#fff' : c.color, color: crisis ? '#000' : inkFor(c.color), border: crisis ? '2px solid #000' : '1px solid rgba(0,0,0,0.12)' }} data-testid="status-card">
+          <li key={c.id} className="rounded-2xl p-4" style={{ background: crisis ? 'var(--cm-bg)' : c.color, color: crisis ? 'var(--cm-fg)' : inkFor(c.color), border: crisis ? '2px solid var(--cm-fg)' : '1px solid rgba(0,0,0,0.12)' }} data-testid="status-card">
             <div className="flex items-start gap-3">
               <span className="text-[28px] leading-none flex-shrink-0" aria-hidden="true">{c.emoji}</span>
               <div className="min-w-0 flex-1">
@@ -62,7 +62,7 @@ export function StatusPanel({ crisis = false }: { crisis?: boolean }) {
               </div>
             </div>
             <div className="flex items-center gap-2 mt-3">
-              <button onClick={() => setSending(c)} className={`flex-1 h-12 rounded-full flex items-center justify-center gap-2 text-[15.5px] font-medium ${crisis ? 'bg-black text-white' : 'bg-[var(--color-primary)] text-[var(--color-surface)]'}`} data-testid="status-send">
+              <button onClick={() => setSending(c)} className={`flex-1 h-12 rounded-full flex items-center justify-center gap-2 text-[15.5px] font-medium ${crisis ? 'cm-solid' : 'bg-[var(--color-primary)] text-[var(--color-surface)]'}`} data-testid="status-send">
                 <Send size={17} /> {L('Senden', 'Send')}
               </button>
               {!crisis && (confirmDel === c.id ? (
@@ -99,7 +99,7 @@ function SendBody({ card, people, crisis, onDone }: { card: StatusCard; people: 
   const [text, setText] = useState(card.message);
   const withHelp = (base: string, whatHelps?: string) => (whatHelps ? `${base}\n${whatHelps}` : base);
   const enc = encodeURIComponent;
-  const row = crisis ? 'border-2 border-black' : 'border border-[var(--color-border)]';
+  const row = crisis ? 'border-2 cm-border' : 'border border-[var(--color-border)]';
   return (
     <div className="flex flex-col gap-3" data-testid="status-send-body">
       <label className="block">

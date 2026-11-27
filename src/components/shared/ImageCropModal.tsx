@@ -7,6 +7,8 @@ interface ImageCropModalProps {
   src: string;
   onCancel: () => void;
   onConfirm: (croppedDataUrl: string) => void;
+  /** edge length (px) of the cropped square; bigger = sharper, but more storage */
+  outSize?: number;
 }
 
 const FRAME = 280;
@@ -27,7 +29,7 @@ const FRAME = 280;
  * zoom (the second half of "mit den Fingern groesser stellen"),
  * alongside the existing slider — both control the same zoom value.
  */
-export function ImageCropModal({ src, onCancel, onConfirm }: ImageCropModalProps) {
+export function ImageCropModal({ src, onCancel, onConfirm, outSize = 480 }: ImageCropModalProps) {
   const t = useT();
   useRegisterModalOpen(true);
   const [zoom, setZoom] = useState(1);
@@ -37,12 +39,35 @@ export function ImageCropModal({ src, onCancel, onConfirm }: ImageCropModalProps
   const activePointers = useRef<Map<number, { x: number; y: number }>>(new Map());
   const imgRef = useRef<HTMLImageElement>(null);
   const naturalRef = useRef({ w: 1, h: 1 });
+  const [nat, setNat] = useState({ w: 1, h: 1 });
   const frameRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef({ x: 0, y: 0 });
+  offsetRef.current = offset;
 
   function onImgLoad() {
     const img = imgRef.current;
-    if (img) naturalRef.current = { w: img.naturalWidth, h: img.naturalHeight };
+    if (img) {
+      naturalRef.current = { w: img.naturalWidth, h: img.naturalHeight };
+      setNat({ w: img.naturalWidth || 1, h: img.naturalHeight || 1 });
+    }
   }
+
+  /** the picture always fills the frame: panning stops at the picture's edge (what you see is what is cut out) */
+  function clampOffset(o: { x: number; y: number }, z: number) {
+    const { w, h } = naturalRef.current;
+    const cs = Math.max(FRAME / w, FRAME / h) * z;
+    const mx = Math.max(0, (w * cs - FRAME) / 2);
+    const my = Math.max(0, (h * cs - FRAME) / 2);
+    return { x: Math.min(mx, Math.max(-mx, o.x)), y: Math.min(my, Math.max(-my, o.y)) };
+  }
+  // zooming out must pull the picture back so no gap appears
+  useEffect(() => {
+    setOffset((o) => {
+      const c = clampOffset(o, zoom);
+      return c.x === o.x && c.y === o.y ? o : c;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoom, nat]);
 
   useEffect(() => {
     function handleMove(e: PointerEvent) {
@@ -64,15 +89,25 @@ export function ImageCropModal({ src, onCancel, onConfirm }: ImageCropModalProps
         return;
       }
       if (!dragRef.current) return;
-      setOffset({
-        x: dragRef.current.startOffX + (e.clientX - dragRef.current.startX),
-        y: dragRef.current.startOffY + (e.clientY - dragRef.current.startY),
-      });
+      setOffset(
+        clampOffset(
+          {
+            x: dragRef.current.startOffX + (e.clientX - dragRef.current.startX),
+            y: dragRef.current.startOffY + (e.clientY - dragRef.current.startY),
+          },
+          zoom,
+        ),
+      );
     }
     function handleUp(e: PointerEvent) {
       activePointers.current.delete(e.pointerId);
       if (activePointers.current.size < 2) pinchRef.current = null;
       if (activePointers.current.size === 0) dragRef.current = null;
+      // one finger stays after a pinch: continue dragging from where it is, without a jump
+      if (activePointers.current.size === 1) {
+        const [p] = Array.from(activePointers.current.values());
+        dragRef.current = { startX: p.x, startY: p.y, startOffX: offsetRef.current.x, startOffY: offsetRef.current.y };
+      }
     }
     document.addEventListener('pointermove', handleMove);
     document.addEventListener('pointerup', handleUp);
@@ -113,12 +148,16 @@ export function ImageCropModal({ src, onCancel, onConfirm }: ImageCropModalProps
     const srcSize = FRAME / coverScale;
 
     const canvas = document.createElement('canvas');
-    canvas.width = 480;
-    canvas.height = 480;
+    canvas.width = outSize;
+    canvas.height = outSize;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    ctx.drawImage(img, srcX, srcY, srcSize, srcSize, 0, 0, 480, 480);
-    onConfirm(canvas.toDataURL('image/jpeg', 0.85));
+    ctx.imageSmoothingQuality = 'high';
+    // fill first: a pan that leaves the picture's edge must never come out transparent/black
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, outSize, outSize);
+    ctx.drawImage(img, srcX, srcY, srcSize, srcSize, 0, 0, outSize, outSize);
+    onConfirm(canvas.toDataURL('image/jpeg', outSize > 480 ? 0.9 : 0.85));
   }
 
   return createPortal(
@@ -141,9 +180,9 @@ export function ImageCropModal({ src, onCancel, onConfirm }: ImageCropModalProps
               position: 'absolute',
               left: '50%',
               top: '50%',
-              width: `${zoom * 100}%`,
-              height: `${zoom * 100}%`,
-              objectFit: 'cover',
+              maxWidth: 'none',
+              width: nat.w * Math.max(FRAME / nat.w, FRAME / nat.h) * zoom,
+              height: nat.h * Math.max(FRAME / nat.w, FRAME / nat.h) * zoom,
               transform: `translate(calc(-50% + ${offset.x}px), calc(-50% + ${offset.y}px))`,
               userSelect: 'none',
             }}

@@ -13,6 +13,9 @@ interface PhotoPositionerProps {
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 2.5;
+/** how far (in % of the frame) the picture may be moved at a given zoom: never so far that an empty gap shows */
+const maxPan = (scale: number) => Math.max(0, ((scale - 1) / 2) * 100);
+const clampTo = (v: number, scale: number) => Math.max(-maxPan(scale), Math.min(maxPan(scale), v));
 
 /**
  * "Zoom-Regler bei Person bearbeiten geht nicht"-Auftrag — same fix as
@@ -26,7 +29,7 @@ const MAX_SCALE = 2.5;
  * slider, matching the same "mit den Fingern groesser stellen"
  * capability added there.
  */
-export function PhotoPositioner({ photoDataUrl, scale, offsetX, offsetY, onChange, size = 128 }: PhotoPositionerProps) {
+export function PhotoPositioner({ photoDataUrl, scale, offsetX, offsetY, onChange, size = 168 }: PhotoPositionerProps) {
   const t = useT();
   const frameRef = useRef<HTMLDivElement>(null);
   const dragStart = useRef<{ x: number; y: number; offsetX: number; offsetY: number } | null>(null);
@@ -50,7 +53,7 @@ export function PhotoPositioner({ photoDataUrl, scale, offsetX, offsetY, onChang
           pinchRef.current = { startDist: dist, startScale: scaleRef.current };
         } else {
           const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, pinchRef.current.startScale * (dist / pinchRef.current.startDist)));
-          onChange({ scale: next });
+          onChange({ scale: next, offsetX: clampTo(offsetRef.current.x, next), offsetY: clampTo(offsetRef.current.y, next) });
         }
         return;
       }
@@ -58,10 +61,10 @@ export function PhotoPositioner({ photoDataUrl, scale, offsetX, offsetY, onChang
       const rect = frameRef.current.getBoundingClientRect();
       const dxPercent = ((e.clientX - dragStart.current.x) / rect.width) * 100;
       const dyPercent = ((e.clientY - dragStart.current.y) / rect.height) * 100;
-      const clamp = (v: number) => Math.max(-50, Math.min(50, v));
+      const sc = scaleRef.current;
       onChange({
-        offsetX: clamp(dragStart.current.offsetX + dxPercent),
-        offsetY: clamp(dragStart.current.offsetY + dyPercent),
+        offsetX: clampTo(dragStart.current.offsetX + dxPercent, sc),
+        offsetY: clampTo(dragStart.current.offsetY + dyPercent, sc),
       });
     }
     function handleUp(e: PointerEvent) {
@@ -70,6 +73,10 @@ export function PhotoPositioner({ photoDataUrl, scale, offsetX, offsetY, onChang
       if (activePointers.current.size === 0) {
         dragStart.current = null;
         setDragging(false);
+      } else if (activePointers.current.size === 1) {
+        // one finger remains after a pinch: carry on dragging from there, without a jump
+        const [p] = Array.from(activePointers.current.values());
+        dragStart.current = { x: p.x, y: p.y, offsetX: offsetRef.current.x, offsetY: offsetRef.current.y };
       }
     }
     document.addEventListener('pointermove', handleMove);
@@ -122,7 +129,7 @@ export function PhotoPositioner({ photoDataUrl, scale, offsetX, offsetY, onChang
           max={MAX_SCALE}
           step={0.05}
           value={scale}
-          onChange={(e) => onChange({ scale: Number(e.target.value) })}
+          onChange={(e) => { const next = Number(e.target.value); onChange({ scale: next, offsetX: clampTo(offsetX, next), offsetY: clampTo(offsetY, next) }); }}
           className="w-full accent-[var(--color-primary)]"
           aria-label={t.network.photoZoom}
         />

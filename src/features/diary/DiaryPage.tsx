@@ -30,6 +30,7 @@ import { pickLine } from '../../components/companion/companionRegistry';
 import { useSettings } from '../../state/SettingsContext';
 import { allDiaryTemplates, applyTemplate } from './diaryTemplates';
 import { diaryRepo } from './diaryRepo';
+import { resizeImageFile } from '../../services/imageResize';
 import { DIARY_FONT_ORDER, DIARY_FONT_META, type DiaryFont } from './diaryFonts';
 import { getCategoryStyle, setCategoryStyle } from './diaryCategoryStyles';
 import { DiaryCategoryStyleModal } from './DiaryCategoryStyleModal';
@@ -227,6 +228,7 @@ export function DiaryPage() {
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
   const [draftText, setDraftText] = useState('');
   const [draftPhoto, setDraftPhoto] = useState<string | undefined>(undefined);
+  const [photoError, setPhotoError] = useState(false);
   const [draftCategory, setDraftCategory] = useState<string>(DIARY_DEFAULT_CATEGORY_ID);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftInReview, setDraftInReview] = useState(false);
@@ -344,13 +346,12 @@ export function DiaryPage() {
     if (editingId) {
       const existing = diaryRepo.getById(editingId);
       if (existing) {
-        diaryRepo.save({ ...existing, content: draftText, categoryId: draftCategory, photo: draftPhoto, inReview: draftInReview, mindmapIds, updatedAt: now });
-        return editingId;
+        // if the device cannot store it, the entry stays open (the notice explains) instead of silently vanishing
+        return diaryRepo.trySave({ ...existing, content: draftText, categoryId: draftCategory, photo: draftPhoto, inReview: draftInReview, mindmapIds, updatedAt: now }) ? editingId : null;
       }
     }
     const id = createId('diary');
-    diaryRepo.save({ id, createdAt: now, updatedAt: now, content: draftText, categoryId: draftCategory, photo: draftPhoto, inReview: draftInReview, mindmapIds });
-    return id;
+    return diaryRepo.trySave({ id, createdAt: now, updatedAt: now, content: draftText, categoryId: draftCategory, photo: draftPhoto, inReview: draftInReview, mindmapIds }) ? id : null;
   }
 
   function save() {
@@ -600,14 +601,18 @@ export function DiaryPage() {
                         onChange={(e) => {
                           const file = e.target.files?.[0];
                           if (!file) return;
-                          const reader = new FileReader();
-                          reader.onload = () => setDraftPhoto(reader.result as string);
-                          reader.readAsDataURL(file);
                           e.target.value = '';
+                          // a raw camera photo is several MB and silently blew the storage quota, so the entry was
+                          // not kept: shrink it first (sharp enough for the page and the PDF, ~150 KB)
+                          setPhotoError(false);
+                          resizeImageFile(file, 1400, 0.84)
+                            .then((url) => setDraftPhoto(url))
+                            .catch(() => setPhotoError(true));
                         }}
                       />
                     </label>
                   )}
+                  {photoError && <p className="text-[12px] text-[var(--color-danger)] mt-1" role="alert" data-testid="diary-photo-error">{langEn ? 'This picture could not be read. Another one (JPG or PNG) usually works.' : 'Dieses Bild ließ sich nicht lesen. Ein anderes (JPG oder PNG) klappt meistens.'}</p>}
                   <p className="text-[11px] text-[var(--color-text-faint)] mt-1">{t.diary.photoHint}</p>
                 </div>
 

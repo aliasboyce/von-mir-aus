@@ -35,7 +35,7 @@ export function DayFlowPage({ phase }: { phase: DayPhase }) {
   const routines = routinesRepo.getAll().sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const start = phase === 'start';
 
-  const { settings } = useSettings();
+  const { settings, updateSettings } = useSettings();
   const en = settings.language === 'en';
   const extra: Record<string, Option> = {};
   Object.entries(EXTRA_DOORS).forEach(([id, d]) => {
@@ -76,6 +76,31 @@ export function DayFlowPage({ phase }: { phase: DayPhase }) {
       <div className="px-5 pb-8">
         <h1 className="text-[24px] mb-1">{start ? dx.startTitle : dx.endTitle}</h1>
         <p className="text-[14px] text-[var(--color-text-muted)] mb-5">{start ? dx.startSub : dx.endSub}</p>
+        {/* the time can be set right here – the same value as in the settings */}
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-3 mb-4 flex flex-col gap-2" data-testid="day-flow-time">
+          <label className="flex items-center justify-between gap-3 text-[14px] text-[var(--color-text)]">
+            <span>{start ? (en ? 'Invite me to start the day from' : 'Zum Tagesbeginn einladen ab') : (en ? 'Invite me to close the day from' : 'Zum Tagesabschluss einladen ab')}</span>
+            <input
+              type="time"
+              className="input"
+              style={{ width: 118 }}
+              value={start ? settings.dayStartTime ?? '05:00' : settings.dayEndTime ?? '19:00'}
+              disabled={(start ? settings.dayStartEnabled : settings.dayEndEnabled) === false}
+              onChange={(e) => e.target.value && updateSettings(start ? { dayStartTime: e.target.value } : { dayEndTime: e.target.value })}
+              data-testid="day-flow-time-input"
+            />
+          </label>
+          <label className="flex items-center gap-2.5 text-[13px] text-[var(--color-text-muted)]">
+            <input
+              type="checkbox"
+              className="w-5 h-5"
+              checked={(start ? settings.dayStartEnabled : settings.dayEndEnabled) !== false}
+              onChange={(e) => updateSettings(start ? { dayStartEnabled: e.target.checked } : { dayEndEnabled: e.target.checked })}
+              data-testid="day-flow-time-on"
+            />
+            {en ? 'Show this invitation at all' : 'Diese Einladung überhaupt anzeigen'}
+          </label>
+        </div>
         {doneCount > 0 && (
           <div className="flex items-center gap-3 rounded-[var(--radius-lg)] p-3" style={{ background: 'var(--color-primary-soft)' }} data-testid="day-flow-note">
             <LichtCompanion size="small" joyBurst={allDone ? 'dance' : 'hop'} />

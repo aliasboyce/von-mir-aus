@@ -1696,7 +1696,7 @@ const en: TranslationDictionary = {
     backgroundImageLabel: 'Your own image',
   },
   safetyPlan: {
-    title: 'Your safety plan',
+    title: 'My safety plan',
     subtitle: 'A structure for difficult moments.',
     crisisHelp: 'Need urgent help?',
     pdfExport: 'Export as PDF',

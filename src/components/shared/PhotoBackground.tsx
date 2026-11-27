@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isRemoteImage, useRemoteImagesAllowed } from '../../services/onlineImages';
 
 /**
@@ -25,6 +25,33 @@ import { isRemoteImage, useRemoteImagesAllowed } from '../../services/onlineImag
  * icons". Use this instead of a raw `style={{ backgroundImage }}` div
  * wherever a resource/bridge photo is shown.
  */
+/**
+ * What has already been loaded (or failed) stays known for the whole session: a card that appears again when the
+ * page is entered a second time shows its picture at once, without a new request and without a re-render storm.
+ */
+type PhotoStatus = 'loading' | 'ok' | 'fallback-loading' | 'fallback-ok' | 'failed';
+const statusCache = new Map<string, PhotoStatus>();
+
+/** true once the element is (nearly) on screen – pictures far below the fold are not fetched before they are needed */
+function useNearScreen(ref: React.RefObject<HTMLElement | null>, already: boolean): boolean {
+  const [near, setNear] = useState(already || typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (near || !ref.current) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px' },
+    );
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [near, ref]);
+  return near;
+}
+
 export function PhotoBackground({
   src,
   className,
@@ -36,7 +63,14 @@ export function PhotoBackground({
   style?: React.CSSProperties;
   children?: React.ReactNode;
 }) {
-  const [status, setStatus] = useState<'loading' | 'ok' | 'fallback-loading' | 'fallback-ok' | 'failed'>('loading');
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [status, setStatusRaw] = useState<PhotoStatus>(() => statusCache.get(src) ?? 'loading');
+  const setStatus = (st: PhotoStatus) => {
+    if (st === 'ok' || st === 'fallback-ok' || st === 'failed') statusCache.set(src, st);
+    setStatusRaw(st);
+  };
+  const known = status === 'ok' || status === 'fallback-ok' || status === 'failed';
+  const near = useNearScreen(boxRef, known);
   const fallbackSrc = toFallbackSeed(src);
   // switched off in Settings: no request at all, straight to the calm colour field
   const remoteAllowed = useRemoteImagesAllowed();
@@ -44,11 +78,18 @@ export function PhotoBackground({
 
   useEffect(() => {
     if (blocked) {
-      setStatus('failed');
+      setStatusRaw('failed');
       return;
     }
-    setStatus('loading');
+    if (!near) return;
+    const cached = statusCache.get(src);
+    if (cached) {
+      setStatusRaw(cached);
+      return;
+    }
+    setStatusRaw('loading');
     const img = new Image();
+    img.decoding = 'async';
     img.onload = () => setStatus('ok');
     img.onerror = () => setStatus('fallback-loading');
     img.src = src;
@@ -56,7 +97,7 @@ export function PhotoBackground({
       img.onload = null;
       img.onerror = null;
     };
-  }, [src, blocked]);
+  }, [src, blocked, near]);
 
   useEffect(() => {
     if (status !== 'fallback-loading') return;
@@ -74,6 +115,7 @@ export function PhotoBackground({
 
   return (
     <div
+      ref={boxRef}
       className={className}
       style={
         activeUrl

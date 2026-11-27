@@ -99,20 +99,20 @@ export function CrisisItemSheet({ item, onClose }: { item: CrisisItemRef; onClos
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[350] bg-white text-black overflow-y-auto" role="dialog" aria-label={title} data-testid="crisis-item-sheet">
+    <div className="fixed inset-0 z-[350] cm-bg cm-fg overflow-y-auto" role="dialog" aria-label={title} data-testid="crisis-item-sheet">
       <div className="px-6 py-6 max-w-[520px] mx-auto" style={{ paddingTop: 'max(24px, env(safe-area-inset-top))' }}>
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="min-w-0">
             <p className="text-[26px] leading-none mb-2" aria-hidden="true">{emoji}</p>
             <h2 className="text-[22px] font-medium leading-snug">{title}</h2>
           </div>
-          <button onClick={onClose} aria-label={L('Zurück zum Plan', 'Back to the plan')} className="w-11 h-11 rounded-full border-2 border-black flex items-center justify-center flex-shrink-0" data-testid="crisis-item-close">
+          <button onClick={onClose} aria-label={L('Zurück zum Plan', 'Back to the plan')} className="w-11 h-11 rounded-full border-2 cm-border flex items-center justify-center flex-shrink-0" data-testid="crisis-item-close">
             <X size={22} />
           </button>
         </div>
-        {lead && <p className="text-[16px] leading-relaxed text-black/85 mb-4 whitespace-pre-line">{lead}</p>}
+        {lead && <p className="text-[16px] leading-relaxed cm-fg-85 mb-4 whitespace-pre-line">{lead}</p>}
         {caution && (
-          <div className="border-2 border-black rounded-[12px] p-3.5 mb-4" data-testid="crisis-item-caution">
+          <div className="border-2 cm-border rounded-[12px] p-3.5 mb-4" data-testid="crisis-item-caution">
             <p className="text-[13px] uppercase tracking-wide font-medium mb-1">{L('Bitte beachten', 'Please note')}</p>
             <p className="text-[15px] leading-relaxed">{caution}</p>
           </div>
@@ -120,7 +120,7 @@ export function CrisisItemSheet({ item, onClose }: { item: CrisisItemRef; onClos
         {steps.length > 0 && (
           <button
             onClick={() => setRun({ title, steps })}
-            className="w-full flex items-center justify-center gap-3 px-5 py-4 rounded-[12px] bg-black text-white text-[17px] font-medium mb-5"
+            className="w-full flex items-center justify-center gap-3 px-5 py-4 rounded-[12px] cm-solid text-[17px] font-medium mb-5"
             data-testid="crisis-item-run"
           >
             <Play size={20} /> {stepsLabel}
@@ -128,7 +128,7 @@ export function CrisisItemSheet({ item, onClose }: { item: CrisisItemRef; onClos
         )}
         {fields.map(([l, v]) => (
           <div key={l} className="mb-3.5">
-            <p className="text-[12.5px] uppercase tracking-wide text-black/60 mb-0.5">{l}</p>
+            <p className="text-[12.5px] uppercase tracking-wide cm-fg-60 mb-0.5">{l}</p>
             <p className="text-[16px] leading-relaxed whitespace-pre-line">{v}</p>
           </div>
         ))}
@@ -142,7 +142,7 @@ export function CrisisItemSheet({ item, onClose }: { item: CrisisItemRef; onClos
             {steps.map((s, i) => (
               <li key={i} className="text-[16px] leading-relaxed mb-1.5">
                 <span className="font-medium">{s.text}</span>
-                {s.note && <span className="block text-[14.5px] text-black/75 whitespace-pre-line">{s.note}</span>}
+                {s.note && <span className="block text-[14.5px] cm-fg-75 whitespace-pre-line">{s.note}</span>}
               </li>
             ))}
           </ol>
@@ -155,17 +155,17 @@ export function CrisisItemSheet({ item, onClose }: { item: CrisisItemRef; onClos
         {contact && (
           <div className="flex flex-col gap-2.5 mt-2">
             {contact.phone && (
-              <a href={`tel:${contact.phone}`} className="flex items-center gap-3 px-5 py-4 rounded-[12px] bg-black text-white text-[17px] font-medium"><Phone size={20} /> {contact.phone}</a>
+              <a href={`tel:${contact.phone}`} className="flex items-center gap-3 px-5 py-4 rounded-[12px] cm-solid text-[17px] font-medium"><Phone size={20} /> {contact.phone}</a>
             )}
             {contact.phone && (
-              <a href={`https://wa.me/${phoneDigits(contact.phone)}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-5 py-4 rounded-[12px] border-2 border-black text-[17px] font-medium"><MessageCircle size={20} /> WhatsApp</a>
+              <a href={`https://wa.me/${phoneDigits(contact.phone)}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-5 py-4 rounded-[12px] border-2 cm-border text-[17px] font-medium"><MessageCircle size={20} /> WhatsApp</a>
             )}
             {contact.email && (
-              <a href={`mailto:${contact.email}`} className="flex items-center gap-3 px-5 py-4 rounded-[12px] border-2 border-black text-[17px] font-medium"><Mail size={20} /> {contact.email}</a>
+              <a href={`mailto:${contact.email}`} className="flex items-center gap-3 px-5 py-4 rounded-[12px] border-2 cm-border text-[17px] font-medium"><Mail size={20} /> {contact.email}</a>
             )}
           </div>
         )}
-        <button onClick={onClose} className="w-full mt-6 px-5 py-4 rounded-[12px] border-2 border-black text-[17px] font-medium" data-testid="crisis-item-back">
+        <button onClick={onClose} className="w-full mt-6 px-5 py-4 rounded-[12px] border-2 cm-border text-[17px] font-medium" data-testid="crisis-item-back">
           {L('Zurück zum Plan', 'Back to the plan')}
         </button>
       </div>

@@ -11,9 +11,11 @@ export async function networkSnapshotPng(props: Props, background?: NetworkBackg
   try {
     const { renderToStaticMarkup } = await import('react-dom/server');
     const html = renderToStaticMarkup(createElement(NetworkPrintView, { ...props, background }));
-    const m = /<svg\b[\s\S]*?<\/svg>/.exec(html);
-    if (!m) return null;
-    return await svgToPngBlob(m[0], { maxSide: 2200, background: background ? '#f6f2ea' : '#ffffff' });
+    // the drawing contains nested <svg> (icons), so take everything up to the LAST closing tag
+    const start = html.indexOf('<svg');
+    const end = html.lastIndexOf('</svg>');
+    if (start < 0 || end < start) return null;
+    return await svgToPngBlob(html.slice(start, end + 6), { maxSide: 2200, background: background ? '#f6f2ea' : '#ffffff' });
   } catch {
     return null;
   }

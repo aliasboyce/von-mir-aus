@@ -1648,7 +1648,7 @@ const de = {
     uploadPhoto: 'Foto hochladen',
     removePhoto: 'Foto entfernen',
     photoZoom: 'Zoom',
-    photoDragHint: 'Zum Verschieben ziehen',
+    photoDragHint: 'Zum Verschieben ziehen · zum Vergrößern mit zwei Fingern aufziehen oder den Regler nutzen',
     newCategory: 'Neue Kategorie',
     newCategoryName: 'Name der Kategorie',
     manageCategories: 'Kategorien & Farben',
@@ -1699,7 +1699,7 @@ const de = {
     backgroundImageLabel: 'Eigenes Bild',
   },
   safetyPlan: {
-    title: 'Dein Sicherheitsplan',
+    title: 'Mein Sicherheitsplan',
     subtitle: 'Eine Struktur für schwierige Momente.',
     crisisHelp: 'Akute Hilfe benötigt?',
     pdfExport: 'Als PDF exportieren',

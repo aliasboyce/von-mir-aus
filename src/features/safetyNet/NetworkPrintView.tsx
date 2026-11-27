@@ -4,6 +4,7 @@ import type { CenterNodeConfig } from './networkCategories';
 import { connectionCurvesStore, pairKey } from './connectionCurves';
 import { CENTER, computePositions, netBounds, validParentId } from './networkLayout';
 import type { NetworkBackground } from './networkBackground';
+import { getIcon } from '../../components/icons/networkIcons';
 import { DEFAULT_LINK_COLOR, linkCategoriesRepo, linkMetaStore, resolveLink } from './networkLinks';
 
 interface NetworkPrintViewProps {
@@ -47,9 +48,9 @@ export function NetworkPrintView({ entries, categories, centerNode, labels, form
   const spanH = (b.maxY - b.minY) * U;
   // sizes follow the size of the net: bigger net → relatively bigger dots and text (stays legible on A4)
   const k = Math.max(1, Math.max(spanW, spanH) / 900);
-  const R = 24 * k;
-  const font = 14 * k;
-  const margin = 70 * k;
+  const R = 42 * k;
+  const font = 21 * k;
+  const margin = 90 * k;
   const minX = b.minX * U - margin;
   const minY = b.minY * U - margin;
   const w = spanW + margin * 2;
@@ -137,7 +138,7 @@ export function NetworkPrintView({ entries, categories, centerNode, labels, form
         </p>
         <div style={{ height: landscape ? '158mm' : '228mm', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
         {image ? (
-          <img src={image} alt={labels.title} style={{ display: 'block', maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} data-testid="network-print-img" />
+          <img src={image} data-pdf-image="1" alt={labels.title} style={{ display: 'block', maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} data-testid="network-print-img" />
         ) : (
         <svg
           viewBox={`${minX} ${minY} ${w} ${h}`}
@@ -196,19 +197,63 @@ export function NetworkPrintView({ entries, categories, centerNode, labels, form
           })}
 
           {/* "you" */}
+          <defs>
+            <clipPath id="net-clip-center"><circle cx={cx} cy={cy} r={R * 1.5} /></clipPath>
+          </defs>
           <circle cx={cx} cy={cy} r={R * 1.5} fill={centerNode.color} />
-          <text x={cx} y={cy + font * 0.35} fontSize={font * 0.9} fill="#fff" textAnchor="middle" fontWeight={600}>
-            {short(centerNode.label, 10)}
-          </text>
+          {centerNode.photoDataUrl ? (
+            <g clipPath="url(#net-clip-center)">
+              <image
+                href={centerNode.photoDataUrl}
+                x={cx - R * 1.5}
+                y={cy - R * 1.5}
+                width={R * 3}
+                height={R * 3}
+                preserveAspectRatio="xMidYMid slice"
+                transform={`translate(${((centerNode.photoOffsetX ?? 0) / 100) * R * 3} ${((centerNode.photoOffsetY ?? 0) / 100) * R * 3}) translate(${cx} ${cy}) scale(${centerNode.photoScale ?? 1}) translate(${-cx} ${-cy})`}
+              />
+            </g>
+          ) : centerNode.iconKey ? (
+            (() => {
+              const CI = getIcon(centerNode.iconKey, 'sparkles');
+              return <CI x={cx - R * 0.8} y={cy - R * 0.8} size={R * 1.6} color="#fff" />;
+            })()
+          ) : (
+            <text x={cx} y={cy + font * 0.35} fontSize={font * 0.95} fill="#fff" textAnchor="middle" fontWeight={600}>
+              {short(centerNode.label, 10)}
+            </text>
+          )}
+          <circle cx={cx} cy={cy} r={R * 1.5} fill="none" stroke="#fff" strokeWidth={2 * k} />
 
           {entries.map((e) => {
             const p = P(e.id);
             const child = !!parentOf.get(e.id);
             const r = child ? R * 0.82 : R;
+            const cat = categories.find((c) => c.id === e.category);
+            const Icon = getIcon(e.iconKey, cat?.iconKey ?? 'sparkles');
             return (
               <g key={e.id}>
-                <circle cx={p.x} cy={p.y} r={r} fill={catColor(e.category)} stroke="#fff" strokeWidth={2 * k} />
-                <text x={p.x} y={p.y + r + font * 1.15} fontSize={child ? font * 0.92 : font} fill="#2a2520" textAnchor="middle">
+                <defs>
+                  <clipPath id={`net-clip-${e.id}`}><circle cx={p.x} cy={p.y} r={r} /></clipPath>
+                </defs>
+                <circle cx={p.x} cy={p.y} r={r} fill={catColor(e.category)} />
+                {e.photoDataUrl ? (
+                  <g clipPath={`url(#net-clip-${e.id})`}>
+                    <image
+                      href={e.photoDataUrl}
+                      x={p.x - r}
+                      y={p.y - r}
+                      width={r * 2}
+                      height={r * 2}
+                      preserveAspectRatio="xMidYMid slice"
+                      transform={`translate(${((e.photoOffsetX ?? 0) / 100) * r * 2} ${((e.photoOffsetY ?? 0) / 100) * r * 2}) translate(${p.x} ${p.y}) scale(${e.photoScale ?? 1}) translate(${-p.x} ${-p.y})`}
+                    />
+                  </g>
+                ) : (
+                  <Icon x={p.x - r * 0.52} y={p.y - r * 0.52} size={r * 1.04} color="#fff" />
+                )}
+                <circle cx={p.x} cy={p.y} r={r} fill="none" stroke="#fff" strokeWidth={2.4 * k} />
+                <text x={p.x} y={p.y + r + font * 1.25} fontSize={child ? font * 0.92 : font} fill="#2a2520" textAnchor="middle" fontWeight={500}>
                   {short(e.name)}
                 </text>
               </g>
