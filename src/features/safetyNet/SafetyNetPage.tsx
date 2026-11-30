@@ -259,6 +259,7 @@ export function SafetyNetPage() {
       legendTitle: t.network.legendTitle,
       exportedOn: t.network.exportedOn,
     },
+    helpsLabels: t.network.helpsWith as Record<string, string>,
     lang: (settings.language === 'en' ? 'en' : 'de') as 'de' | 'en',
     formatDate: (iso: string) => new Date(iso).toLocaleDateString(settings.language === 'de' ? 'de-DE' : 'en-US', { day: '2-digit', month: '2-digit', year: 'numeric' }),
   });

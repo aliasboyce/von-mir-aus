@@ -19,6 +19,8 @@ interface NetworkPrintViewProps {
   };
   formatDate: (iso: string) => string;
   lang?: 'de' | 'en';
+  /** readable names for the "hilft bei" keys (alltag, krise, …) */
+  helpsLabels?: Record<string, string>;
   /** the drawing as a finished picture (PNG data URL): printed instead of the live drawing – far more reliable */
   image?: string;
   /** paint the net's own background into the drawing (picture for the photo button) */
@@ -35,7 +37,7 @@ const U = 1000; // one graph unit in drawing units
  * on its own page (landscape or portrait, whichever fits its shape); legend and an element-by-element
  * list follow on the next page.
  */
-export function NetworkPrintView({ entries, categories, centerNode, labels, formatDate, lang = 'de', image, background }: NetworkPrintViewProps) {
+export function NetworkPrintView({ entries, categories, centerNode, labels, formatDate, lang = 'de', image, background, helpsLabels = {} }: NetworkPrintViewProps) {
   const positions = computePositions(entries);
   const byId = new Map(entries.map((e) => [e.id, e]));
   const parentOf = new Map(entries.map((e) => [e.id, validParentId(e, byId)]));
@@ -125,8 +127,14 @@ export function NetworkPrintView({ entries, categories, centerNode, labels, form
   const usedKinds = Array.from(new Map(lineRows.map((r) => [metaFor(r.a, r.b).label, metaFor(r.a, r.b).color ?? DEFAULT_LINK_COLOR])).entries());
 
   const T = lang === 'en'
-    ? { elements: 'All elements', under: 'under', connections: 'Connections', kinds: 'Kinds of connection', talk: 'in exchange', yourself: centerNode.label }
-    : { elements: 'Alle Elemente', under: 'unter', connections: 'Verbindungen', kinds: 'Arten von Verbindung', talk: 'im Austausch', yourself: centerNode.label };
+    ? { elements: 'All elements in detail', under: 'under', connections: 'Connections', kinds: 'Kinds of connection', talk: 'in exchange', yourself: centerNode.label, important: 'Important contacts', who: 'Name', phone: 'Phone', mail: 'E-mail', notes: 'Notes', helps: 'Helps with', whatHelps: 'What helps me from you', none: '—', star: 'important contact' }
+    : { elements: 'Alle Elemente im Detail', under: 'unter', connections: 'Verbindungen', kinds: 'Arten von Verbindung', talk: 'im Austausch', yourself: centerNode.label, important: 'Wichtige Kontakte', who: 'Name', phone: 'Telefon', mail: 'E-Mail', notes: 'Notizen', helps: 'Hilft bei', whatHelps: 'Was mir von dir hilft', none: '—', star: 'wichtiger Kontakt' };
+  const helpsText = (e: NetworkEntry) => (e.helpsWith ?? []).map((k) => helpsLabels[k] ?? k).filter(Boolean).join(', ');
+  const noteText = (e: NetworkEntry) => [e.description, e.note].map((x) => (x ?? '').trim()).filter(Boolean).join('\n');
+  const important = entries.filter((e) => e.isImportantContact || e.phone);
+  const sortedImportant = [...important].sort((a, b) => Number(!!b.isImportantContact) - Number(!!a.isImportantContact));
+  const th = (bg: string, w?: string): React.CSSProperties => ({ width: w, textAlign: 'left', padding: '5px 7px', fontSize: 10.5, fontWeight: 600, color: '#fff', background: bg, letterSpacing: 0.3 });
+  const td: React.CSSProperties = { padding: '5px 7px', fontSize: 11.5, verticalAlign: 'top', borderBottom: '1px solid #e8e3d8', lineHeight: 1.45 };
 
   return (
     <div className="print-only" data-testid="network-print" style={{ padding: '14px 18px', color: '#1a1a1a', background: '#ffffff', fontFamily: 'system-ui, sans-serif', page: landscape ? 'net-land' : 'net-port' } as React.CSSProperties}>
@@ -268,7 +276,7 @@ export function NetworkPrintView({ entries, categories, centerNode, labels, form
         <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 6px' }}>{labels.legendTitle}</h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px 20px', marginBottom: 14 }}>
           {usedCats.map((id) => (
-            <div key={id} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div key={id} data-pdf-dot={catColor(id)} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 11, height: 11, borderRadius: 999, background: catColor(id), display: 'inline-block' }} />
               <span style={{ fontSize: 12 }}>{catLabel(id)}</span>
             </div>
@@ -279,7 +287,7 @@ export function NetworkPrintView({ entries, categories, centerNode, labels, form
             <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 6px' }}>{T.kinds}</h2>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px 20px', marginBottom: 14 }}>
               {usedKinds.map(([label, color]) => (
-                <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div key={label} data-pdf-dot={color} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ width: 22, height: 4, borderRadius: 2, background: color, display: 'inline-block' }} />
                   <span style={{ fontSize: 12 }}>{label}</span>
                 </div>
@@ -287,17 +295,81 @@ export function NetworkPrintView({ entries, categories, centerNode, labels, form
             </div>
           </>
         )}
-        <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 6px' }}>{T.elements}</h2>
-        <ul style={{ listStyle: 'none', margin: '0 0 14px', padding: 0, fontSize: 12.5, lineHeight: 1.55 }}>
-          {rows.map(({ e, depth }) => (
-            <li key={e.id} style={{ paddingLeft: depth * 18, breakInside: 'avoid' }}>
-              <span style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 999, background: catColor(e.category), marginRight: 7 }} />
-              <strong style={{ fontWeight: 600 }}>{e.name}</strong>
-              {e.role ? <span style={{ color: '#666' }}> · {e.role}</span> : null}
-              {depth > 0 && parentOf.get(e.id) ? <span style={{ color: '#888' }}> ({T.under} {byId.get(parentOf.get(e.id)!)?.name})</span> : null}
-            </li>
-          ))}
-        </ul>
+
+        {sortedImportant.length > 0 && (
+          <section data-pdf-band="#B5503C" data-testid="network-print-important" style={{ marginBottom: 16, breakInside: 'avoid' }}>
+            <h2 style={{ fontSize: 13, fontWeight: 600, margin: 0, padding: '6px 9px', color: '#fff', background: '#B5503C', borderRadius: '6px 6px 0 0' }}>★ {T.important}</h2>
+            <table data-pdf-labeled="1" data-pdf-grid="30,20,28,22" style={{ tableLayout: 'fixed', width: '100%', borderCollapse: 'collapse', border: '1px solid #e8e3d8', borderTop: 'none' }}>
+              <thead>
+                <tr>
+                  <th style={th('#C77A68', '30%')}>{T.who}</th>
+                  <th style={th('#C77A68', '20%')}>{T.phone}</th>
+                  <th style={th('#C77A68', '28%')}>{T.mail}</th>
+                  <th style={th('#C77A68', '22%')}>{T.helps}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedImportant.map((e, i) => (
+                  <tr key={e.id} style={{ background: i % 2 ? '#fbf8f2' : '#fff', breakInside: 'avoid' }}>
+                    <td style={{ ...td, borderLeft: `5px solid ${catColor(e.category)}` }}>
+                      <strong>{e.name}</strong>
+                      {e.role ? <div style={{ color: '#666', fontSize: 10.5 }}>{e.role}</div> : null}
+                    </td>
+                    <td style={{ ...td, fontWeight: 700, whiteSpace: 'nowrap' }} data-label={T.phone}>{e.phone || T.none}</td>
+                    <td style={td} data-label={T.mail}>{e.email || T.none}</td>
+                    <td style={td} data-label={T.helps}>{helpsText(e) || T.none}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
+
+        <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 8px' }}>{T.elements}</h2>
+        {usedCats.map((cid) => {
+          const catRows = rows.filter((r) => r.e.category === cid);
+          if (catRows.length === 0) return null;
+          const col = catColor(cid);
+          return (
+            <section key={cid} data-pdf-band={col} style={{ marginBottom: 14 }}>
+              <h2 style={{ fontSize: 13, fontWeight: 600, margin: 0, padding: '6px 9px', color: '#fff', background: col, borderRadius: '6px 6px 0 0', breakAfter: 'avoid' }}>{catLabel(cid)}</h2>
+              <table data-pdf-labeled="1" data-pdf-grid="24,24,32,20" style={{ tableLayout: 'fixed', width: '100%', borderCollapse: 'collapse', border: '1px solid #e8e3d8', borderTop: 'none' }}>
+                <thead>
+                  <tr>
+                    <th style={th(`${col}`, '24%')}>{T.who}</th>
+                    <th style={th(`${col}`, '24%')}>{T.phone} / {T.mail}</th>
+                    <th style={th(`${col}`, '32%')}>{T.notes}</th>
+                    <th style={th(`${col}`, '20%')}>{T.helps}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {catRows.map(({ e, depth }, i) => {
+                    const pid = parentOf.get(e.id);
+                    return (
+                      <tr key={e.id} style={{ background: i % 2 ? '#fbf8f2' : '#fff', breakInside: 'avoid' }}>
+                        <td style={{ ...td, borderLeft: `5px solid ${col}`, paddingLeft: 7 + depth * 10 }}>
+                          <strong>{e.isImportantContact ? '★ ' : ''}{e.name}</strong>
+                          {e.role ? <div style={{ color: '#666', fontSize: 10.5 }}>{e.role}</div> : null}
+                          {pid ? <div style={{ color: '#888', fontSize: 10.5 }}>({T.under} {byId.get(pid)?.name})</div> : null}
+                        </td>
+                        <td style={td} data-label={T.phone}>
+                          {e.phone ? <div style={{ fontWeight: 600 }}>{e.phone}</div> : null}
+                          {e.email ? <div style={{ color: '#444' }}>{e.email}</div> : null}
+                          {!e.phone && !e.email ? T.none : null}
+                        </td>
+                        <td style={{ ...td, whiteSpace: 'pre-line' }} data-label={T.notes}>
+                          {noteText(e) || T.none}
+                          {e.whatHelps?.trim() ? <div style={{ marginTop: 3, color: '#3d5f52' }}><em>{T.whatHelps}:</em> {e.whatHelps.trim()}</div> : null}
+                        </td>
+                        <td style={td} data-label={T.helps}>{helpsText(e) || T.none}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </section>
+          );
+        })}
         {(lineRows.length > 0 || commPairs.length > 0) && (
           <>
             <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 6px' }}>{T.connections}</h2>

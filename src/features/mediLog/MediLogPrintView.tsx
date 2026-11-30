@@ -68,10 +68,18 @@ export function MediLogPrintView({ medicationName, entries, fromDate, toDate, co
         {labels.period}: {formatDate(fromDate)} – {formatDate(toDate)}
       </p>
 
-      <svg viewBox={`0 0 ${width} ${height}`} width="100%" style={{ display: 'block', marginBottom: 24 }}>
+      <svg data-pdf-chart viewBox={`0 0 ${width} ${height}`} width="100%" style={{ display: 'block', marginBottom: 24 }}>
         <line x1={padX} y1={height - padBottom} x2={width - 8} y2={height - padBottom} stroke="#ddd" strokeWidth={1} />
+        <line x1={padX} y1={padTop} x2={width - 8} y2={padTop} stroke="#eee" strokeWidth={1} />
+        <line x1={padX} y1={(padTop + height - padBottom) / 2} x2={width - 8} y2={(padTop + height - padBottom) / 2} stroke="#eee" strokeWidth={1} />
         <text x={2} y={padTop + 4} fontSize={10} fill="#888">
           {maxValue}
+        </text>
+        <text x={2} y={(padTop + height - padBottom) / 2 + 4} fontSize={10} fill="#888">
+          {Math.round((maxValue / 2) * 100) / 100}
+        </text>
+        <text x={2} y={height - padBottom + 4} fontSize={10} fill="#888">
+          0
         </text>
         <path d={pathD} stroke={color} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         {points.map((p, i) => (

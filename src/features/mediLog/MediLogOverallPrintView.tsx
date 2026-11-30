@@ -74,7 +74,7 @@ export function MediLogOverallPrintView({ medications, fromDate, toDate, labels,
         {labels.period}: {formatDate(fromDate)} – {formatDate(toDate)}
       </p>
 
-      <svg viewBox={`0 0 ${width} ${height}`} width="100%" style={{ display: 'block', marginBottom: 16 }}>
+      <svg data-pdf-chart viewBox={`0 0 ${width} ${height}`} width="100%" style={{ display: 'block', marginBottom: 16 }}>
         <line x1={padX} y1={height - padBottom} x2={width - 8} y2={height - padBottom} stroke="#ddd" strokeWidth={1} />
         <text x={2} y={padTop + 4} fontSize={10} fill="#888">
           {maxValue}

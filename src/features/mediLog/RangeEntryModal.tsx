@@ -126,7 +126,10 @@ export function RangeEntryModal({ open, onClose, savedMeds, recurringMeds, exist
     }
   }
 
-  function save() {
+  /** was zuletzt gespeichert wurde – damit beim „nächstes Medikament“ klar bleibt, dass es geklappt hat */
+  const [savedNotes, setSavedNotes] = useState<string[]>([]);
+
+  function save(again = false) {
     if (!effectiveName.trim() || toCreate.length === 0) return;
     const now = new Date().toISOString();
     const created: MediLogEntry[] = toCreate.map((day) => {
@@ -149,22 +152,36 @@ export function RangeEntryModal({ open, onClose, savedMeds, recurringMeds, exist
       };
     });
     created.forEach((entry) => mediLogRepo.save(entry));
+    const note = `${effectiveName.trim()} · ${created.length} ${created.length === 1 ? L('Tag', 'day') : L('Tage', 'days')}`;
     setMedicationId('');
     setRecurringId('');
     setFreeName('');
-    setFrom('');
-    setTo('');
     setDoseValue('');
     setOverrides({});
     setToggled({});
     setPerDay(false);
     onSaved(created);
+    if (again) {
+      // same period stays, so the next medication can be added right away
+      setSavedNotes((n) => [...n, note]);
+      return;
+    }
+    setFrom('');
+    setTo('');
+    setSavedNotes([]);
     onClose();
   }
 
   return (
     <Modal open={open} onClose={onClose} title={t.mediLog.rangeEntryTitle}>
       <div className="flex flex-col gap-4">
+        {savedNotes.length > 0 && (
+          <div className="rounded-[var(--radius-md)] p-3 text-[13px]" style={{ background: 'var(--color-primary-soft)', color: 'var(--color-text)' }} data-testid="range-saved-notes" role="status">
+            <p className="font-medium mb-0.5">{L('Schon gespeichert:', 'Already saved:')}</p>
+            {savedNotes.map((n, i) => <p key={i}>✓ {n}</p>)}
+          </div>
+        )}
+
         {savedMeds.length > 0 && (
           <div>
             <span className="text-[13px] font-medium text-[var(--color-text-muted)] mb-1.5 block">
@@ -310,9 +327,23 @@ export function RangeEntryModal({ open, onClose, savedMeds, recurringMeds, exist
           </p>
         )}
 
-        <Button fullWidth onClick={save} disabled={!effectiveName.trim() || toCreate.length === 0} data-testid="range-save">
-          {t.mediLog.applyToEachDay}
-        </Button>
+        {/* the save buttons stay in view at the bottom, however long the day list is */}
+        <div className="sticky bottom-0 -mx-6 px-6 pt-3 flex flex-col gap-2" style={{ background: 'var(--color-bg)', marginBottom: 'calc(-1.5rem - env(safe-area-inset-bottom))', paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))', borderTop: '1px solid var(--color-border)' }}>
+          <Button fullWidth onClick={() => save(false)} disabled={!effectiveName.trim() || toCreate.length === 0} data-testid="range-save">
+            {toCreate.length > 0 && effectiveName.trim()
+              ? L(`Speichern (${toCreate.length} ${toCreate.length === 1 ? 'Eintrag' : 'Einträge'})`, `Save (${toCreate.length} ${toCreate.length === 1 ? 'entry' : 'entries'})`)
+              : L('Speichern', 'Save')}
+          </Button>
+          <button
+            type="button"
+            onClick={() => save(true)}
+            disabled={!effectiveName.trim() || toCreate.length === 0}
+            className="text-[14px] py-2 hit44 text-[var(--color-primary)] disabled:opacity-40"
+            data-testid="range-save-more"
+          >
+            {L('Speichern und nächstes Medikament für denselben Zeitraum', 'Save and add the next medication for the same period')}
+          </button>
+        </div>
       </div>
     </Modal>
   );
