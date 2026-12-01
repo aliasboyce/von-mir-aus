@@ -18,6 +18,7 @@ import { TierColorEditor } from './TierColorEditor';
 import { PersonalInfoCard } from './PersonalInfoCard';
 import { ClinicWishesCard } from './ClinicWishesCard';
 import { RucksackCard } from './RucksackCard';
+import { PlanAttachmentsCard } from './PlanAttachmentsCard';
 import { CommCardsShortcut } from '../nonverbal/CommCardsShortcut';
 import { PlanShareSheet } from './PlanShareSheet';
 import { planTexts } from './planTexts';
@@ -292,6 +293,7 @@ export function SafetyPlanPage() {
 
         <PersonalInfoCard />
         <ClinicWishesCard />
+        <PlanAttachmentsCard />
         <RucksackCard />
         <div className="mb-5"><CommCardsShortcut /></div>
 
@@ -403,6 +405,7 @@ export function SafetyPlanPage() {
                     items={warnItems}
                     accent={tierColor.color}
                     testId="warn-list"
+                    makeItem={(text): (typeof warnItems)[number] => ({ id: createId('warn'), text, tier })}
                     onChange={(next) => changeWarnings(warnItems, next)}
                     renderExtra={(w) => {
                       const linkedRes = w.resourceId ? resourcesRepo.getById(w.resourceId) : undefined;
@@ -449,7 +452,7 @@ export function SafetyPlanPage() {
               </p>
               {helpItems.length > 0 && (
                 <div className="mb-2.5">
-                  <EditableTextList items={helpItems} accent={tierColor.color} testId="help-list" onChange={(next) => changeHelps(helpItems, next)} />
+                  <EditableTextList items={helpItems} accent={tierColor.color} testId="help-list" makeItem={(text): (typeof helpItems)[number] => ({ id: createId('help'), text, tier })} onChange={(next) => changeHelps(helpItems, next)} />
                 </div>
               )}
               {helpExamples.length > 0 && (
@@ -535,6 +538,7 @@ export function SafetyPlanPage() {
                     <EditableTextList
                       items={section.items.map((text, i) => ({ id: `${key}-${i}-${text.length}`, text }))}
                       testId={`section-list-${key}`}
+                      makeItem={(text) => ({ id: `new-${Date.now()}`, text })}
                       onChange={(next) => changeSectionItems(key, next)}
                     />
                   </div>

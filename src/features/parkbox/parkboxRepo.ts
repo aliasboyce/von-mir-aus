@@ -25,6 +25,8 @@ export interface ParkNote {
   /** ticked off where it lies */
   done?: boolean;
   doneAt?: string;
+  /** der Eintrag unter „Das habe ich geschafft“ (Tagebuch-Eintrag), der beim Erledigen entstand – er geht beim Wieder-Öffnen wieder weg */
+  achievementId?: string;
   /** a waiting-room item turned into a slip – lets it go back to the waiting room unchanged */
   waitSnapshot?: { title: string; kind: WaitKind; need?: string; note?: string };
   /** 'YYYY-MM-DDTHH:MM' (local) – the slip flies into the Postfach / Home at that moment */

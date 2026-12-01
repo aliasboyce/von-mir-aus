@@ -32,6 +32,9 @@ export function ListDetailPage() {
   const [addMode, setAddMode] = useState<'item' | 'heading'>('item');
   const [edit, setEdit] = useState(false);
   const [itemId, setItemId] = useState<string | null>(null);
+  // „+“ unter einem Punkt: nach welchem Punkt eingefügt wird (bleibt offen für den nächsten)
+  const [insertAfter, setInsertAfter] = useState<string | null>(null);
+  const [insertText, setInsertText] = useState('');
   const [copyId, setCopyId] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [toast, say] = useToast();
@@ -64,6 +67,31 @@ export function ListDetailPage() {
     setFresh('');
     input.current?.focus();
   };
+  const insertHere = () => {
+    const text = insertText.trim();
+    if (!insertAfter) return;
+    if (!text) { setInsertAfter(null); return; }
+    const at = list.items.findIndex((x) => x.id === insertAfter);
+    if (at < 0) { setInsertAfter(null); return; }
+    const created = newItem(text);
+    const arr = [...list.items];
+    arr.splice(at + 1, 0, created);
+    setItems(arr);
+    setInsertAfter(created.id);
+    setInsertText('');
+  };
+  const plusBtn = (i: ListItem) => (
+    <button type="button" onClick={() => { setInsertAfter(insertAfter === i.id ? null : i.id); setInsertText(''); }} className="w-10 h-12 shrink-0 flex items-center justify-center text-[var(--color-primary)]" aria-label={L('Darunter einen neuen Punkt einfügen', 'Insert a new item below')} aria-expanded={insertAfter === i.id} data-testid="list-item-insert">
+      <Plus size={18} />
+    </button>
+  );
+  const insertForm = (i: ListItem) => insertAfter === i.id ? (
+    <form className="flex items-center gap-1.5 px-3 pb-2.5" onSubmit={(e) => { e.preventDefault(); insertHere(); }} data-testid="list-insert-form">
+      <input autoFocus className="input flex-1 min-w-0" value={insertText} onChange={(e) => setInsertText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setInsertAfter(null); }} placeholder={L('Neuer Punkt hier …', 'New item here …')} enterKeyHint="next" data-testid="list-insert-input" />
+      <button type="submit" disabled={!insertText.trim()} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-white disabled:opacity-40" style={{ background: 'var(--color-primary)' }} aria-label={L('Einfügen', 'Insert')} data-testid="list-insert-save"><Check size={18} /></button>
+      <button type="button" onClick={() => setInsertAfter(null)} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-[var(--color-text-muted)]" aria-label={L('Fertig', 'Done')} data-testid="list-insert-close"><X size={18} /></button>
+    </form>
+  ) : null;
   const isRucksack = list.role === 'rucksack';
   // Rucksack: offen → eingepackt → durchgestrichen → offen
   const toggle = (i: ListItem) => patch(i.id, (x) => (isRucksack ? (x.done && !x.skipped ? { ...x, done: false, skipped: true } : x.skipped ? { ...x, done: false, skipped: false } : { ...x, done: true, skipped: false }) : { ...x, done: !x.done }));
@@ -164,13 +192,17 @@ export function ListDetailPage() {
           itemProps={(i) => ({ 'data-done': i.done ? '1' : '0', ...(i.heading ? { 'data-heading': '1' } : {}) })}
           onReorder={(next) => setItems(next)}
           renderItem={(i, { handle }) => i.heading ? (
-            <div className="flex items-center">
-              {!list.hideDone && shown.length > 1 ? handle : <span className="w-3 shrink-0" />}
-              <button type="button" onClick={() => setItemId(i.id)} className="flex-1 min-w-0 text-left py-3 pr-3" data-testid="list-heading-open">
-                <span className="block text-[13px] font-semibold uppercase tracking-wide break-words" style={{ color: list.color }}>{i.text}</span>
-              </button>
-              <button type="button" onClick={() => setItemId(i.id)} className="w-11 h-12 shrink-0 flex items-center justify-center text-[var(--color-text-faint)]" aria-label={L('Überschrift bearbeiten', 'Edit heading')}><Pencil size={15} /></button>
-            </div>
+            <>
+              <div className="flex items-center">
+                {!list.hideDone && shown.length > 1 ? handle : <span className="w-3 shrink-0" />}
+                <button type="button" onClick={() => setItemId(i.id)} className="flex-1 min-w-0 text-left py-3 pr-3" data-testid="list-heading-open">
+                  <span className="block text-[13px] font-semibold uppercase tracking-wide break-words" style={{ color: list.color }}>{i.text}</span>
+                </button>
+                {plusBtn(i)}
+                <button type="button" onClick={() => setItemId(i.id)} className="w-10 h-12 shrink-0 flex items-center justify-center text-[var(--color-text-faint)]" aria-label={L('Überschrift bearbeiten', 'Edit heading')}><Pencil size={15} /></button>
+              </div>
+              {insertForm(i)}
+            </>
           ) : (
             <>
               <div className="flex items-start">
@@ -186,7 +218,8 @@ export function ListDetailPage() {
                   <span className="block text-[15.5px] leading-snug break-words" style={{ color: i.done || i.skipped ? 'var(--color-text-faint)' : 'var(--color-text)', textDecoration: i.done || i.skipped ? 'line-through' : 'none' }}>{i.text}</span>
                   {i.note && <span className="block text-[12.5px] text-[var(--color-text-muted)] mt-0.5 whitespace-pre-wrap" style={i.done ? { opacity: 0.6 } : undefined}>{i.note}</span>}
                 </button>
-                <button type="button" onClick={() => setCopyId(i.id)} className="w-11 h-12 shrink-0 flex items-center justify-center text-[var(--color-text-muted)]" aria-label={L('In eine andere Liste legen', 'Put on another list')} title={L('Auch auf eine andere Liste', 'Also on another list')} data-testid="list-item-to-other">
+                {plusBtn(i)}
+                <button type="button" onClick={() => setCopyId(i.id)} className="w-10 h-12 shrink-0 flex items-center justify-center text-[var(--color-text-muted)]" aria-label={L('In eine andere Liste legen', 'Put on another list')} title={L('Auch auf eine andere Liste', 'Also on another list')} data-testid="list-item-to-other">
                   <Copy size={17} />
                 </button>
               </div>
@@ -204,6 +237,7 @@ export function ListDetailPage() {
                   ))}
                 </ul>
               )}
+              {insertForm(i)}
             </>
           )}
         />

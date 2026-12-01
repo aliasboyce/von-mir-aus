@@ -6,6 +6,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Archive, ArrowDown, ArrowUp, CalendarPlus, Camera, Check, Pencil, RotateCcw, Star, Trash2, X } from 'lucide-react';
 import { TopBar } from '../../components/navigation/TopBar';
 import { MoreMenu } from '../../components/ui/MoreMenu';
+import { markSlipDone, reopenSlip } from './slipDone';
 import { Button } from '../../components/ui/Button';
 import { useSettings } from '../../state/SettingsContext';
 import { createId } from '../../services/storage/repository';
@@ -191,7 +192,7 @@ export function ParkboxPage() {
     } else setNewPhoto(id);
   });
   const [level, setLevel] = useState<SlipLevel>('offen');
-  const [tab, setTab] = useState<'open' | 'archive'>('open');
+  const [tab, setTab] = useState<'open' | 'archive' | 'done'>('open');
   const [flying, setFlying] = useState<{ text: string; dy: number; h: number } | null>(null);
   const [bump, setBump] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
@@ -217,8 +218,9 @@ export function ParkboxPage() {
   const bumpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (bumpTimer.current) clearTimeout(bumpTimer.current); }, []);
 
-  const openNotes = useMemo(() => sortNotes(notes.filter((n) => !n.archived && !n.projectId && !n.attach)), [notes]);
-  const archived = useMemo(() => sortNotes(notes.filter((n) => n.archived && !n.projectId && !n.attach)), [notes]);
+  const openNotes = useMemo(() => sortNotes(notes.filter((n) => !n.archived && !n.done && !n.projectId && !n.attach)), [notes]);
+  const archived = useMemo(() => sortNotes(notes.filter((n) => n.archived && !n.done && !n.projectId && !n.attach)), [notes]);
+  const doneNotes = useMemo(() => notes.filter((n) => n.done && !n.projectId && !n.attach).sort((a, b) => (b.doneAt ?? b.updatedAt).localeCompare(a.doneAt ?? a.updatedAt)), [notes]);
   const pinned = useMemo(() => notes.filter((n) => n.attach).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), [notes]);
   const appointments = appointmentsRepo.getAll();
   const apptOf = (w: WaitItem): Appointment | undefined => (w.appointmentId ? appointments.find((a) => a.id === w.appointmentId) : undefined);
@@ -391,7 +393,9 @@ export function ParkboxPage() {
     );
   }
 
-  const list = tab === 'open' ? openNotes : archived;
+  const list = tab === 'open' ? openNotes : tab === 'done' ? doneNotes : archived;
+  const finish = (id: string) => { markSlipDone(id, lang === 'en' ? 'en' : 'de'); setNotes(parkNotesRepo.getAll()); };
+  const reopen = (id: string) => { reopenSlip(id); setNotes(parkNotesRepo.getAll()); };
 
   return (
     <div className="animate-in" data-testid="parkbox-page">
@@ -472,14 +476,14 @@ export function ParkboxPage() {
 
         {/* notes in the box */}
         <div className="mt-6 flex gap-2">
-          {(['open', 'archive'] as const).map((k) => (
+          {(['open', 'done', 'archive'] as const).map((k) => (
             <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={`px-4 py-2 rounded-full text-[13.5px] border ${tab === k ? 'bg-[var(--color-primary)] text-[var(--color-surface)] border-transparent' : 'bg-[var(--color-surface)] text-[var(--color-text-muted)] border-[var(--color-border)]'}`} data-testid={`park-tab-${k}`}>
-              {k === 'open' ? `${T.open} (${openNotes.length})` : `${T.archive} (${archived.length})`}
+              {k === 'open' ? `${T.open} (${openNotes.length})` : k === 'done' ? `${lang === 'en' ? 'Done' : 'Erledigt'} (${doneNotes.length})` : `${T.archive} (${archived.length})`}
             </button>
           ))}
         </div>
         <ul className="flex flex-col gap-3 mt-4" data-testid="park-list">
-          {list.length === 0 && <li className="text-[13px] text-[var(--color-text-faint)]">{tab === 'open' ? T.emptyBox : T.emptyArchive}</li>}
+          {list.length === 0 && <li className="text-[13px] text-[var(--color-text-faint)]">{tab === 'open' ? T.emptyBox : tab === 'done' ? (lang === 'en' ? 'Nothing done yet. When you tick a slip off as done it lands here.' : 'Noch nichts erledigt. Was du als erledigt abhakst, liegt dann hier.') : T.emptyArchive}</li>}
           {list.map((n, i) => {
             const lv = levelInfo(slipLevel(n));
             return (
@@ -502,7 +506,9 @@ export function ParkboxPage() {
                       { id: 'edit', label: T.edit, icon: <Pencil size={16} />, onClick: () => { setEditId(n.id); setEditText(n.text); } },
                       { id: 'fav', label: isFavorite('park', n.id) ? (lang === 'en' ? 'Remove favourite' : 'Favorit entfernen') : (lang === 'en' ? 'Mark as favourite' : 'Als Favorit markieren'), icon: <Star size={16} />, onClick: () => toggleFavorite('park', n.id) },
                       ...(tab === 'open' ? SLIP_LEVELS.map((l, k) => ({ id: `lv-${l.id}`, label: lang === 'en' ? l.en : l.de, hint: k === 0 ? (lang === 'en' ? 'Colour = how urgent' : 'Farbe = wie eilig') : undefined, checked: lv.id === l.id, divider: k === 0, icon: <span className="block w-4 h-4 rounded-full border border-black/30" style={{ background: l.bg }} />, onClick: () => updateNote(n.id, { level: l.id, priority: l.priority }) })) : []),
-                      tab === 'open'
+                      ...(tab === 'open' ? [{ id: 'done', label: lang === 'en' ? 'Done' : 'Erledigt', icon: <Check size={16} />, divider: true, onClick: () => finish(n.id) }] : []),
+                      ...(tab === 'done' ? [{ id: 'reopen', label: lang === 'en' ? 'Open again' : 'Wieder öffnen', icon: <RotateCcw size={16} />, divider: true, onClick: () => reopen(n.id) }] : []),
+                      tab === 'done' ? { id: 'noop-done', label: lang === 'en' ? 'To the archive' : 'Ins Archiv', icon: <Archive size={16} />, onClick: () => updateNote(n.id, { archived: true, done: false, doneAt: undefined }) } : tab === 'open'
                         ? { id: 'archive', label: T.toArchive, icon: <Archive size={16} />, divider: true, onClick: () => updateNote(n.id, { archived: true }) }
                         : { id: 'unarchive', label: T.back, icon: <RotateCcw size={16} />, divider: true, onClick: () => updateNote(n.id, { archived: false }) },
                       { id: 'towait', label: T.toWait, icon: <span aria-hidden="true">🪑</span>, onClick: () => noteToWaiting(n) },
@@ -514,9 +520,16 @@ export function ParkboxPage() {
                     <span className="inline-flex items-center gap-1.5 text-[11.5px] opacity-80"><span className="w-2.5 h-2.5 rounded-full border border-black/30" style={{ background: lv.bg }} aria-hidden="true" />{lang === 'en' ? lv.en : lv.de}</span>
                     {n.deliverAt && !n.archived && <span className="text-[12px] opacity-90" data-testid="park-flies">✉️ {T.flies} {formatDeliver(n.deliverAt, settings.language === 'en' ? 'en' : 'de')}</span>}
                   </div>
+                  {tab === 'done' && (
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className="text-[12px] opacity-80">✓ {lang === 'en' ? 'also under “What I managed”' : 'steht auch unter „Das habe ich geschafft“'}</span>
+                      <button type="button" className={smallBtn} onClick={() => reopen(n.id)} data-testid="park-reopen"><RotateCcw size={13} /> {lang === 'en' ? 'Open again' : 'Wieder öffnen'}</button>
+                    </div>
+                  )}
                   {tab === 'open' && (
                     <div className="mt-2">
                       <button type="button" className={`${smallBtn} !bg-[#3d3a2e] !text-white !border-transparent`} onClick={() => setAssignNote(n)} data-testid="park-assign">{T.assignTo} →</button>
+                      <button type="button" className={`${smallBtn} ml-2`} onClick={() => finish(n.id)} data-testid="park-done"><Check size={13} /> {lang === 'en' ? 'Done' : 'Erledigt'}</button>
                       <button type="button" className={`${smallBtn} ml-2`} onClick={() => setDelId(n.id)} aria-label={T.del} data-testid="park-del"><Trash2 size={13} /> {T.del}</button>
                     </div>
                   )}

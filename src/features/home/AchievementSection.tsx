@@ -14,7 +14,7 @@ import { isBookLocked } from '../diary/bookLock';
 
 const ACHIEVEMENT_CATEGORY_LABEL = 'Erfolge';
 
-function getOrCreateAchievementCategoryId(): string {
+export function getOrCreateAchievementCategoryId(): string {
   const existing = diaryCategoriesStore.getAll().find((c) => c.label === ACHIEVEMENT_CATEGORY_LABEL);
   if (existing) return existing.id;
   return diaryCategoriesStore.add(ACHIEVEMENT_CATEGORY_LABEL).id;

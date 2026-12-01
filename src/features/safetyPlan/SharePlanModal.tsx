@@ -17,6 +17,9 @@ interface SharePlanModalProps {
   hasClinic: boolean;
   hasRucksack?: boolean;
   hasNetwork?: boolean;
+  /** Dokumente & Fotos – je Anhang ein Häkchen */
+  attachments?: { id: string; title: string; inPdf: boolean }[];
+  onAttachmentToggle?: (id: string, on: boolean) => void;
   onPdf: () => Promise<boolean>;
   onPrint: () => void;
   onText: () => void;
@@ -27,12 +30,12 @@ interface SharePlanModalProps {
  * jedem Sicherheitsplan individuell neu entscheidbar." Auch ein Plan ohne
  * die persönlichen Angaben und ohne den Klinik-Teil ist als PDF möglich.
  */
-export function SharePlanModal({ open, onClose, planName, parts, onPartsChange, hasPersonal, hasClinic, hasRucksack = false, hasNetwork = false, onPdf, onPrint, onText }: SharePlanModalProps) {
+export function SharePlanModal({ open, onClose, planName, parts, onPartsChange, hasPersonal, hasClinic, hasRucksack = false, hasNetwork = false, attachments = [], onAttachmentToggle, onPdf, onPrint, onText }: SharePlanModalProps) {
   const { settings } = useSettings();
   const T = planTexts(settings.language);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const none = !parts.personal && !parts.plan && !parts.clinic && !(hasRucksack && parts.rucksack !== false) && !(hasNetwork && parts.network !== false);
+  const none = !parts.personal && !parts.plan && !parts.clinic && !(hasRucksack && parts.rucksack !== false) && !(hasNetwork && parts.network !== false) && !attachments.some((a) => a.inPdf);
 
   const rows: { key: keyof PdfParts; label: string; empty: boolean }[] = [
     { key: 'plan', label: T.partPlan, empty: false },
@@ -75,6 +78,17 @@ export function SharePlanModal({ open, onClose, planName, parts, onPartsChange, 
             </label>
           ))}
         </div>
+        {attachments.length > 0 && (
+          <div className="flex flex-col gap-2" data-testid="share-attachments">
+            <p className="text-[12.5px] text-[var(--color-text-muted)]">📎 {T.partAttachments}</p>
+            {attachments.map((a) => (
+              <label key={a.id} className="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3.5 py-3 cursor-pointer">
+                <input type="checkbox" className="w-5 h-5 flex-shrink-0" checked={a.inPdf} onChange={(e) => onAttachmentToggle?.(a.id, e.target.checked)} data-testid="part-attachment" />
+                <span className="flex-1 text-[14px] text-[var(--color-text)] break-words">{a.title || T.attachmentUntitled}</span>
+              </label>
+            ))}
+          </div>
+        )}
         {none && <p className="text-[12.5px] text-[var(--color-danger)]">{T.nothingSelected}</p>}
         {error && <p className="text-[12.5px] text-[var(--color-danger)]" role="alert">{error}</p>}
         <div className="flex flex-col gap-2">

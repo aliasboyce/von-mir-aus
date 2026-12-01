@@ -96,6 +96,7 @@ export const ALL_STORAGE_KEYS: string[] = [
   'safety-plans',
   'safety-personal-info',
   'safety-clinic-wishes',
+  'safety-attachments',
   'tester-thanks-said',
   // Added while bringing this list back in sync with the actual code
   // (see the comment above — this had drifted out of date across

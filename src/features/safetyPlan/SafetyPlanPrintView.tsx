@@ -19,6 +19,8 @@ interface SafetyPlanPrintViewProps {
   /** localized section titles by key (plan.sections[].title is empty) */
   sectionTitles: Record<string, string>;
   parts: { personal: boolean; plan: boolean; clinic: boolean; rucksack?: boolean };
+  /** Dokumente & Fotos, die ins PDF sollen (je eine eigene Seite) */
+  attachments?: { id: string; title: string; src: string }[];
   rucksack?: { title: string; items: string[]; groups?: { heading?: string; items: string[] }[]; lastPacked?: RucksackPacked } | null;
   /** the safety net as a finished picture (data URL) */
   netImage?: string;
@@ -65,7 +67,7 @@ const TIER_ORDER: WarningTier[] = ['gelb', 'orange', 'rot'];
  * the person's own, individual plan, not the general numbers that are
  * the same for everyone.
  */
-export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSignalsLabel, helpItemsLabel, sectionTitles, parts, personal, clinic, rucksack, netImage, lang }: SafetyPlanPrintViewProps) {
+export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSignalsLabel, helpItemsLabel, sectionTitles, parts, personal, clinic, rucksack, netImage, attachments = [], lang }: SafetyPlanPrintViewProps) {
   if (!plan) return null;
   const T = planTexts(lang);
   const medLine = (m: { name: string; dose?: string; when?: string }) => [m.name, m.dose, m.when].filter((x) => x && x.trim()).join(' · ');
@@ -82,8 +84,10 @@ export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSigna
   const showClinic = parts.clinic && CLINIC_FIELDS.some((k) => lines(clinic[k]).length > 0);
   const showPlan = parts.plan;
   const showRucksack = !!rucksack && parts.rucksack !== false && (rucksack.items.length > 0 || !!rucksack.lastPacked);
-  const heading = showPlan ? plan.name : showPersonal ? T.personalTitle.replace(/ \(.*\)$/, '') : showClinic ? T.clinicTitle : showRucksack ? T.rucksackTitle : T.networkTitle;
+  const heading = showPlan ? plan.name : showPersonal ? T.personalTitle.replace(/ \(.*\)$/, '') : showClinic ? T.clinicTitle : attachments.length > 0 && !netImage ? T.attachmentsTitle : showRucksack ? T.rucksackTitle : T.networkTitle;
 
+  // nur der Rucksack im PDF: keine leere erste Seite davor
+  const rucksackAlone = !showPlan && !showPersonal && !showClinic && !netImage && attachments.length === 0;
   const ownCards = commCardsRepo.getAll().filter((c) => !c.isExample);
 
   function resolveLabel(kind: 'resource' | 'bridge' | 'contact', id: string): string | null {
@@ -218,57 +222,6 @@ export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSigna
         </section>
       )}
 
-      {showRucksack && rucksack && (
-        <section data-testid="print-rucksack" style={{ ...box, borderLeft: '6px solid #D9893D' }}>
-          <h2 style={{ fontSize: 15, fontWeight: 600, marginBottom: 6, color: '#333' }}>🎒 {T.rucksackTitle}</h2>
-          {rucksack.lastPacked ? (
-            <>
-              <p style={{ fontSize: 11.5, color: '#666', margin: '0 0 8px' }}>
-                {T.rucksackPackedOn} {new Date(rucksack.lastPacked.at).toLocaleDateString(lang === 'en' ? 'en-US' : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
-              </p>
-              {rucksack.lastPacked.groups && rucksack.lastPacked.groups.length > 0 ? (
-                rucksack.lastPacked.groups.map((g, gi) => (
-                  <div key={gi} style={{ marginBottom: 8, breakInside: 'avoid' }}>
-                    {g.heading && <h3 style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#B5651D', margin: '4px 0 3px', paddingBottom: 2, borderBottom: '1.5px solid #E8C9A3' }}>{g.heading}</h3>}
-                    <ul style={{ margin: 0, paddingLeft: 0, listStyle: 'none' }}>
-                      {g.packed.map((x, i) => <li key={`p${i}`} style={{ fontSize: 13, lineHeight: 1.7, color: '#2a2a2a' }}>☑ {x}</li>)}
-                      {g.notPacked.map((x, i) => <li key={`n${i}`} style={{ fontSize: 13, lineHeight: 1.7, color: '#777', textDecoration: 'line-through' }}>☐ {x} <span style={{ textDecoration: 'none', fontSize: 11 }}>({T.rucksackNot})</span></li>)}
-                    </ul>
-                  </div>
-                ))
-              ) : (
-                <>
-                  <h3 style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#555', marginBottom: 3 }}>{T.rucksackPacked}</h3>
-                  <ul style={{ margin: '0 0 8px', paddingLeft: 0, listStyle: 'none' }}>
-                    {rucksack.lastPacked.packed.map((x, i) => <li key={i} style={{ fontSize: 13, lineHeight: 1.7, color: '#2a2a2a' }}>☑ {x}</li>)}
-                  </ul>
-                  {rucksack.lastPacked.notPacked.length > 0 && (
-                    <>
-                      <h3 style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#555', marginBottom: 3 }}>{T.rucksackNot}</h3>
-                      <ul style={{ margin: '0 0 8px', paddingLeft: 0, listStyle: 'none' }}>
-                        {rucksack.lastPacked.notPacked.map((x, i) => <li key={i} style={{ fontSize: 13, lineHeight: 1.7, color: '#777', textDecoration: 'line-through' }}>☐ {x}</li>)}
-                      </ul>
-                    </>
-                  )}
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              <h3 style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#555', marginBottom: 3 }}>{T.rucksackList}</h3>
-              {(rucksack.groups && rucksack.groups.length > 0 ? rucksack.groups : [{ items: rucksack.items }]).map((g, gi) => (
-                <div key={gi} style={{ marginBottom: 8, breakInside: 'avoid' }}>
-                  {(g as { heading?: string }).heading && <h3 style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#B5651D', margin: '4px 0 3px', paddingBottom: 2, borderBottom: '1.5px solid #E8C9A3' }}>{(g as { heading?: string }).heading}</h3>}
-                  <ul style={{ margin: 0, paddingLeft: 0, listStyle: 'none' }}>
-                    {g.items.map((x, i) => <li key={i} style={{ fontSize: 13, lineHeight: 1.7, color: '#2a2a2a' }}>☐ {x}</li>)}
-                  </ul>
-                </div>
-              ))}
-            </>
-          )}
-        </section>
-      )}
-
       {netImage && (
         <section data-testid="print-network" style={{ ...box, borderLeft: '6px solid #5F8A7A', breakInside: 'avoid' }}>
           <h2 style={{ fontSize: 15, fontWeight: 600, marginBottom: 8, color: '#333' }}>🕸️ {T.networkTitle}</h2>
@@ -282,6 +235,50 @@ export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSigna
           {CLINIC_FIELDS.map((k) => (
             <Labeled key={k} label={T[k]} value={clinic[k]} />
           ))}
+        </section>
+      )}
+
+      {attachments.map((a, ai) => (
+        <section
+          key={a.id}
+          data-testid="print-attachment"
+          data-pdf-band="#5F7A9A"
+          {...(ai === 0 && !showPlan && !showPersonal && !showClinic && !netImage ? {} : { 'data-pdf-pagebreak': '' })}
+          style={{ ...box, borderLeft: '6px solid #5F7A9A', ...(ai === 0 && !showPlan && !showPersonal && !showClinic && !netImage ? {} : { breakBefore: 'page', pageBreakBefore: 'always' as const }), marginTop: 0 }}
+        >
+          <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8, color: '#3E5878' }}>📎 {a.title || T.attachmentUntitled}</h2>
+          <img src={a.src} data-pdf-image="page" alt={a.title} style={{ display: 'block', width: '100%', maxHeight: '230mm', objectFit: 'contain' }} />
+        </section>
+      ))}
+
+      {showRucksack && rucksack && (
+        <section
+          data-testid="print-rucksack"
+          data-pdf-band="#D9893D"
+          {...(rucksackAlone ? {} : { 'data-pdf-pagebreak': '' })}
+          style={{ ...box, borderLeft: '6px solid #D9893D', ...(rucksackAlone ? {} : { breakBefore: 'page', pageBreakBefore: 'always' as const }), marginTop: 0 }}
+        >
+          <h2 style={{ fontSize: 17, fontWeight: 700, marginBottom: 6, color: '#B5651D' }}>🎒 {T.rucksackTitle}</h2>
+          <p style={{ fontSize: 12, color: '#666', margin: '0 0 12px' }}>{T.rucksackTick}</p>
+          {(rucksack.groups && rucksack.groups.length > 0 ? rucksack.groups : [{ items: rucksack.items }]).map((g, gi) => (
+            <div key={gi} style={{ marginBottom: 10, breakInside: 'avoid' }}>
+              {(g as { heading?: string }).heading && <h3 data-pdf-sub="#B5651D" style={{ fontSize: 12, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#B5651D', margin: '6px 0 5px', paddingBottom: 2, borderBottom: '1.5px solid #E8C9A3' }}>{(g as { heading?: string }).heading}</h3>}
+              <ul style={{ margin: 0, paddingLeft: 0, listStyle: 'none' }}>
+                {g.items.map((x, i) => (
+                  <li key={i} data-pdf-check="" style={{ fontSize: 14, lineHeight: 1.5, color: '#2a2a2a', display: 'flex', alignItems: 'flex-start', gap: 10, padding: '4px 0' }}>
+                    <span aria-hidden="true" style={{ display: 'inline-block', flexShrink: 0, width: 15, height: 15, marginTop: 3, border: '1.6px solid #444', borderRadius: 3 }} />
+                    <span>{x}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {rucksack.lastPacked && (
+            <p style={{ fontSize: 11.5, color: '#666', margin: '10px 0 0', paddingTop: 6, borderTop: '1px solid #E8C9A3' }}>
+              {T.rucksackPackedOn} {new Date(rucksack.lastPacked.at).toLocaleDateString(lang === 'en' ? 'en-US' : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}: {rucksack.lastPacked.packed.length} {T.rucksackLastSummary}
+              {rucksack.lastPacked.notPacked.length > 0 ? ` · ${T.rucksackNot}: ${rucksack.lastPacked.notPacked.join(', ')}` : ''}
+            </p>
+          )}
         </section>
       )}
     </div>

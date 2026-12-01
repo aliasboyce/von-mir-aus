@@ -3,6 +3,8 @@ import { appointmentsRepo } from '../calendar/calendarRepo';
 import { networkRepo } from '../safetyNet/networkRepo';
 import { mindmapRepo } from '../mindmap/mindmapModel';
 import { notifySlipsChanged } from './slipDelivery';
+import { markSlipDone, reopenSlip } from './slipDone';
+import { diaryRepo } from '../diary/diaryRepo';
 import { deleteOwnMedia } from '../../services/mediaStore';
 import { parkNotesRepo, waitItemsRepo, type ParkNote, type SlipOrigin, type SlipTarget, type WaitItem } from './parkboxRepo';
 
@@ -37,8 +39,7 @@ export const slipsAt = (kind: SlipTarget, id: string): ParkNote[] =>
 export function toggleSlipDone(id: string): void {
   const n = parkNotesRepo.getById(id);
   if (!n) return;
-  const done = !n.done;
-  parkNotesRepo.save({ ...n, done, doneAt: done ? new Date().toISOString() : undefined, updatedAt: new Date().toISOString() });
+  if (n.done) reopenSlip(id); else markSlipDone(id);
   notifySlipsChanged();
 }
 
@@ -46,7 +47,8 @@ export function toggleSlipDone(id: string): void {
 export function slipToPark(id: string): void {
   const n = parkNotesRepo.getById(id);
   if (!n) return;
-  parkNotesRepo.save({ ...n, attach: undefined, support: undefined, projectId: undefined, origin: 'park', done: false, doneAt: undefined, archived: false, waitSnapshot: undefined, updatedAt: new Date().toISOString() });
+  if (n.achievementId) diaryRepo.remove(n.achievementId);
+  parkNotesRepo.save({ ...n, achievementId: undefined, attach: undefined, support: undefined, projectId: undefined, origin: 'park', done: false, doneAt: undefined, archived: false, waitSnapshot: undefined, updatedAt: new Date().toISOString() });
   notifySlipsChanged();
 }
 

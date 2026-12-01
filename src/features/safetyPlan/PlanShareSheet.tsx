@@ -13,6 +13,8 @@ import { safetyPlansRepo, WARNING_TIER_ORDER } from './safetyPlansRepo';
 import { TIER_LABELS } from './tierMeta';
 import { tierColorsStore } from './tierColorsStore';
 import { planTexts } from './planTexts';
+import { PLAN_ATTACHMENTS_CHANGED, getPlanAttachments, setPlanAttachments, type PlanAttachment } from './attachmentsStore';
+import { ownMediaUrl } from '../../services/mediaStore';
 import { resourcesRepo } from '../resources/resourcesRepo';
 import { hasOwnNetwork, networkImageForPlan } from '../safetyNet/netPlanImage';
 import type { SafetyPlan } from '../../data/types';
@@ -62,19 +64,11 @@ export function buildPlanText(plan: SafetyPlan, parts: PdfParts, lang: 'de' | 'e
   if (parts.rucksack !== false && rucksackData && (rucksackData.items.length > 0 || rucksackData.lastPacked)) {
     out.push('', `${T.rucksackTitle}:`);
     const lp = rucksackData.lastPacked;
-    if (lp) {
-      if (lp.groups && lp.groups.length > 0) {
-        lp.groups.forEach((g) => {
-          if (g.heading) out.push(`${g.heading}:`);
-          out.push(...g.packed.map((x) => `[x] ${x}`), ...g.notPacked.map((x) => `[ ] ${x} (${T.rucksackNot})`));
-        });
-      } else out.push(...lp.packed.map((x) => `[x] ${x}`), ...lp.notPacked.map((x) => `[ ] ${x} (${T.rucksackNot})`));
-    } else {
-      rucksackData.groups.forEach((g) => {
-        if (g.heading) out.push(`${g.heading}:`);
-        out.push(...g.items.map((x) => `[ ] ${x}`));
-      });
-    }
+    rucksackData.groups.forEach((g) => {
+      if (g.heading) out.push(`${g.heading}:`);
+      out.push(...g.items.map((x) => `[ ] ${x}`));
+    });
+    if (lp) out.push('', `${T.rucksackPackedOn} ${new Date(lp.at).toLocaleDateString(lang === 'en' ? 'en-US' : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}: ${lp.packed.length} ${T.rucksackLastSummary}${lp.notPacked.length ? ` · ${T.rucksackNot}: ${lp.notPacked.join(', ')}` : ''}`);
   }
   return out.join('\n').trim();
 }
@@ -114,6 +108,27 @@ export function PlanShareSheet({ plan: planProp, open, onClose, onPlanChange }: 
     return () => { off = true; };
   }, [open, hasNetwork, lang]);
 
+  const [atts, setAtts] = useState<PlanAttachment[]>(() => getPlanAttachments());
+  const [attUrls, setAttUrls] = useState<Record<string, string>>({});
+  useEffect(() => {
+    const f = () => setAtts(getPlanAttachments());
+    f();
+    window.addEventListener(PLAN_ATTACHMENTS_CHANGED, f);
+    return () => window.removeEventListener(PLAN_ATTACHMENTS_CHANGED, f);
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    let off = false;
+    void Promise.all(atts.filter((a) => a.inPdf).map(async (a) => [a.id, await ownMediaUrl(a.mediaId)] as const)).then((pairs) => {
+      if (off) return;
+      const m: Record<string, string> = {};
+      pairs.forEach(([id, u]) => { if (u) m[id] = u; });
+      setAttUrls(m);
+    });
+    return () => { off = true; };
+  }, [open, atts]);
+  const attachmentsForPdf = atts.filter((a) => a.inPdf && attUrls[a.id]).map((a) => ({ id: a.id, title: a.title, src: attUrls[a.id] }));
+
   function setParts(next: PdfParts) {
     setLocalParts(next);
     const updated = { ...planProp, pdfParts: next };
@@ -135,6 +150,7 @@ export function PlanShareSheet({ plan: planProp, open, onClose, onPlanChange }: 
         clinic={clinic}
         rucksack={rucksack}
         netImage={parts.network !== false ? netImage : undefined}
+        attachments={attachmentsForPdf}
         lang={lang}
       />
       <SharePlanModal
@@ -147,6 +163,8 @@ export function PlanShareSheet({ plan: planProp, open, onClose, onPlanChange }: 
         hasClinic={clinicHasContent(clinic)}
         hasRucksack={!!rucksack && (rucksack.items.length > 0 || !!rucksack.lastPacked)}
         hasNetwork={hasNetwork}
+        attachments={atts.map((a) => ({ id: a.id, title: a.title, inPdf: a.inPdf }))}
+        onAttachmentToggle={(id, on) => setPlanAttachments(getPlanAttachments().map((a) => (a.id === id ? { ...a, inPdf: on } : a)))}
         onPdf={() => exportPrintBlocksToPdf(plan.name || 'sicherheitsplan', 'safety-plan')}
         onPrint={() => {
           onClose();

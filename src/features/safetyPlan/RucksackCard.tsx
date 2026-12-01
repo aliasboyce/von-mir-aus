@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { EditableTextList } from '../../components/shared/EditableTextList';
 import { useL } from '../projects/useL';
-import { LISTS_CHANGED, saveList, realItems } from '../lists/listsModel';
+import { LISTS_CHANGED, newItem, saveList, realItems } from '../lists/listsModel';
 import { RucksackIcon } from './RucksackIcon';
 import { RucksackPlayButton, RucksackPlayer } from './RucksackPlayer';
 import { RUCKSACK_COLOR, RUCKSACK_HEADING_SUGGESTIONS, RUCKSACK_SUGGESTIONS, addRucksackHeading, addRucksackItem, createRucksack, detachRucksack, getRucksackList, rucksackCounts, rucksackStore } from './rucksackStore';
@@ -72,6 +72,7 @@ export function RucksackCard() {
                   <EditableTextList
                     items={list.items}
                     testId="rucksack-items"
+                    makeItem={(text) => newItem(text)}
                     accent={RUCKSACK_COLOR}
                     textClassName="text-[14px] text-[var(--color-text)]"
                     onChange={(next) => saveList({ ...list, items: next })}

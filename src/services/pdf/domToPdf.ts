@@ -140,7 +140,7 @@ function walk(doc: PdfDoc, el: HTMLElement, base: { size: number; bold: boolean;
   const tag = el.tagName;
   if (tag === 'IMG') {
     const pic = pdfImages.get(el);
-    if (pic) doc.imageFlow(pic.bytes, pic.w, pic.h, doc.contentWidth, 480, true);
+    if (pic) doc.imageFlow(pic.bytes, pic.w, pic.h, doc.contentWidth, el.getAttribute('data-pdf-image') === 'page' ? 640 : 480, true);
     return;
   }
   if (pdfCharts.has(el)) {
@@ -163,6 +163,8 @@ function walk(doc: PdfDoc, el: HTMLElement, base: { size: number; bold: boolean;
     doc.space(16);
     return;
   }
+  // `data-pdf-pagebreak`: this block starts on a page of its own (e.g. the emergency backpack checklist)
+  if (el.dataset?.pdfPagebreak !== undefined && doc.y > doc.margin + 4) doc.addPage();
   const band = el.dataset?.pdfBand;
   if (band) {
     const h2 = el.querySelector('h2');
@@ -179,6 +181,30 @@ function walk(doc: PdfDoc, el: HTMLElement, base: { size: number; bold: boolean;
     return;
   }
 
+  // a tick box: a real empty square to tick by hand, then the text
+  if (el.dataset?.pdfCheck !== undefined) {
+    const text = clean(el.textContent);
+    if (text) {
+      doc.ensure(20);
+      const top = doc.y + 1.5;
+      doc.rect(doc.margin + indent + 1, top, 10.5, 10.5, { stroke: [60, 60, 60], lineWidth: 1 });
+      doc.paragraph(text, { size: Math.max(st.size, 11), bold: st.bold, color: st.color, indent: indent + 20, gap: 5 });
+    }
+    return;
+  }
+  // a coloured sub heading with a thin line below
+  const sub = el.dataset?.pdfSub;
+  if (sub) {
+    const text = clean(el.textContent);
+    if (text) {
+      doc.ensure(34);
+      doc.space(6);
+      doc.paragraph(text.toUpperCase(), { size: 10.5, bold: true, color: hexToRgb(sub), gap: 1 });
+      doc.line(doc.margin, doc.y, doc.margin + doc.contentWidth, doc.y, { color: [232, 201, 163], width: 0.8 });
+      doc.space(6);
+    }
+    return;
+  }
   // a legend entry: a coloured dot, then the text
   const dot = el.dataset?.pdfDot;
   if (dot) {
@@ -217,6 +243,10 @@ function walk(doc: PdfDoc, el: HTMLElement, base: { size: number; bold: boolean;
       doc.paragraph(cells.join('   |   '), { size: Math.min(st.size, 10), bold: isHead, color: isHead ? [110, 110, 110] : st.color, indent, gap: 2 });
     });
     doc.space(4);
+    return;
+  }
+  if ((tag === 'UL' || tag === 'OL') && [...el.children].some((c) => (c as HTMLElement).dataset?.pdfCheck !== undefined)) {
+    [...el.children].forEach((c) => walk(doc, c as HTMLElement, st, indent));
     return;
   }
   if (tag === 'UL' || tag === 'OL') {
