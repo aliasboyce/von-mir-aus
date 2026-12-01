@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ListChecks, Plus, X } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';
 import { useL } from '../projects/useL';
-import { LISTS_CHANGED, attachList, detachList, linksFor, listsRepo, newList, saveList, type ListLinkKind, type UserList } from './listsModel';
+import { LISTS_CHANGED, attachList, detachList, linksFor, listsRepo, newList, progress, saveList, type ListLinkKind, type UserList } from './listsModel';
 
 /**
  * „Listen dazu“: hängt eine oder mehrere der eigenen Listen an eine Brücke, Ressource, Routine, ein Projekt oder einen Kontakt –
@@ -54,7 +54,7 @@ export function AttachedLists({ kind, refId, contextTitle }: { kind: ListLinkKin
             <li key={l.id} className="inline-flex items-center rounded-full border text-[13px]" style={{ borderColor: l.color, background: `${l.color}1c` }}>
               <Link to={`/listen/${l.id}`} className="pl-3 pr-2 py-1.5 text-[var(--color-text)]" data-testid="attached-list-link">
                 {l.emoji} {l.title}
-                {l.kind === 'check' && l.items.length > 0 && <span className="text-[var(--color-text-faint)]"> · {l.items.filter((i) => i.done).length}/{l.items.length}</span>}
+                {l.kind === 'check' && progress(l).total > 0 && <span className="text-[var(--color-text-faint)]"> · {progress(l).done}/{progress(l).total}</span>}
               </Link>
               <button type="button" onClick={() => detachList(l.id, kind, refId)} className="hit44 w-8 h-8 flex items-center justify-center text-[var(--color-text-faint)]" aria-label={L('Verknüpfung lösen (die Liste bleibt)', 'Detach (the list stays)')} data-testid="attached-list-detach">
                 <X size={14} />

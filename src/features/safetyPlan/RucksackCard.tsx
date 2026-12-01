@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
+import { EditableTextList } from '../../components/shared/EditableTextList';
 import { useL } from '../projects/useL';
-import { LISTS_CHANGED } from '../lists/listsModel';
+import { LISTS_CHANGED, saveList, realItems } from '../lists/listsModel';
 import { RucksackIcon } from './RucksackIcon';
 import { RucksackPlayButton, RucksackPlayer } from './RucksackPlayer';
-import { RUCKSACK_SUGGESTIONS, addRucksackItem, createRucksack, detachRucksack, getRucksackList, rucksackCounts, rucksackStore } from './rucksackStore';
+import { RUCKSACK_COLOR, RUCKSACK_HEADING_SUGGESTIONS, RUCKSACK_SUGGESTIONS, addRucksackHeading, addRucksackItem, createRucksack, detachRucksack, getRucksackList, rucksackCounts, rucksackStore } from './rucksackStore';
 
 /** Freiwilliger Teil beim Sicherheitsplan: der Notfallrucksack. Nur sichtbar anlegen, wenn man möchte. */
 export function RucksackCard() {
@@ -15,6 +16,7 @@ export function RucksackCard() {
   const [open, setOpen] = useState(false);
   const [, tick] = useState(0);
   const [fresh, setFresh] = useState('');
+  const [mode, setMode] = useState<'item' | 'heading'>('item');
   const [playing, setPlaying] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   useEffect(() => {
@@ -27,7 +29,8 @@ export function RucksackCard() {
   const st = rucksackStore.get();
   const counts = list ? rucksackCounts(list) : null;
   const packedAt = st.lastPacked ? new Date(st.lastPacked.at).toLocaleDateString(lang === 'en' ? 'en-US' : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : null;
-  const suggestions = list ? RUCKSACK_SUGGESTIONS.filter((s) => !list.items.some((i) => i.text.toLowerCase() === L(s.de, s.en).toLowerCase())) : [];
+  const headingSuggestions = list ? RUCKSACK_HEADING_SUGGESTIONS.filter((s) => !list.items.some((i) => i.heading && i.text.toLowerCase() === L(s.de, s.en).toLowerCase())) : [];
+  const suggestions = list ? RUCKSACK_SUGGESTIONS.filter((s) => !realItems(list).some((i) => i.text.toLowerCase() === L(s.de, s.en).toLowerCase())) : [];
 
   return (
     <Card className="mb-5" data-testid="rucksack-card">
@@ -53,14 +56,39 @@ export function RucksackCard() {
             </>
           ) : (
             <>
-              <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); addRucksackItem(fresh); setFresh(''); }}>
-                <input className="input flex-1" value={fresh} onChange={(e) => setFresh(e.target.value)} placeholder={L('Was kommt hinein? …', 'What goes in? …')} data-testid="rucksack-add-input" />
+              <div className="flex gap-1.5" role="group" aria-label={L('Was möchtest du hinzufügen?', 'What do you want to add?')}>
+                {(['item', 'heading'] as const).map((m) => (
+                  <button key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m} className="px-3.5 py-1.5 rounded-full text-[13px] border hit44" style={mode === m ? { background: 'var(--color-primary)', color: '#fff', borderColor: 'var(--color-primary)' } : { borderColor: 'var(--color-border-strong)', color: 'var(--color-text-muted)' }} data-testid={`rucksack-mode-${m}`}>
+                    {m === 'item' ? L('Punkt', 'Item') : L('Überschrift', 'Heading')}
+                  </button>
+                ))}
+              </div>
+              <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (mode === 'heading') addRucksackHeading(fresh); else addRucksackItem(fresh); setFresh(''); }}>
+                <input className="input flex-1" value={fresh} onChange={(e) => setFresh(e.target.value)} placeholder={mode === 'heading' ? L('Überschrift, z. B. Kleidung …', 'Heading, e.g. Clothes …') : L('Was kommt hinein? …', 'What goes in? …')} data-testid="rucksack-add-input" />
                 <button type="submit" disabled={!fresh.trim()} className="w-12 h-12 shrink-0 rounded-full flex items-center justify-center text-white disabled:opacity-40" style={{ background: 'var(--color-primary)' }} aria-label={L('Hinzufügen', 'Add')} data-testid="rucksack-add"><Plus size={20} /></button>
               </form>
               {list.items.length > 0 && (
-                <ul className="flex flex-col gap-1" data-testid="rucksack-items">
-                  {list.items.map((i) => <li key={i.id} className="text-[14px] text-[var(--color-text)] flex gap-2"><span aria-hidden className="text-[var(--color-text-faint)]">•</span>{i.text}</li>)}
-                </ul>
+                <div>
+                  <EditableTextList
+                    items={list.items}
+                    testId="rucksack-items"
+                    accent={RUCKSACK_COLOR}
+                    textClassName="text-[14px] text-[var(--color-text)]"
+                    onChange={(next) => saveList({ ...list, items: next })}
+                    renderText={(i) => i.heading
+                      ? <span className="text-[12.5px] font-semibold uppercase tracking-wide" style={{ color: RUCKSACK_COLOR }} data-testid="rucksack-heading">{i.text}</span>
+                      : (<><span aria-hidden className="text-[var(--color-text-faint)]">•</span><span className="break-words min-w-0">{i.text}</span></>)}
+                  />
+                  <p className="text-[12px] text-[var(--color-text-faint)] mt-1.5">{L('Antippen zum Bearbeiten · am Griff links festhalten und an die richtige Stelle ziehen.', 'Tap to edit · hold the handle on the left and drag to the right place.')}</p>
+                </div>
+              )}
+              {headingSuggestions.length > 0 && (
+                <details>
+                  <summary className="text-[13px] text-[var(--color-primary)] cursor-pointer py-1">{L('Ideen für Überschriften', 'Ideas for headings')}</summary>
+                  <div className="flex gap-1.5 flex-wrap mt-2">
+                    {headingSuggestions.map((s) => <button key={s.de} type="button" onClick={() => addRucksackHeading(L(s.de, s.en))} className="px-3 py-1.5 rounded-full text-[12.5px] border border-[var(--color-border-strong)] text-[var(--color-text-muted)] hit44" data-testid="rucksack-heading-suggestion">+ {L(s.de, s.en)}</button>)}
+                  </div>
+                </details>
               )}
               {suggestions.length > 0 && (
                 <details>

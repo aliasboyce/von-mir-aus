@@ -120,12 +120,13 @@ export function ItemSheet({ item, kind, canUp, canDown, onSave, onDelete, onMove
   };
   const check = kind === 'check';
   return (
-    <Modal open onClose={done} title={L('Punkt ändern', 'Change item')}>
+    <Modal open onClose={done} title={item.heading ? L('Überschrift ändern', 'Change heading') : L('Punkt ändern', 'Change item')}>
       <div className="flex flex-col gap-3.5" data-testid="list-item-sheet">
         <label className="block">
-          <span className={lbl}>{L('Text', 'Text')}</span>
+          <span className={lbl}>{item.heading ? L('Überschrift', 'Heading') : L('Text', 'Text')}</span>
           <input className="input" value={text} onChange={(e) => setText(e.target.value)} data-testid="list-item-text" />
         </label>
+        {item.heading ? null : (<>
         <label className="block">
           <span className={lbl}>{L('Notiz dazu (freiwillig)', 'Note (optional)')}</span>
           <textarea className="input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={L('z. B. die mit wenig Zucker', 'e.g. the low-sugar one')} data-testid="list-item-note" />
@@ -150,14 +151,15 @@ export function ItemSheet({ item, kind, canUp, canDown, onSave, onDelete, onMove
             <button type="button" onClick={addSub} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-white" style={{ background: 'var(--color-primary)' }} aria-label={L('Hinzufügen', 'Add')} data-testid="list-sub-add"><Plus size={19} /></button>
           </div>
         </div>
+        </>)}
         <div className="flex gap-2 flex-wrap">
-          <button type="button" onClick={() => { done(); onCopy(); }} className={ghostBtn} data-testid="list-item-copy"><Copy size={15} /> {L('In andere Liste', 'To another list')}</button>
+          {!item.heading && <button type="button" onClick={() => { done(); onCopy(); }} className={ghostBtn} data-testid="list-item-copy"><Copy size={15} /> {L('In andere Liste', 'To another list')}</button>}
           <button type="button" disabled={!canUp} onClick={() => onMove(-1)} className={`${ghostBtn} disabled:opacity-40`} aria-label={L('Nach oben', 'Move up')} data-testid="list-item-up"><ArrowUp size={15} /></button>
           <button type="button" disabled={!canDown} onClick={() => onMove(1)} className={`${ghostBtn} disabled:opacity-40`} aria-label={L('Nach unten', 'Move down')} data-testid="list-item-down"><ArrowDown size={15} /></button>
         </div>
         <div className="flex gap-2 flex-wrap items-center">
           <button type="button" onClick={done} className={primaryBtn} style={{ background: 'var(--color-primary)' }} data-testid="list-item-save">{L('Fertig', 'Done')}</button>
-          <DeleteButton onDelete={onDelete} L={L} label={L('Punkt löschen', 'Delete item')} testId="list-item-delete" />
+          <DeleteButton onDelete={onDelete} L={L} label={item.heading ? L('Überschrift löschen (die Punkte bleiben)', 'Delete heading (the items stay)') : L('Punkt löschen', 'Delete item')} testId="list-item-delete" />
         </div>
       </div>
     </Modal>

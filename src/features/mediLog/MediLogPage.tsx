@@ -27,6 +27,7 @@ import { RecurringConfirmationPrompt } from './RecurringConfirmationPrompt';
 import { recurringMedicationsRepo, doseForDate } from './recurringMedicationsRepo';
 import { pendingRecurringInstances, type PendingInstance } from './recurringPending';
 import { MedicationManagerModal } from './MedicationManagerModal';
+import { deleteEntries, deleteSaved, restoreEntries, savedOfEntries } from './mediDelete';
 import { medicationPackagesRepo } from './medicationPackagesRepo';
 import { savedMedicationsRepo, MEDICATION_COLOR_PALETTE } from './savedMedicationsRepo';
 import { createId } from '../../services/storage/repository';
@@ -58,6 +59,8 @@ export function MediLogPage() {
   const [editing, setEditing] = useState<MediLogEntry | null>(null);
   const [view, setView] = useState<'tag' | 'medikament' | 'gesamt'>('tag');
   const [openMedication, setOpenMedication] = useState<string | null>(null);
+  const [armedDelete, setArmedDelete] = useState<'entries' | 'med' | null>(null);
+  const [undoDelete, setUndoDelete] = useState<{ label: string; run: () => void } | null>(null);
   const [managingMedications, setManagingMedications] = useState(false);
   const [rangeEntryOpen, setRangeEntryOpen] = useState(false);
   const [recurringOpen, setRecurringOpen] = useState(false);
@@ -674,9 +677,75 @@ export function MediLogPage() {
             </Card>
 
             <div className="flex flex-col gap-2">{activeMedication.entries.map(renderEntryCard)}</div>
+            {(() => {
+              const en = settings.language === 'en';
+              const group = activeMedication.entries;
+              const saved = savedOfEntries(group);
+              return (
+                <Card padding="md" className="mt-6" data-testid="med-cleanup">
+                  <p className="text-[12px] uppercase tracking-wide text-[var(--color-text-faint)] mb-1">{en ? 'Delete' : 'Löschen'}</p>
+                  <p className="text-[12.5px] text-[var(--color-text-muted)] leading-relaxed mb-3">{en ? 'Two separate things: the entries, and the medication you created. Deleting one never deletes the other.' : 'Zwei getrennte Dinge: die Einträge – und das Medikament, das du angelegt hast. Das eine löscht nie das andere.'}</p>
+                  {undoDelete && (
+                    <div className="rounded-[var(--radius-md)] p-3 text-[13px] flex items-center gap-3 mb-3" style={{ background: 'var(--color-primary-soft)' }} role="status" data-testid="med-page-undo">
+                      <span className="flex-1">{undoDelete.label}</span>
+                      <button type="button" onClick={undoDelete.run} className="underline underline-offset-2 text-[var(--color-primary)] min-h-[44px] inline-flex items-center shrink-0">{en ? 'Undo' : 'Rückgängig'}</button>
+                    </div>
+                  )}
+                  {armedDelete === 'entries' ? (
+                    <div className="text-[13px] flex flex-col gap-2 mb-2">
+                      <p>{en ? `Delete all ${group.length} entries of “${activeMedication.displayName}”? The medication itself stays.` : `Alle ${group.length} Einträge von „${activeMedication.displayName}“ löschen? Das Medikament selbst bleibt erhalten.`}</p>
+                      <div className="flex gap-3">
+                        <button type="button" className="text-[var(--color-danger)] underline underline-offset-2 min-h-[44px] inline-flex items-center" data-testid="med-page-delete-entries-yes"
+                          onClick={() => {
+                            const gone = deleteEntries(group);
+                            setArmedDelete(null);
+                            setOpenMedication(null);
+                            refresh();
+                            setUndoDelete({ label: en ? `${gone.length} entries deleted.` : `${gone.length} Einträge gelöscht.`, run: () => { restoreEntries(gone); setUndoDelete(null); refresh(); } });
+                          }}>{en ? 'Yes, delete the entries' : 'Ja, Einträge löschen'}</button>
+                        <button type="button" className="underline underline-offset-2 min-h-[44px] inline-flex items-center" onClick={() => setArmedDelete(null)}>{en ? 'No' : 'Nein'}</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => { setArmedDelete('entries'); }} className="flex items-center gap-2 text-[14px] text-[var(--color-danger)] min-h-[44px] inline-flex items-center w-full text-left" data-testid="med-page-delete-entries">
+                      <Trash2 size={15} /> {en ? `Delete all ${group.length} entries of this medication` : `Alle ${group.length} Einträge dieses Medikaments löschen`}
+                    </button>
+                  )}
+                  {saved ? (
+                    armedDelete === 'med' ? (
+                      <div className="text-[13px] flex flex-col gap-2 mt-2">
+                        <p>{en ? `Delete the medication “${saved.name}”? The ${group.length} entries stay.` : `Das Medikament „${saved.name}“ löschen? Die ${group.length} Einträge bleiben erhalten.`}</p>
+                        <div className="flex gap-3">
+                          <button type="button" className="text-[var(--color-danger)] underline underline-offset-2 min-h-[44px] inline-flex items-center" data-testid="med-page-delete-med-yes"
+                            onClick={() => {
+                              const gone = deleteSaved(saved);
+                              setArmedDelete(null);
+                              setSavedMeds(savedMedicationsRepo.getAll());
+                              setUndoDelete({ label: en ? `“${gone.name}” deleted – the entries stay.` : `„${gone.name}“ gelöscht – die Einträge bleiben.`, run: () => { savedMedicationsRepo.save(gone); setSavedMeds(savedMedicationsRepo.getAll()); setUndoDelete(null); } });
+                            }}>{en ? 'Yes, delete the medication' : 'Ja, Medikament löschen'}</button>
+                          <button type="button" className="underline underline-offset-2 min-h-[44px] inline-flex items-center" onClick={() => setArmedDelete(null)}>{en ? 'No' : 'Nein'}</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button type="button" onClick={() => setArmedDelete('med')} className="flex items-center gap-2 text-[14px] text-[var(--color-danger)] min-h-[44px] inline-flex items-center w-full text-left" data-testid="med-page-delete-med">
+                        <Trash2 size={15} /> {en ? `Delete the medication “${saved.name}” (entries stay)` : `Das Medikament „${saved.name}“ selbst löschen (Einträge bleiben)`}
+                      </button>
+                    )
+                  ) : (
+                    <p className="text-[12.5px] text-[var(--color-text-faint)] mt-1">{en ? 'No created medication belongs to these entries (only entries).' : 'Zu diesen Einträgen gehört kein angelegtes Medikament (es gibt nur die Einträge).'}</p>
+                  )}
+                </Card>
+              );
+            })()}
           </div>
         ) : (
           <div className="flex flex-col gap-2 mb-4">
+            {undoDelete && (
+              <div className="rounded-[var(--radius-md)] p-3 text-[13px] flex items-center gap-3" style={{ background: 'var(--color-primary-soft)' }} role="status" data-testid="med-list-undo">
+                <span className="flex-1">{undoDelete.label}</span>
+                <button type="button" onClick={undoDelete.run} className="underline underline-offset-2 text-[var(--color-primary)] min-h-[44px] inline-flex items-center shrink-0">{settings.language === 'en' ? 'Undo' : 'Rückgängig'}</button>
+              </div>
+            )}
             {byMedication.map((m) => (
               <button key={m.key} onClick={() => setOpenMedication(m.key)} className="text-left">
                 <Card interactive className="flex items-center gap-3">

@@ -16,6 +16,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-bearbeiten-sortieren',
+    date: '2026',
+    items: [
+      'Punkte im Sicherheitsplan und im Notfallrucksack lassen sich jetzt bearbeiten (antippen) und an einen anderen Platz ziehen (am Griff links festhalten). Auch in allen Listen.',
+      'Notfallrucksack und Listen: Überschriften wie „Für Sicherheit“ oder „Kleidung“ – im Durchgehen und im PDF stehen die Punkte darunter.',
+      'Medikamente: „Medikament löschen“ und „Alle Einträge löschen“ sind getrennt, klar beschriftet und lassen sich rückgängig machen. Die Kurve ist wieder im PDF, das Sicherheitsnetz-PDF hat farbige Tabellen mit Nummern und Notizen.',
+    ],
+    itemsEn: [
+      'Items in the safety plan and the emergency backpack can now be edited (tap) and dragged to another place (hold the handle on the left). Also in all lists.',
+      'Emergency backpack and lists: headings such as “For safety” or “Clothes” – the items stand below them when going through and in the PDF.',
+      'Medication: “Delete medication” and “Delete all entries” are separate, clearly labelled and can be undone. The curve is back in the PDF, and the safety net PDF has coloured tables with numbers and notes.',
+    ],
+  },
+  {
     id: '2026-11-kalender-zeitraeume',
     date: '2026',
     items: [

@@ -58,7 +58,7 @@ export function CrisisModePage() {
     return (
       <div className="min-h-screen flex flex-col px-6 py-8 cm-bg">
         <BackHeader onBack={() => setView('main')} label={t.crisisMode.safetyPlanCta} />
-        {rucksack && rucksack.items.length > 0 && (
+        {rucksack && rucksack.items.some((i) => !i.heading) && (
           <button
             onClick={() => setRucksackOpen(true)}
             className="flex items-center gap-3 px-5 py-4 rounded-[12px] border-2 cm-border cm-fg text-[17px] font-medium text-left mt-3 cm-hover-5"

@@ -2164,7 +2164,7 @@ const de = {
     noteLabel: 'Notiz',
     notePlaceholder: 'Wie war es? Ganz frei, nur für dich.',
     confirmDelete: 'Diesen Eintrag wirklich löschen? Das kann nicht rückgängig gemacht werden.',
-    manageMedications: 'Bedarfsmedikation verwalten',
+    manageMedications: 'Medikamente verwalten',
     addMedication: 'Medikament hinzufügen',
     noMedicationsSaved: 'Noch keine Medikamente gespeichert.',
     typicalDoseLabel: 'Übliche Menge (nur Vorschlag)',

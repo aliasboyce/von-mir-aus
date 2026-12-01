@@ -13,6 +13,8 @@ export interface ListItem {
   note?: string;
   /** „Nicht dabei“ – durchgestrichen (z. B. beim Notfallrucksack) */
   skipped?: boolean;
+  /** Überschrift / Kategorie: kein Abhak-Punkt, gruppiert die Punkte darunter (z. B. „Kleidung“) */
+  heading?: boolean;
   sub: SubItem[];
 }
 export interface UserList {
@@ -65,11 +67,33 @@ export function removeList(l: UserList): void {
   window.dispatchEvent(new Event(LISTS_CHANGED));
 }
 
+export function newHeading(text: string): ListItem {
+  return { id: itemId(), text: text.trim(), done: false, sub: [], heading: true };
+}
+
 export function newItem(text: string, extra?: Partial<ListItem>): ListItem {
   return { id: itemId(), text: text.trim(), done: false, sub: [], ...extra };
 }
 
-export const progress = (l: UserList): { done: number; total: number } => ({ done: l.items.filter((i) => i.done).length, total: l.items.length });
+/** Punkte ohne Überschriften */
+export const realItems = (l: UserList): ListItem[] => l.items.filter((i) => !i.heading);
+export const progress = (l: UserList): { done: number; total: number } => {
+  const r = realItems(l);
+  return { done: r.filter((i) => i.done).length, total: r.length };
+};
+
+/** Punkte gruppiert nach Überschrift (Punkte vor der ersten Überschrift haben keine) */
+export function groupByHeading(items: ListItem[]): { heading?: ListItem; items: ListItem[] }[] {
+  const out: { heading?: ListItem; items: ListItem[] }[] = [];
+  for (const i of items) {
+    if (i.heading) out.push({ heading: i, items: [] });
+    else {
+      if (out.length === 0) out.push({ items: [] });
+      out[out.length - 1].items.push(i);
+    }
+  }
+  return out;
+}
 
 /** Sortierung auf der Übersicht: angeheftet zuerst, dann zuletzt benutzt */
 export const byPinThenNewest = (a: UserList, b: UserList) => Number(!!b.pinned) - Number(!!a.pinned) || b.updatedAt.localeCompare(a.updatedAt);

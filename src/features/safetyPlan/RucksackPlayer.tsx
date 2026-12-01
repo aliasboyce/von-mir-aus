@@ -2,7 +2,7 @@ import { CommCardsShortcut } from '../nonverbal/CommCardsShortcut';
 import { useEffect, useState } from 'react';
 import { Check, ChevronLeft, Minus, Play, RotateCcw, X } from 'lucide-react';
 import { useL } from '../projects/useL';
-import { LISTS_CHANGED, saveList, type UserList } from '../lists/listsModel';
+import { LISTS_CHANGED, groupByHeading, saveList, type UserList } from '../lists/listsModel';
 import { RucksackIcon } from './RucksackIcon';
 import { finishPacking, getRucksackList, rucksackCounts } from './rucksackStore';
 import { RucksackNotify } from './RucksackNotify';
@@ -25,13 +25,16 @@ export function RucksackPlayer({ onClose, onFinished }: { onClose: () => void; o
   }, []);
 
   if (!list) return null;
-  const items = list.items;
+  // Überschriften sind keine Karten – sie stehen als kleine Zeile über dem Punkt darunter
+  const items = list.items.filter((i) => !i.heading);
+  const headingOf = new Map<string, string>();
+  groupByHeading(list.items).forEach((g) => g.items.forEach((i) => { if (g.heading) headingOf.set(i.id, g.heading.text); }));
   const item = items[idx];
   const c = rucksackCounts(list);
 
   const setState = (state: 'packed' | 'skipped' | 'open') => {
     if (!item) return;
-    const next = { ...list, items: items.map((i) => (i.id === item.id ? { ...i, done: state === 'packed', skipped: state === 'skipped' } : i)) };
+    const next = { ...list, items: list.items.map((i) => (i.id === item.id ? { ...i, done: state === 'packed', skipped: state === 'skipped' } : i)) };
     setList(saveList(next));
   };
   const advance = () => { if (idx + 1 >= items.length) setDone(true); else setIdx(idx + 1); };
@@ -71,7 +74,9 @@ export function RucksackPlayer({ onClose, onFinished }: { onClose: () => void; o
               {L(`${c.packed} eingepackt`, `${c.packed} packed`)}{c.skipped > 0 ? L(` · ${c.skipped} nicht dabei`, ` · ${c.skipped} not with me`) : ''}{c.open > 0 ? L(` · ${c.open} offen`, ` · ${c.open} open`) : ''}
             </p>
             <ul className="text-left text-[14.5px] max-w-[320px] w-full flex flex-col gap-1">
-              {items.map((i) => (
+              {list.items.map((i) => i.heading ? (
+                <li key={i.id} className="pt-2 text-[12.5px] uppercase tracking-wide" style={{ color: list.color }}>{i.text}</li>
+              ) : (
                 <li key={i.id} className="flex items-start gap-2" style={{ color: i.skipped ? 'var(--color-text-faint)' : 'var(--color-text)', textDecoration: i.skipped ? 'line-through' : 'none' }}>
                   <span className="shrink-0 w-5">{i.done && !i.skipped ? '✓' : i.skipped ? '✕' : '○'}</span><span>{i.text}</span>
                 </li>
@@ -87,6 +92,7 @@ export function RucksackPlayer({ onClose, onFinished }: { onClose: () => void; o
         ) : (
           <>
             <div className="w-full max-w-[360px] rounded-3xl px-6 py-10 border animate-in" key={item.id} style={{ background: `${list.color}18`, borderColor: list.color }} data-testid="rucksack-card">
+              {headingOf.get(item.id) && <p className="text-[12.5px] uppercase tracking-wide mb-3" style={{ color: list.color }} data-testid="rucksack-card-heading">{headingOf.get(item.id)}</p>}
               <p className="text-[24px] leading-snug break-words" style={{ textDecoration: item.skipped ? 'line-through' : 'none' }}>{item.text}</p>
               {item.note && <p className="text-[14px] text-[var(--color-text-muted)] mt-3 whitespace-pre-wrap">{item.note}</p>}
               {(item.done || item.skipped) && (

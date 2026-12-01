@@ -8,6 +8,8 @@ import { Button } from '../../components/ui/Button';
 import { useT } from '../../i18n';
 import { savedMedicationsRepo, MEDICATION_COLOR_PALETTE, nextSuggestedColor } from './savedMedicationsRepo';
 import { createId } from '../../services/storage/repository';
+import { deleteEntries, deleteSaved, entriesOfSaved, restoreEntries } from './mediDelete';
+import type { MediLogEntry } from '../../data/types';
 import type { SavedMedication } from '../../data/types';
 
 interface MedicationManagerModalProps {
@@ -60,10 +62,31 @@ export function MedicationManagerModal({ open, onClose, onChange, onAddAsRecurri
     refresh();
   }
 
-  function remove(id: string) {
-    if (!window.confirm(t.mediLog.confirmDeleteMedication)) return;
-    savedMedicationsRepo.remove(id);
+  /** what was just deleted – offered back for a moment ("Rückgängig") */
+  const [undo, setUndo] = useState<{ label: string; run: () => void } | null>(null);
+  const [armed, setArmed] = useState<{ id: string; what: 'med' | 'entries' } | null>(null);
+  const [, bump] = useState(0);
+
+  function removeMedication(m: SavedMedication) {
+    const n = entriesOfSaved(m).length;
+    const gone = deleteSaved(m);
+    setArmed(null);
     refresh();
+    setUndo({
+      label: en ? `“${gone.name}” deleted${n ? ` – its ${n} entries are still there` : ''}.` : `„${gone.name}“ gelöscht${n ? ` – die ${n} Einträge dazu bleiben erhalten` : ''}.`,
+      run: () => { savedMedicationsRepo.save(gone); setUndo(null); refresh(); },
+    });
+  }
+
+  function removeAllEntries(m: SavedMedication) {
+    const gone: MediLogEntry[] = deleteEntries(entriesOfSaved(m));
+    setArmed(null);
+    bump((x) => x + 1);
+    onChange();
+    setUndo({
+      label: en ? `${gone.length} entries of “${m.name}” deleted – the medication itself stays.` : `${gone.length} Einträge von „${m.name}“ gelöscht – das Medikament selbst bleibt.`,
+      run: () => { restoreEntries(gone); setUndo(null); bump((x) => x + 1); onChange(); },
+    });
   }
 
   return (
@@ -211,12 +234,19 @@ export function MedicationManagerModal({ open, onClose, onChange, onAddAsRecurri
           <Button fullWidth icon={<Plus size={16} />} onClick={openNew}>
             {t.mediLog.addMedication}
           </Button>
+          {undo && (
+            <div className="rounded-[var(--radius-md)] p-3 text-[13px] flex items-center gap-3" style={{ background: 'var(--color-primary-soft)' }} role="status" data-testid="med-undo">
+              <span className="flex-1">{undo.label}</span>
+              <button type="button" onClick={undo.run} className="underline underline-offset-2 text-[var(--color-primary)] min-h-[44px] inline-flex items-center shrink-0" data-testid="med-undo-run">{en ? 'Undo' : 'Rückgängig'}</button>
+            </div>
+          )}
           {medications.length === 0 ? (
             <p className="text-[13px] text-[var(--color-text-faint)]">{t.mediLog.noMedicationsSaved}</p>
           ) : (
             <div className="flex flex-col gap-2">
               {medications.map((m) => (
-                <div key={m.id} className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] p-3">
+                <div key={m.id} className="rounded-[var(--radius-lg)] border border-[var(--color-border)]" data-testid="med-row">
+                <div className="flex items-center gap-3 p-3">
                   {m.photoDataUrl ? (
                     <img src={m.photoDataUrl} alt="" className="w-10 h-10 rounded-[var(--radius-md)] object-cover flex-shrink-0" style={{ outline: `2px solid ${m.color}`, outlineOffset: 1 }} />
                   ) : (
@@ -241,9 +271,41 @@ export function MedicationManagerModal({ open, onClose, onChange, onAddAsRecurri
                   <button onClick={() => setEditing(m)} aria-label={t.common.edit} className="p-1.5 text-[var(--color-text-muted)] hit44">
                     <Pencil size={14} />
                   </button>
-                  <button onClick={() => remove(m.id)} aria-label={t.common.delete} className="p-1.5 text-[var(--color-danger)] hit44">
-                    <Trash2 size={14} />
-                  </button>
+                </div>
+                {(() => {
+                  const count = entriesOfSaved(m).length;
+                  const isArmed = armed?.id === m.id ? armed.what : null;
+                  return (
+                    <div className="-mt-1 mb-1 px-3 pb-2 flex flex-col gap-1.5" data-testid="med-delete-area">
+                      {isArmed === 'entries' ? (
+                        <div className="rounded-[var(--radius-md)] p-3 text-[13px] flex flex-col gap-2" style={{ background: 'var(--color-surface-muted)' }}>
+                          <p>{en ? `Delete all ${count} entries of “${m.name}”? The medication itself stays (and so does its photo and colour).` : `Alle ${count} Einträge von „${m.name}“ löschen? Das Medikament selbst bleibt erhalten (mit Foto und Farbe).`}</p>
+                          <div className="flex gap-3 flex-wrap">
+                            <button type="button" onClick={() => removeAllEntries(m)} className="text-[var(--color-danger)] underline underline-offset-2 min-h-[44px] inline-flex items-center" data-testid="med-delete-entries-yes">{en ? 'Yes, delete the entries' : 'Ja, Einträge löschen'}</button>
+                            <button type="button" onClick={() => setArmed(null)} className="underline underline-offset-2 min-h-[44px] inline-flex items-center">{en ? 'No' : 'Nein'}</button>
+                          </div>
+                        </div>
+                      ) : isArmed === 'med' ? (
+                        <div className="rounded-[var(--radius-md)] p-3 text-[13px] flex flex-col gap-2" style={{ background: 'var(--color-surface-muted)' }}>
+                          <p>{en ? `Delete the medication “${m.name}”? Its ${count} entries stay as they are.` : `Das Medikament „${m.name}“ löschen? Die ${count} Einträge dazu bleiben erhalten.`}</p>
+                          <div className="flex gap-3 flex-wrap">
+                            <button type="button" onClick={() => removeMedication(m)} className="text-[var(--color-danger)] underline underline-offset-2 min-h-[44px] inline-flex items-center" data-testid="med-delete-yes">{en ? 'Yes, delete the medication' : 'Ja, Medikament löschen'}</button>
+                            <button type="button" onClick={() => setArmed(null)} className="underline underline-offset-2 min-h-[44px] inline-flex items-center">{en ? 'No' : 'Nein'}</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-start gap-1 text-[13px]">
+                          <button type="button" onClick={() => setArmed({ id: m.id, what: 'med' })} className="flex items-center gap-1.5 text-[var(--color-danger)] min-h-[44px] inline-flex items-center" data-testid="med-delete">
+                            <Trash2 size={13} /> {en ? 'Delete medication' : 'Medikament löschen'}
+                          </button>
+                          <button type="button" disabled={count === 0} onClick={() => setArmed({ id: m.id, what: 'entries' })} className="flex items-center gap-1.5 text-[var(--color-text-muted)] min-h-[44px] inline-flex items-center disabled:opacity-40" data-testid="med-delete-entries">
+                            <Trash2 size={13} /> {en ? `Delete all entries (${count})` : `Alle Einträge löschen (${count})`}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
                 </div>
               ))}
             </div>

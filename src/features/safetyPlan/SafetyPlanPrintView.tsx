@@ -19,7 +19,7 @@ interface SafetyPlanPrintViewProps {
   /** localized section titles by key (plan.sections[].title is empty) */
   sectionTitles: Record<string, string>;
   parts: { personal: boolean; plan: boolean; clinic: boolean; rucksack?: boolean };
-  rucksack?: { title: string; items: string[]; lastPacked?: RucksackPacked } | null;
+  rucksack?: { title: string; items: string[]; groups?: { heading?: string; items: string[] }[]; lastPacked?: RucksackPacked } | null;
   /** the safety net as a finished picture (data URL) */
   netImage?: string;
   personal: PersonalInfo;
@@ -226,25 +226,44 @@ export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSigna
               <p style={{ fontSize: 11.5, color: '#666', margin: '0 0 8px' }}>
                 {T.rucksackPackedOn} {new Date(rucksack.lastPacked.at).toLocaleDateString(lang === 'en' ? 'en-US' : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
               </p>
-              <h3 style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#555', marginBottom: 3 }}>{T.rucksackPacked}</h3>
-              <ul style={{ margin: '0 0 8px', paddingLeft: 0, listStyle: 'none' }}>
-                {rucksack.lastPacked.packed.map((x, i) => <li key={i} style={{ fontSize: 13, lineHeight: 1.7, color: '#2a2a2a' }}>☑ {x}</li>)}
-              </ul>
-              {rucksack.lastPacked.notPacked.length > 0 && (
+              {rucksack.lastPacked.groups && rucksack.lastPacked.groups.length > 0 ? (
+                rucksack.lastPacked.groups.map((g, gi) => (
+                  <div key={gi} style={{ marginBottom: 8, breakInside: 'avoid' }}>
+                    {g.heading && <h3 style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#B5651D', margin: '4px 0 3px', paddingBottom: 2, borderBottom: '1.5px solid #E8C9A3' }}>{g.heading}</h3>}
+                    <ul style={{ margin: 0, paddingLeft: 0, listStyle: 'none' }}>
+                      {g.packed.map((x, i) => <li key={`p${i}`} style={{ fontSize: 13, lineHeight: 1.7, color: '#2a2a2a' }}>☑ {x}</li>)}
+                      {g.notPacked.map((x, i) => <li key={`n${i}`} style={{ fontSize: 13, lineHeight: 1.7, color: '#777', textDecoration: 'line-through' }}>☐ {x} <span style={{ textDecoration: 'none', fontSize: 11 }}>({T.rucksackNot})</span></li>)}
+                    </ul>
+                  </div>
+                ))
+              ) : (
                 <>
-                  <h3 style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#555', marginBottom: 3 }}>{T.rucksackNot}</h3>
+                  <h3 style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#555', marginBottom: 3 }}>{T.rucksackPacked}</h3>
                   <ul style={{ margin: '0 0 8px', paddingLeft: 0, listStyle: 'none' }}>
-                    {rucksack.lastPacked.notPacked.map((x, i) => <li key={i} style={{ fontSize: 13, lineHeight: 1.7, color: '#777', textDecoration: 'line-through' }}>☐ {x}</li>)}
+                    {rucksack.lastPacked.packed.map((x, i) => <li key={i} style={{ fontSize: 13, lineHeight: 1.7, color: '#2a2a2a' }}>☑ {x}</li>)}
                   </ul>
+                  {rucksack.lastPacked.notPacked.length > 0 && (
+                    <>
+                      <h3 style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#555', marginBottom: 3 }}>{T.rucksackNot}</h3>
+                      <ul style={{ margin: '0 0 8px', paddingLeft: 0, listStyle: 'none' }}>
+                        {rucksack.lastPacked.notPacked.map((x, i) => <li key={i} style={{ fontSize: 13, lineHeight: 1.7, color: '#777', textDecoration: 'line-through' }}>☐ {x}</li>)}
+                      </ul>
+                    </>
+                  )}
                 </>
               )}
             </>
           ) : (
             <>
               <h3 style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#555', marginBottom: 3 }}>{T.rucksackList}</h3>
-              <ul style={{ margin: '0 0 8px', paddingLeft: 0, listStyle: 'none' }}>
-                {rucksack.items.map((x, i) => <li key={i} style={{ fontSize: 13, lineHeight: 1.7, color: '#2a2a2a' }}>☐ {x}</li>)}
-              </ul>
+              {(rucksack.groups && rucksack.groups.length > 0 ? rucksack.groups : [{ items: rucksack.items }]).map((g, gi) => (
+                <div key={gi} style={{ marginBottom: 8, breakInside: 'avoid' }}>
+                  {(g as { heading?: string }).heading && <h3 style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#B5651D', margin: '4px 0 3px', paddingBottom: 2, borderBottom: '1.5px solid #E8C9A3' }}>{(g as { heading?: string }).heading}</h3>}
+                  <ul style={{ margin: 0, paddingLeft: 0, listStyle: 'none' }}>
+                    {g.items.map((x, i) => <li key={i} style={{ fontSize: 13, lineHeight: 1.7, color: '#2a2a2a' }}>☐ {x}</li>)}
+                  </ul>
+                </div>
+              ))}
             </>
           )}
         </section>

@@ -2161,7 +2161,7 @@ const en: TranslationDictionary = {
     noteLabel: 'Note',
     notePlaceholder: 'How was it? Completely free, just for you.',
     confirmDelete: 'Really delete this entry? This cannot be undone.',
-    manageMedications: 'Manage as-needed medications',
+    manageMedications: 'Manage medications',
     addMedication: 'Add medication',
     noMedicationsSaved: 'No medications saved yet.',
     typicalDoseLabel: 'Typical amount (a suggestion only)',

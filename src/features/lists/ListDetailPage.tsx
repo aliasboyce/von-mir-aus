@@ -1,3 +1,4 @@
+import { DragList } from '../../components/shared/DragList';
 import { DuplicateHint } from '../../components/shared/DuplicateHint';
 import { findSimilar } from '../../services/duplicates';
 import { useEffect, useRef, useState } from 'react';
@@ -20,7 +21,7 @@ import { Link } from 'react-router-dom';
 import { RucksackIcon } from '../safetyPlan/RucksackIcon';
 import { RucksackPlayButton, RucksackPlayer } from '../safetyPlan/RucksackPlayer';
 import { finishPacking, rucksackStore } from '../safetyPlan/rucksackStore';
-import { LINK_KIND_LABEL, LISTS_CHANGED, copyItemTo, listCategoriesStore, linksOfList, listsRepo, newItem, newList, progress, removeList, saveList, type ListItem, type UserList } from './listsModel';
+import { LINK_KIND_LABEL, LISTS_CHANGED, copyItemTo, listCategoriesStore, linksOfList, listsRepo, newHeading, newItem, newList, progress, removeList, saveList, type ListItem, type UserList } from './listsModel';
 
 export function ListDetailPage() {
   const { id = '' } = useParams();
@@ -28,6 +29,7 @@ export function ListDetailPage() {
   const navigate = useNavigate();
   const [list, setList] = useState<UserList | undefined>(() => listsRepo.getById(id));
   const [fresh, setFresh] = useState('');
+  const [addMode, setAddMode] = useState<'item' | 'heading'>('item');
   const [edit, setEdit] = useState(false);
   const [itemId, setItemId] = useState<string | null>(null);
   const [copyId, setCopyId] = useState<string | null>(null);
@@ -58,7 +60,7 @@ export function ListDetailPage() {
   const patch = (iid: string, f: (i: ListItem) => ListItem) => setItems(list.items.map((i) => (i.id === iid ? f(i) : i)));
   const add = () => {
     if (!fresh.trim()) return;
-    setItems([...list.items, newItem(fresh)]);
+    setItems([...list.items, addMode === 'heading' ? newHeading(fresh) : newItem(fresh)]);
     setFresh('');
     input.current?.focus();
   };
@@ -68,8 +70,15 @@ export function ListDetailPage() {
   const toggleSub = (i: ListItem, sid: string) => patch(i.id, (x) => ({ ...x, sub: x.sub.map((s) => (s.id === sid ? { ...s, done: !s.done } : s)) }));
 
   const p = progress(list);
-  const shown = list.hideDone ? list.items.filter((i) => !i.done) : list.items;
-  const hidden = list.items.length - shown.length;
+  // „Erledigtes ausblenden“: Überschriften bleiben nur, wenn darunter noch etwas zu sehen ist
+  const shown = list.hideDone
+    ? list.items.filter((i, idx) => {
+        if (!i.heading) return !i.done;
+        for (let k = idx + 1; k < list.items.length && !list.items[k].heading; k++) if (!list.items[k].done) return true;
+        return false;
+      })
+    : list.items;
+  const hidden = list.items.filter((i) => !i.heading).length - shown.filter((i) => !i.heading).length;
   const itemOpen = list.items.find((i) => i.id === itemId);
   const itemCopy = list.items.find((i) => i.id === copyId);
 
@@ -131,24 +140,47 @@ export function ListDetailPage() {
           </div>
         )}
 
-        <form className="flex gap-2 my-4" onSubmit={(e) => { e.preventDefault(); add(); }}>
-          <input ref={input} className="input flex-1" value={fresh} onChange={(e) => setFresh(e.target.value)} placeholder={L('Neuer Punkt …', 'New item …')} enterKeyHint="done" data-testid="list-add-input" />
+        <div className="flex gap-1.5 mt-4" role="group" aria-label={L('Was möchtest du hinzufügen?', 'What do you want to add?')}>
+          {(['item', 'heading'] as const).map((m) => (
+            <button key={m} type="button" onClick={() => setAddMode(m)} aria-pressed={addMode === m} className="px-3.5 py-1.5 rounded-full text-[13px] border hit44" style={addMode === m ? { background: 'var(--color-primary)', color: '#fff', borderColor: 'var(--color-primary)' } : { borderColor: 'var(--color-border-strong)', color: 'var(--color-text-muted)' }} data-testid={`list-mode-${m}`}>
+              {m === 'item' ? L('Punkt', 'Item') : L('Überschrift', 'Heading')}
+            </button>
+          ))}
+        </div>
+        <form className="flex gap-2 mt-2 mb-4" onSubmit={(e) => { e.preventDefault(); add(); }}>
+          <input ref={input} className="input flex-1" value={fresh} onChange={(e) => setFresh(e.target.value)} placeholder={addMode === 'heading' ? L('Überschrift, z. B. Kleidung …', 'Heading, e.g. Clothes …') : L('Neuer Punkt …', 'New item …')} enterKeyHint="done" data-testid="list-add-input" />
           <button type="submit" disabled={!fresh.trim()} className="w-12 h-12 shrink-0 rounded-full flex items-center justify-center text-white disabled:opacity-40" style={{ background: 'var(--color-primary)' }} aria-label={L('Hinzufügen', 'Add')} data-testid="list-add">
             <Plus size={22} />
           </button>
         </form>
-        <div className="-mt-2 mb-3"><DuplicateHint found={findSimilar(fresh, list.items)?.text} where={L('in dieser Liste', 'in this list')} /></div>
+        <div className="-mt-2 mb-3"><DuplicateHint found={addMode === 'item' ? findSimilar(fresh, list.items.filter((i) => !i.heading))?.text : undefined} where={L('in dieser Liste', 'in this list')} /></div>
 
-        <ul className="flex flex-col gap-1.5" data-testid="list-items">
-          {shown.map((i) => (
-            <li key={i.id} className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)]" data-testid="list-item" data-done={i.done ? '1' : '0'}>
+        <DragList
+          items={shown}
+          testId="list-items"
+          className="flex flex-col gap-1.5"
+          itemClassName="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)]"
+          itemTestId="list-item"
+          itemProps={(i) => ({ 'data-done': i.done ? '1' : '0', ...(i.heading ? { 'data-heading': '1' } : {}) })}
+          onReorder={(next) => setItems(next)}
+          renderItem={(i, { handle }) => i.heading ? (
+            <div className="flex items-center">
+              {!list.hideDone && shown.length > 1 ? handle : <span className="w-3 shrink-0" />}
+              <button type="button" onClick={() => setItemId(i.id)} className="flex-1 min-w-0 text-left py-3 pr-3" data-testid="list-heading-open">
+                <span className="block text-[13px] font-semibold uppercase tracking-wide break-words" style={{ color: list.color }}>{i.text}</span>
+              </button>
+              <button type="button" onClick={() => setItemId(i.id)} className="w-11 h-12 shrink-0 flex items-center justify-center text-[var(--color-text-faint)]" aria-label={L('Überschrift bearbeiten', 'Edit heading')}><Pencil size={15} /></button>
+            </div>
+          ) : (
+            <>
               <div className="flex items-start">
+                {!list.hideDone && shown.length > 1 ? handle : <span className="w-2 shrink-0" />}
                 {check ? (
-                  <button type="button" onClick={() => toggle(i)} className="w-12 min-h-[48px] shrink-0 flex items-center justify-center" aria-label={i.done ? L('Wieder öffnen', 'Reopen') : L('Abhaken', 'Tick off')} aria-pressed={i.done} data-testid="list-check">
+                  <button type="button" onClick={() => toggle(i)} className="w-11 min-h-[48px] shrink-0 flex items-center justify-center" aria-label={i.done ? L('Wieder öffnen', 'Reopen') : L('Abhaken', 'Tick off')} aria-pressed={i.done} data-testid="list-check">
                     <span className="w-[26px] h-[26px] rounded-lg border-2 flex items-center justify-center transition-colors" style={{ borderColor: i.done || i.skipped ? list.color : 'var(--color-border-strong)', background: i.done && !i.skipped ? list.color : 'transparent' }}>{i.skipped ? <X size={16} color={list.color} strokeWidth={3} /> : i.done && <Check size={16} color="#fff" strokeWidth={3} />}</span>
                   </button>
                 ) : (
-                  <span className="w-9 min-h-[48px] shrink-0 flex items-center justify-end pr-1 text-[22px] leading-none" style={{ color: list.color }} aria-hidden>•</span>
+                  <span className="w-7 min-h-[48px] shrink-0 flex items-center justify-end pr-1 text-[22px] leading-none" style={{ color: list.color }} aria-hidden>•</span>
                 )}
                 <button type="button" onClick={() => setItemId(i.id)} className="flex-1 min-w-0 text-left py-3 pr-1" data-testid="list-item-open">
                   <span className="block text-[15.5px] leading-snug break-words" style={{ color: i.done || i.skipped ? 'var(--color-text-faint)' : 'var(--color-text)', textDecoration: i.done || i.skipped ? 'line-through' : 'none' }}>{i.text}</span>
@@ -159,7 +191,7 @@ export function ListDetailPage() {
                 </button>
               </div>
               {i.sub.length > 0 && (
-                <ul className="pb-2 pl-12 pr-3 flex flex-col">
+                <ul className="pb-2 pl-14 pr-3 flex flex-col">
                   {i.sub.map((s) => (
                     <li key={s.id} className="flex items-center" data-testid="list-sub" data-done={s.done ? '1' : '0'}>
                       {check ? (
@@ -172,9 +204,9 @@ export function ListDetailPage() {
                   ))}
                 </ul>
               )}
-            </li>
-          ))}
-        </ul>
+            </>
+          )}
+        />
         {hidden > 0 && (
           <button type="button" onClick={() => put({ ...list, hideDone: false })} className="mt-3 text-[13px] text-[var(--color-text-muted)] underline underline-offset-2" data-testid="list-hidden-info">
             {L(`${hidden} erledigte ausgeblendet – zeigen`, `${hidden} done hidden – show`)}

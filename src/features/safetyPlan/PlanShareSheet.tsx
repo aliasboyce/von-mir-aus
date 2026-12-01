@@ -7,7 +7,8 @@ import { useT } from '../../i18n';
 import { SafetyPlanPrintView } from './SafetyPlanPrintView';
 import { SharePlanModal, type PdfParts } from './SharePlanModal';
 import { personalInfoStore, clinicWishesStore, personalHasContent, clinicHasContent, DEFAULT_PDF_PARTS } from './personalInfoStore';
-import { getRucksackList, rucksackStore } from './rucksackStore';
+import { getRucksackList, rucksackGroups, rucksackStore } from './rucksackStore';
+import { realItems } from '../lists/listsModel';
 import { safetyPlansRepo, WARNING_TIER_ORDER } from './safetyPlansRepo';
 import { TIER_LABELS } from './tierMeta';
 import { tierColorsStore } from './tierColorsStore';
@@ -23,7 +24,7 @@ export function buildPlanText(plan: SafetyPlan, parts: PdfParts, lang: 'de' | 'e
   const P = personalInfoStore.get();
   const C = clinicWishesStore.get();
   const list = getRucksackList();
-  const rucksackData = list ? { items: list.items.map((i) => i.text), lastPacked: rucksackStore.get().lastPacked } : null;
+  const rucksackData = list ? { items: realItems(list).map((i) => i.text), groups: rucksackGroups(list), lastPacked: rucksackStore.get().lastPacked } : null;
   const med = (m: { name: string; dose?: string; when?: string }) => `- ${[m.name, m.dose, m.when].filter((x) => x && x.trim()).join(' · ')}`;
   if (parts.personal && personalHasContent(P)) {
     out.push(T.personalTitle.replace(/ \(.*\)$/, '') + ':');
@@ -60,9 +61,20 @@ export function buildPlanText(plan: SafetyPlan, parts: PdfParts, lang: 'de' | 'e
   }
   if (parts.rucksack !== false && rucksackData && (rucksackData.items.length > 0 || rucksackData.lastPacked)) {
     out.push('', `${T.rucksackTitle}:`);
-    if (rucksackData.lastPacked) {
-      out.push(...rucksackData.lastPacked.packed.map((x) => `[x] ${x}`), ...rucksackData.lastPacked.notPacked.map((x) => `[ ] ${x} (${T.rucksackNot})`));
-    } else out.push(...rucksackData.items.map((x) => `[ ] ${x}`));
+    const lp = rucksackData.lastPacked;
+    if (lp) {
+      if (lp.groups && lp.groups.length > 0) {
+        lp.groups.forEach((g) => {
+          if (g.heading) out.push(`${g.heading}:`);
+          out.push(...g.packed.map((x) => `[x] ${x}`), ...g.notPacked.map((x) => `[ ] ${x} (${T.rucksackNot})`));
+        });
+      } else out.push(...lp.packed.map((x) => `[x] ${x}`), ...lp.notPacked.map((x) => `[ ] ${x} (${T.rucksackNot})`));
+    } else {
+      rucksackData.groups.forEach((g) => {
+        if (g.heading) out.push(`${g.heading}:`);
+        out.push(...g.items.map((x) => `[ ] ${x}`));
+      });
+    }
   }
   return out.join('\n').trim();
 }
@@ -90,7 +102,7 @@ export function PlanShareSheet({ plan: planProp, open, onClose, onPlanChange }: 
   const personal = personalInfoStore.get();
   const clinic = clinicWishesStore.get();
   const list = getRucksackList();
-  const rucksack = list ? { title: list.title, items: list.items.map((i) => i.text), lastPacked: rucksackStore.get().lastPacked } : null;
+  const rucksack = list ? { title: list.title, items: realItems(list).map((i) => i.text), groups: rucksackGroups(list), lastPacked: rucksackStore.get().lastPacked } : null;
   const tierColors = tierColorsStore.getAll();
   // the safety net as a real picture in the PDF (made when the sheet opens, so the PDF has it for sure)
   const hasNetwork = hasOwnNetwork();

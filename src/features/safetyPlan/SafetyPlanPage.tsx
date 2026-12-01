@@ -1,4 +1,5 @@
 import { ResourceTile } from '../../components/shared/ItemTile';
+import { EditableTextList } from '../../components/shared/EditableTextList';
 import { useMemo, useState } from 'react';
 import { HelpButton } from '../../components/navigation/HelpButton';
 import { useNavigate } from 'react-router-dom';
@@ -135,9 +136,28 @@ export function SafetyPlanPage() {
     persist({ ...plan, warningSignals: plan.warningSignals.map((w) => (w.id === id ? { ...w, resourceId } : w)) });
   }
 
-  function removeWarning(id: string) {
+  /** the visible list of one tier changed (edited / deleted / re-ordered): carry it over into the full list, examples stay where they are */
+  function mergeSubset<T extends { id: string }>(all: T[], subsetBefore: T[], subsetAfter: T[]): T[] {
+    const beforeIds = new Set(subsetBefore.map((x) => x.id));
+    const out: T[] = [];
+    let k = 0;
+    for (const x of all) {
+      if (beforeIds.has(x.id)) {
+        if (k < subsetAfter.length) out.push(subsetAfter[k++]);
+      } else out.push(x);
+    }
+    while (k < subsetAfter.length) out.push(subsetAfter[k++]);
+    return out;
+  }
+
+  function changeWarnings(before: SafetyPlan['warningSignals'], next: SafetyPlan['warningSignals']) {
     if (!plan) return;
-    persist({ ...plan, warningSignals: plan.warningSignals.filter((w) => w.id !== id) });
+    persist({ ...plan, warningSignals: mergeSubset(plan.warningSignals, before, next) });
+  }
+
+  function changeHelps(before: SafetyPlan['helpItems'], next: SafetyPlan['helpItems']) {
+    if (!plan) return;
+    persist({ ...plan, helpItems: mergeSubset(plan.helpItems, before, next) });
   }
 
   function addHelp(tier: WarningTier, key: string) {
@@ -147,11 +167,6 @@ export function SafetyPlanPage() {
     persist({ ...plan, helpItems: [...plan.helpItems, { id: createId('help'), text, tier }] });
     setDrafts((d) => ({ ...d, [key]: '' }));
     say(pickLine({ page: '/sicherheit/plan', trigger: 'speichern' }));
-  }
-
-  function removeHelp(id: string) {
-    if (!plan) return;
-    persist({ ...plan, helpItems: plan.helpItems.filter((h) => h.id !== id) });
   }
 
   function updateLinked(tier: WarningTier, kind: 'resourceIds' | 'bridgeIds' | 'contactIds' | 'routineIds', ids: string[]) {
@@ -176,13 +191,12 @@ export function SafetyPlanPage() {
     setDrafts((d) => ({ ...d, [sectionKey]: '' }));
   }
 
-  function removeSectionItem(sectionKey: string, index: number) {
+  /** the list of one section changed (ids are the old positions, texts may be edited) */
+  function changeSectionItems(sectionKey: string, next: { id: string; text: string }[]) {
     if (!plan) return;
     persist({
       ...plan,
-      sections: plan.sections.map((s) =>
-        s.key === sectionKey ? { ...s, items: s.items.filter((_, i) => i !== index) } : s,
-      ),
+      sections: plan.sections.map((s) => (s.key === sectionKey ? { ...s, items: next.map((n) => n.text) } : s)),
     });
   }
 
@@ -384,34 +398,27 @@ export function SafetyPlanPage() {
                 {t.safetyPlan.warningSignals}
               </p>
               {warnItems.length > 0 && (
-                <ul className="flex flex-col gap-1.5 mb-2.5">
-                  {warnItems.map((w) => {
-                    const linkedRes = w.resourceId ? resourcesRepo.getById(w.resourceId) : undefined;
-                    return (
-                      <li key={w.id} className="text-[13px] text-[var(--color-text-muted)]">
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="flex items-start gap-1.5">
-                            <span aria-hidden="true" className="text-[var(--color-text-faint)]">•</span>
-                            <span>{w.text}</span>
-                          </span>
-                          <button onClick={() => removeWarning(w.id)} className="text-[var(--color-text-faint)] hover:text-[var(--color-danger)] no-print flex-shrink-0">
-                            <X size={13} />
+                <div className="mb-2.5">
+                  <EditableTextList
+                    items={warnItems}
+                    accent={tierColor.color}
+                    testId="warn-list"
+                    onChange={(next) => changeWarnings(warnItems, next)}
+                    renderExtra={(w) => {
+                      const linkedRes = w.resourceId ? resourcesRepo.getById(w.resourceId) : undefined;
+                      // the "dann" of the if-then plan
+                      return linkedRes ? (
+                        <div className="ml-4 mt-1 flex items-center gap-1.5">
+                          <span aria-hidden="true" style={{ color: tierColor.color }}>→</span>
+                          <div className="flex-1 min-w-0"><ResourceTile resource={linkedRes} compact /></div>
+                          <button onClick={() => setWarningResource(w.id, undefined)} aria-label={t.common.remove} className="text-[var(--color-text-faint)] no-print p-1 hit44">
+                            <X size={12} />
                           </button>
                         </div>
-                        {/* the "dann" of the if-then plan */}
-                        {linkedRes ? (
-                          <div className="ml-4 mt-1 flex items-center gap-1.5">
-                            <span aria-hidden="true" style={{ color: tierColor.color }}>→</span>
-                            <div className="flex-1 min-w-0"><ResourceTile resource={linkedRes} compact /></div>
-                            <button onClick={() => setWarningResource(w.id, undefined)} aria-label={t.common.remove} className="text-[var(--color-text-faint)] no-print p-1 hit44">
-                              <X size={12} />
-                            </button>
-                          </div>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
+                      ) : null;
+                    }}
+                  />
+                </div>
               )}
               {warnExamples.length > 0 && (
                 <ul className="flex flex-col gap-1.5 mb-2.5">
@@ -441,19 +448,9 @@ export function SafetyPlanPage() {
                 {t.safetyPlan.helpItems} ({t.safetyPlan.freeNotes})
               </p>
               {helpItems.length > 0 && (
-                <ul className="flex flex-col gap-1.5 mb-2.5">
-                  {helpItems.map((h) => (
-                    <li key={h.id} className="flex items-start justify-between gap-2 text-[13px] text-[var(--color-text-muted)]">
-                      <span className="flex items-start gap-1.5">
-                        <span aria-hidden="true" className="text-[var(--color-text-faint)]">•</span>
-                        <span>{h.text}</span>
-                      </span>
-                      <button onClick={() => removeHelp(h.id)} className="text-[var(--color-text-faint)] hover:text-[var(--color-danger)] no-print flex-shrink-0">
-                        <X size={13} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <div className="mb-2.5">
+                  <EditableTextList items={helpItems} accent={tierColor.color} testId="help-list" onChange={(next) => changeHelps(helpItems, next)} />
+                </div>
               )}
               {helpExamples.length > 0 && (
                 <ul className="flex flex-col gap-1.5 mb-2.5">
@@ -534,19 +531,13 @@ export function SafetyPlanPage() {
                   {t.safetyPlan.sections[key]}
                 </h2>
                 {section.items.length > 0 && (
-                  <ul className="flex flex-col gap-1.5 mb-2.5">
-                    {section.items.map((item, i) => (
-                      <li key={i} className="flex items-start justify-between gap-2 text-[13px] text-[var(--color-text-muted)]">
-                        <span className="flex items-start gap-1.5">
-                          <span aria-hidden="true" className="text-[var(--color-text-faint)]">•</span>
-                          <span>{item}</span>
-                        </span>
-                        <button onClick={() => removeSectionItem(key, i)} className="text-[var(--color-text-faint)] hover:text-[var(--color-danger)] no-print flex-shrink-0">
-                          <X size={13} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="mb-2.5">
+                    <EditableTextList
+                      items={section.items.map((text, i) => ({ id: `${key}-${i}-${text.length}`, text }))}
+                      testId={`section-list-${key}`}
+                      onChange={(next) => changeSectionItems(key, next)}
+                    />
+                  </div>
                 )}
                 {(section.examples ?? []).length > 0 && (
                   <ul className="flex flex-col gap-1.5 mb-2.5">
