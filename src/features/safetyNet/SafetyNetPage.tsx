@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { HelpButton } from '../../components/navigation/HelpButton';
 import { triggerPrint } from '../../services/printSupport';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Phone, Mail, Plus, Maximize2, Palette, FileDown, Image } from 'lucide-react';
+import { Phone, Mail, Plus, Maximize2, Palette, FileDown, Image, Users } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
@@ -23,6 +23,8 @@ import { NetworkBackgroundPicker } from './NetworkBackgroundPicker';
 import { networkBackgroundStore, type NetworkBackground } from './networkBackground';
 import { NetworkGraphFullscreen } from './NetworkGraphFullscreen';
 import { NetworkLegend } from './NetworkLegend';
+import { NetworkGroupsModal } from './NetworkGroupsModal';
+import { networkGroupsRepo } from './networkGroups';
 import { NetworkDetailModal } from './NetworkDetailModal';
 import { categoryLabel } from './networkMeta';
 import { NetworkPrintView } from './NetworkPrintView';
@@ -85,6 +87,7 @@ export function SafetyNetPage() {
   const [connectingFromId, setConnectingFromId] = useState<string | null>(null);
   const [linkEdit, setLinkEdit] = useState<{ a: string; b: string } | null>(null);
   const [linksVersion, setLinksVersion] = useState(0);
+  const [groupsOpen, setGroupsOpen] = useState<{ focus: string | null } | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Deep-link support: /sicherheit/netzwerk?open=<id> opens that entry's
@@ -299,6 +302,7 @@ export function SafetyNetPage() {
             <HelpButton helpKey="sicherheitsnetz" />
             <MoreMenu testId="network-menu" items={[
               { id: 'categories', label: t.network.manageCategories, icon: <Palette size={17} />, onClick: () => setCategoryEditorOpen(true) },
+              { id: 'groups', label: settings.language === 'en' ? 'Groups' : 'Gruppen', icon: <Users size={17} />, onClick: () => setGroupsOpen({ focus: null }) },
               { id: 'background', label: t.network.backgroundPickerTitle, icon: <Image size={17} />, onClick: () => setBackgroundPickerOpen(true) },
               { id: 'pdf', label: t.network.exportPdf, icon: <FileDown size={17} />, divider: true, onClick: () => void startPrint() },
             ]} />
@@ -355,6 +359,7 @@ export function SafetyNetPage() {
               onCompleteConnection={completeConnection}
               onCancelConnecting={() => setConnectingFromId(null)}
               onLinkTap={openLink}
+              onGroupTap={(id) => setGroupsOpen({ focus: id })}
               linksVersion={linksVersion}
               background={networkBackground}
             />
@@ -367,6 +372,9 @@ export function SafetyNetPage() {
             </button>
             <NetworkLegend categories={categories} />
           </Card>
+          <button type="button" onClick={() => setGroupsOpen({ focus: null })} className="mx-auto mb-1 min-h-[44px] px-3 inline-flex items-center gap-1.5 text-[13.5px] text-[var(--color-primary)]" data-testid="network-groups-open">
+            <Users size={15} />{settings.language === 'en' ? 'Mark groups' : 'Gruppen markieren'}{networkGroupsRepo.getAll().length > 0 ? ` (${networkGroupsRepo.getAll().length})` : ''}
+          </button>
           <p data-hint className="text-[12px] text-[var(--color-text-faint)] text-center mb-6">{t.network.dragHint}</p>
 
           {important.length > 0 && (
@@ -417,10 +425,13 @@ export function SafetyNetPage() {
           onCompleteConnection={completeConnection}
           onCancelConnecting={() => setConnectingFromId(null)}
           onLinkTap={openLink}
+          onGroupTap={(id) => setGroupsOpen({ focus: id })}
           linksVersion={linksVersion}
           onSnapshot={takeSnapshot}
         />
       )}
+
+      <NetworkGroupsModal open={groupsOpen !== null} onClose={() => setGroupsOpen(null)} entries={entries} focusId={groupsOpen?.focus} onChanged={() => setLinksVersion((v) => v + 1)} />
 
       <CenterNodeEditModal
         open={centerEditorOpen}

@@ -19,6 +19,7 @@ import { PolyvagalDayChart } from './PolyvagalDayChart';
 import { ChartPrintView } from './ChartPrintView';
 import { DailyReviewsPrintView } from './DailyReviewsPrintView';
 import { exportCurvePdf } from '../reviews/curvePdf';
+import { NeedsInsightBlock } from '../needsInsight/NeedsInsightBlock';
 import { ReviewInsightsBlock } from '../reviews/ReviewInsights';
 import { bandForValueCalibrated, FALLBACK_TENSION_BY_ZONE } from './arousalBands';
 import type { PolyvagalCheckIn } from '../../data/types';
@@ -177,6 +178,9 @@ export function MeineEntwicklungPage() {
 
         <div className="mb-6">
           <ReviewInsightsBlock />
+        </div>
+        <div className="mb-6">
+          <NeedsInsightBlock initialDays={30} />
         </div>
 
         {sortedDays.length === 0 ? (

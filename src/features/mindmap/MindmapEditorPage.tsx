@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { PageStar } from '../../components/ui/PageStar';
 import { deleteVersionsOf, saveVersion, versionsOf, type MapVersion } from './mindmapVersions';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { LayoutTemplate, Star, Archive, BoxSelect, Camera, Check, ChevronDown, ClipboardPaste, ChevronLeft, CornerDownRight, Copy, CopyPlus, Ellipsis, MoreHorizontal, ExternalLink, FileDown, FolderTree, History, Image as ImageIcon, Layers, ListChecks, Link2, Maximize, Minus, Palette, PenLine, Play, Pause, Plus, Redo2, Scissors, Share2, SquareDashed, StickyNote, Spline, Trash2, Type, Undo2, Download, Users, Upload, ChevronUp, ChevronRight, PanelBottom, PanelLeft } from 'lucide-react';
+import { AlignCenter, AlignLeft, AlignRight, Lock, LayoutTemplate, Star, Archive, BoxSelect, Camera, Check, ChevronDown, ClipboardPaste, ChevronLeft, CornerDownRight, Copy, CopyPlus, Ellipsis, MoreHorizontal, ExternalLink, FileDown, FolderTree, History, Image as ImageIcon, Layers, ListChecks, Link2, Maximize, Minus, Palette, PenLine, Play, Pause, Plus, Redo2, Scissors, Share2, SquareDashed, StickyNote, Spline, Trash2, Type, Undo2, Download, Users, Upload, ChevronUp, ChevronRight, PanelBottom, PanelLeft } from 'lucide-react';
 import { createKeyValueStore } from '../../services/storage/keyValueStore';
 import { useCamera } from '../../components/canvas/useCamera';
 import { useSettings } from '../../state/SettingsContext';
@@ -245,7 +245,7 @@ function Editor({ initial, pageMode }: { initial: MindMap; pageMode: boolean }) 
     [],
   );
   const claimFn = useRef<((e: { clientX: number; clientY: number; shiftKey: boolean }) => import('../../components/canvas/useCamera').ClaimHandlers | null) | null>(null);
-  const cam = useCamera(containerRef, { enabled: true, minScale: 0.12, maxScale: 4, initial: initial.view ?? { scale: 1, tx: 0, ty: 0 }, onBackgroundTap: onBgTap, claim: (e) => claimFn.current?.(e) ?? null });
+  const cam = useCamera(containerRef, { enabled: true, minScale: 0.12, maxScale: 8, initial: initial.view ?? { scale: 1, tx: 0, ty: 0 }, onBackgroundTap: onBgTap, claim: (e) => claimFn.current?.(e) ?? null });
   const camRef = useRef(cam);
   camRef.current = cam;
   const camStarted = useRef(false);
@@ -1594,6 +1594,24 @@ function Editor({ initial, pageMode }: { initial: MindMap; pageMode: boolean }) 
     editContent: selNode && isBlock(selNode) ? () => setBlockEdit(selNode.id) : undefined,
     openRef: selNode?.shape === 'appcard' ? () => openRef(selNode) : undefined,
   };
+  /** "Fixieren": the selected elements stay exactly where they are – they can no longer be picked or moved by accident */
+  const lockSelected = () => {
+    const ids = new Set(selIds);
+    if (ids.size === 0) return;
+    commit((m) => ({ ...m, nodes: m.nodes.map((n) => (ids.has(n.id) ? { ...n, lock: true } : n)) }));
+    clearSelection();
+    setStyleOpen(false);
+    setTextEdit(null);
+    say(lang === 'en' ? `🔒 Fixed (${ids.size}). Release it via the lock chip at the top.` : `🔒 Fixiert (${ids.size}). Lösen geht über das Schloss oben.`);
+  };
+  /** one tap: whole page → 100 % → 200 % → whole page */
+  const cycleZoom = () => {
+    const sc = view.scale;
+    if (sc < 0.95) cam.zoomAt(1 / sc);
+    else if (sc < 1.9) cam.zoomAt(2 / sc);
+    else fitAll();
+  };
+  const lockedCount = map.nodes.filter((n) => n.lock).length;
   const selBounds = multiSel ? selectionBounds(selIds.map((i) => nById.get(i)).filter(Boolean) as MMNode[]) : null;
   const sn = selNode ? nById.get(selNode.id) : undefined;
   const snL = sn ? layoutNode(sn) : null;
@@ -1653,6 +1671,7 @@ function Editor({ initial, pageMode }: { initial: MindMap; pageMode: boolean }) 
                     {!pageMode && selNode.shape !== 'frame' && selNode.shape !== 'draw' && <button type="button" onClick={() => addChild(selNode)} className={barBtn()} data-testid="mm-add-child"><CornerDownRight size={19} />{T.child}</button>}
                     {selNode.shape !== 'draw' && <button type="button" onClick={() => { setTool('connect'); setConnectFrom(selNode.id); }} className={barBtn()} data-testid="mm-connect-from"><Spline size={19} />{T.connect}</button>}
                     {moreBtnBar()}
+                    <button type="button" onClick={lockSelected} className={barBtn()} data-testid="mm-lock-quick"><Lock size={18} />{lang === 'en' ? 'Fix' : 'Fixieren'}</button>
                     {pageMode && <button type="button" onClick={saveAsSticker} className={barBtn()} data-testid="mm-save-sticker"><Star size={19} />{lang === 'en' ? 'Keep as sticker' : 'Als Sticker merken'}</button>}
                     <button type="button" onClick={() => removeSelected()} className={`${barBtn()} !text-[var(--color-danger)]`} data-testid="mm-remove"><Trash2 size={18} />{T.remove}</button>
                   </>
@@ -1662,6 +1681,7 @@ function Editor({ initial, pageMode }: { initial: MindMap; pageMode: boolean }) 
                     <button type="button" onClick={() => setStyleOpen((v) => !v)} className={barBtn(styleOpen)} data-testid="mm-style"><Palette size={19} />{T.style}</button>
                     <button type="button" onClick={() => { setQuickOpen((v) => !v); setStyleOpen(false); setLayersOpen(false); }} className={barBtn(quickOn)} data-testid="mm-quick-color"><span className="w-[19px] h-[19px] rounded-full inline-block" style={{ background: selNode.fc ?? selNode.color, border: '1.5px solid rgba(0,0,0,0.25)' }} />{lang === 'en' ? 'Colour' : 'Farbe'}</button>
                     {moreBtnBar()}
+                    <button type="button" onClick={lockSelected} className={barBtn()} data-testid="mm-lock-quick"><Lock size={18} />{lang === 'en' ? 'Fix' : 'Fixieren'}</button>
                     <button type="button" onClick={() => removeSelected()} className={`${barBtn()} !text-[var(--color-danger)]`} data-testid="mm-remove"><Trash2 size={18} />{T.remove}</button>
                   </>
                 )}
@@ -1900,24 +1920,32 @@ function Editor({ initial, pageMode }: { initial: MindMap; pageMode: boolean }) 
 
         {/* zoom */}
         <div className="absolute right-3 flex flex-col gap-2" style={{ top: 'calc(max(10px, env(safe-area-inset-top)) + 58px)' }}>
-          <button type="button" onClick={() => cam.zoomAt(1.3)} aria-label={T.zoomIn} className={ctlBtn} data-testid="mm-zoom-in"><Plus size={18} /></button>
-          <button type="button" onClick={() => cam.zoomAt(1 / 1.3)} aria-label={T.zoomOut} className={ctlBtn} data-testid="mm-zoom-out"><Minus size={18} /></button>
+          <button type="button" onClick={() => cam.zoomAt(1.5)} aria-label={T.zoomIn} className={ctlBtn} data-testid="mm-zoom-in"><Plus size={18} /></button>
+          <button type="button" onClick={cycleZoom} aria-label={lang === 'en' ? 'Zoom: switch between whole page, 100 % and 200 %' : 'Zoom: zwischen ganzer Seite, 100 % und 200 % wechseln'} className={`${ctlBtn} !text-[11px] tabular-nums`} data-testid="mm-zoom-cycle">{Math.round(view.scale * 100)}%</button>
+          <button type="button" onClick={() => cam.zoomAt(1 / 1.5)} aria-label={T.zoomOut} className={ctlBtn} data-testid="mm-zoom-out"><Minus size={18} /></button>
           <button type="button" onClick={fitAll} aria-label={T.fit} className={ctlBtn} data-testid="mm-zoom-fit"><Maximize size={16} /></button>
         </div>
 
+        {lockedCount > 0 && !textEdit && (
+          <button type="button" onClick={() => { setLayersOpen(true); setStyleOpen(false); setBarOpen(true); }} className="absolute left-3 z-10 px-3.5 py-2 rounded-full text-[13px] shadow-md hit44 flex items-center gap-1.5" style={{ top: `calc(max(10px, env(safe-area-inset-top)) + ${fromDiary ? 100 : 54}px)`, background: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-border-strong)' }} data-testid="mm-locked-chip">
+            <Lock size={14} /> {lang === 'en' ? `${lockedCount} fixed – release` : `${lockedCount} fixiert – lösen`}
+          </button>
+        )}
+
         {/* text sheet on top – the keyboard never covers it */}
         {textEdit && textTarget && (
-          <div className="absolute left-3 right-3 rounded-[var(--radius-lg)] bg-[var(--color-surface)] shadow-[var(--shadow-md)] p-3 flex items-end gap-2 z-20" style={{ top: 'calc(max(10px, env(safe-area-inset-top)) + 54px)' }} data-testid="mm-text-sheet">
+          <div className="absolute left-3 right-3 rounded-[var(--radius-lg)] bg-[var(--color-surface)] shadow-[var(--shadow-md)] p-3 flex flex-col gap-2.5 z-20 max-h-[70vh] overflow-y-auto" style={{ top: 'calc(max(10px, env(safe-area-inset-top)) + 54px)' }} data-testid="mm-text-sheet">
+            <div className="flex items-end gap-2">
             {textEdit.kind === 'node' ? (
               <textarea
                 autoFocus
-                rows={2}
+                rows={4}
                 value={textValue}
                 onChange={(e) => patchNode(textEdit.id, { text: e.target.value }, `text:${textEdit.id}`)}
                 onFocus={(e) => e.currentTarget.select()}
                 placeholder={T.newText}
                 data-testid="mm-text-input"
-                className="flex-1 resize-none rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 py-2 text-[15px] outline-none"
+                className="flex-1 resize-y min-h-[96px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 py-2 text-[15px] outline-none"
               />
             ) : (
               <input
@@ -1931,6 +1959,31 @@ function Editor({ initial, pageMode }: { initial: MindMap; pageMode: boolean }) 
               />
             )}
             <button type="button" onClick={() => setTextEdit(null)} className="h-10 px-4 rounded-full text-[14px] text-white flex items-center gap-1" style={{ background: 'var(--color-primary)' }} data-testid="mm-text-done"><Check size={16} />{T.textDone}</button>
+            </div>
+            {textEdit.kind === 'node' && (() => {
+              const tn = textTarget as MMNode;
+              if (['image', 'sticker', 'doodle', 'frame', 'maplink', 'draw'].includes(tn.shape) || isBlock(tn)) return null;
+              const al = tn.ta ?? 'c';
+              const alBtn = (v: 'l' | 'c' | 'r', icon: React.ReactNode, label: string) => (
+                <button key={v} type="button" onClick={() => patchNode(tn.id, { ta: v === 'c' ? undefined : v })} aria-pressed={al === v} aria-label={label} title={label} data-testid={`mm-align-${v}`} className="w-11 h-11 rounded-full flex items-center justify-center border" style={al === v ? { background: 'var(--color-primary)', borderColor: 'var(--color-primary)', color: '#fff' } : { borderColor: 'var(--color-border-strong)', color: 'var(--color-text)' }}>{icon}</button>
+              );
+              const wide = tn.tw ?? 0;
+              return (
+                <div className="flex flex-col gap-2" data-testid="mm-text-format">
+                  <div className="flex items-center gap-2">
+                    {alBtn('l', <AlignLeft size={19} />, lang === 'en' ? 'Left' : 'Linksbündig')}
+                    {alBtn('c', <AlignCenter size={19} />, lang === 'en' ? 'Centred' : 'Zentriert')}
+                    {alBtn('r', <AlignRight size={19} />, lang === 'en' ? 'Right' : 'Rechtsbündig')}
+                    <span className="flex-1" />
+                    <button type="button" onClick={() => patchNode(tn.id, { tw: undefined })} aria-pressed={!wide} data-testid="mm-tw-auto" className="px-3.5 h-11 rounded-full text-[13px] border" style={!wide ? { background: 'var(--color-primary-soft)', borderColor: 'var(--color-primary)', color: 'var(--color-text)' } : { borderColor: 'var(--color-border-strong)', color: 'var(--color-text-muted)' }}>{lang === 'en' ? 'Width: auto' : 'Breite: automatisch'}</button>
+                  </div>
+                  <label className="flex items-center gap-3 text-[12.5px] text-[var(--color-text-muted)]">
+                    <span className="w-24 shrink-0">{lang === 'en' ? 'Line width' : 'Zeilenbreite'}</span>
+                    <input type="range" min={80} max={740} step={10} value={wide || 240} onChange={(e) => patchNode(tn.id, { tw: Number(e.target.value) }, `tw:${tn.id}`)} className="flex-1" style={{ accentColor: "var(--color-primary)" }} data-testid="mm-tw" aria-label={lang === 'en' ? 'Line width' : 'Zeilenbreite'} />
+                  </label>
+                </div>
+              );
+            })()}
           </div>
         )}
 

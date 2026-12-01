@@ -1,3 +1,5 @@
+import { RecurringConfirmationPrompt } from '../mediLog/RecurringConfirmationPrompt';
+import { answerRecurring, usePendingRecurring } from '../mediLog/recurringPending';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check, ChevronDown, Play } from 'lucide-react';
@@ -30,6 +32,7 @@ export function DayFlowPage({ phase }: { phase: DayPhase }) {
     markOpened(phase);
     bump((n) => n + 1);
   }, [phase]);
+  const pendingMeds = usePendingRecurring();
   const done = doneOptions(phase);
   const went = wentOptions(phase);
   const routines = routinesRepo.getAll().sort((a, b) => a.createdAt.localeCompare(b.createdAt));
@@ -101,6 +104,7 @@ export function DayFlowPage({ phase }: { phase: DayPhase }) {
             {en ? 'Show this invitation at all' : 'Diese Einladung überhaupt anzeigen'}
           </label>
         </div>
+        {pendingMeds.length > 0 && <div data-testid="day-flow-meds"><RecurringConfirmationPrompt pending={pendingMeds} onAnswer={answerRecurring} /></div>}
         {doneCount > 0 && (
           <div className="flex items-center gap-3 rounded-[var(--radius-lg)] p-3" style={{ background: 'var(--color-primary-soft)' }} data-testid="day-flow-note">
             <LichtCompanion size="small" joyBurst={allDone ? 'dance' : 'hop'} />

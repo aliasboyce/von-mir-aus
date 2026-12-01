@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useT } from '../../i18n';
 import { useSettings } from '../../state/SettingsContext';
 import { gatherReviewDays } from '../reviews/reviewData';
-import { dayKey } from '../calendar/calendarRepo';
+import { dayKey, personLabelOf } from '../calendar/calendarRepo';
 import { networkRepo } from '../safetyNet/networkRepo';
 import { formatClock } from '../reviews/reviewChartLayout';
 
@@ -29,7 +29,7 @@ export function TodaySoFar() {
     day.skillUses.forEach((u) => events.push({ at: formatClock(u.endedAt), text: `${formatClock(u.endedAt)} ${u.skillTitle.replace(/^[^:]+: /, '')}` }));
     const people = networkRepo.getAll();
     day.appointments.forEach((a) => {
-      const person = a.personId ? people.find((p) => p.id === a.personId) : undefined;
+      const person = personLabelOf(a, people, 'de');
       events.push({ at: a.time, text: `${person?.name ?? a.title} ${t.todaySoFar.at} ${a.time}` });
     });
   }

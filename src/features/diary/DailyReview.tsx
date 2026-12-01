@@ -24,7 +24,8 @@ import { groupByDay } from '../../services/groupByDay';
 import { skillUsesRepo } from '../resources/skillUsesRepo';
 import { routineRunsRepo } from '../routines/routinesRepo';
 import { routineRunLine, routineRunTime } from '../routines/routineRunText';
-import { appointmentsRepo, wishesRepo, wishCountsAsWanted, wishIntentsOf, type Appointment, type Wish } from '../calendar/calendarRepo';
+import { DayNeedsLine } from '../needsInsight/NeedsInsightBlock';
+import { appointmentsRepo, personEntriesOf, wishesRepo, wishCountsAsWanted, wishIntentsOf, type Appointment, type Wish } from '../calendar/calendarRepo';
 import { intentLabel } from '../calendar/wishIntentMeta';
 import { activityRepo } from '../../services/activityLog';
 import { zugangRepo } from '../zugang/zugangRepo';
@@ -181,6 +182,8 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
             </div>
           )}
 
+          <DayNeedsLine day={day} />
+
           {/* "Im Tagesrueckblick soll die klare Kurve der Anspannung mit den
            * Farbbereichen angezeigt werden — jeder Wert, jede Farbe, jede
            * Uhrzeit, vergroesserbar, als PDF" — replaces the tiny sketch
@@ -295,15 +298,15 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
               <p className="text-[12px] text-[var(--color-text-faint)] mb-1.5">{t.calendar.reviewAppointments}</p>
               <div className="flex flex-col gap-2">
                 {appointments.map((a) => {
-                  const person = a.personId ? networkRepo.getAll().find((p) => p.id === a.personId) : undefined;
+                  const persons = personEntriesOf(a, networkRepo.getAll());
                   return (
                     <div key={a.id} className="rounded-[var(--radius-md)] p-2.5" style={{ background: 'var(--color-surface-muted)' }}>
                       <p className="text-[13px] text-[var(--color-text)]">
                         <span className="tabular-nums text-[var(--color-text-faint)]">{a.time}</span> {a.title}
                       </p>
-                      {person && (
-                        <div className="mt-1">
-                          <PersonLine entry={person} size={24} />
+                      {persons.length > 0 && (
+                        <div className="mt-1 flex flex-col gap-1">
+                          {persons.map((person) => <PersonLine key={person.id} entry={person} size={24} />)}
                         </div>
                       )}
                       {a.reflection && <p className="text-[12.5px] text-[var(--color-text-muted)] italic mt-1.5 whitespace-pre-line">„{a.reflection}“</p>}

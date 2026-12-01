@@ -6,6 +6,7 @@ import { useSettings } from '../../state/SettingsContext';
 import { SearchButton } from '../../components/navigation/SearchButton';
 import { HelpButton } from '../../components/navigation/HelpButton';
 import { ADDON_GROUPS } from './exploreMapData';
+import { DiaryShortcut } from '../diary/DiaryShortcut';
 import { ExtraGroups, EVERYDAY_GROUP_KEYS, EVERYDAY_COLOR_VALUE } from './ExploreMap';
 
 const pinStore = createKeyValueStore<string[]>('alltag-pins', []);
@@ -38,6 +39,7 @@ export function AlltagPage() {
           <HelpButton helpKey="entdecken" />
         </div>
       </div>
+      <DiaryShortcut className="mb-4" />
       <p className="text-[13.5px] text-[var(--color-text-muted)] leading-relaxed mb-5">
         {en ? 'The practical things in your day: appointments, medication, parking box, lists, diary. All of this is also in Explore.' : 'Das Praktische im Tag: Termine, Medikamente, Parkbox, Listen, Tagebuch. Alles hier findest du auch unter Entdecken.'}
       </p>

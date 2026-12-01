@@ -55,6 +55,7 @@ export const ALL_STORAGE_KEYS: string[] = [
   'projects',
   'project-folders',
   'network-link-meta',
+  'network-groups',
   'network-link-categories',
   'custom-lichtwesen',
   'custom-theme-palettes',

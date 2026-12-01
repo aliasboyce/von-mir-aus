@@ -35,6 +35,9 @@ import { distinctCheckInDays } from '../garden/gardenGrowth';
 import type { PolyvagalZone } from '../../data/types';
 import { isBookLocked } from './bookLock';
 import { richToPlain } from '../../services/richText';
+import { weatherRepo } from '../innerWeather/weatherRepo';
+import { NeedsInsightBlock } from '../needsInsight/NeedsInsightBlock';
+import { personEntriesOf } from '../calendar/calendarRepo';
 
 const PERIOD_DAYS = { week: 7, month: 30 } as const;
 
@@ -145,7 +148,8 @@ export function WeeklyReviewPage() {
       .filter((g) => g.daysThisWeek > 0)
       .sort((a, b) => b.daysThisWeek - a.daysThisWeek);
 
-    const totalActivity = checkIns.length + resourceUses + bridgeUses + diaryEntries.length + mediLogEntries.length + zugangCount + accessGapEntriesThisWeek.length + gardenThisWeek.length;
+    const weatherNeeds = weatherRepo.getAll().filter((w) => w.need && new Date(w.createdAt).getTime() >= cutoff).length;
+    const totalActivity = weatherNeeds + checkIns.length + resourceUses + bridgeUses + diaryEntries.length + mediLogEntries.length + zugangCount + accessGapEntriesThisWeek.length + gardenThisWeek.length;
 
     return {
       checkIns, zoneCounts, resourceUses, bridgeUses, resourceNames, bridgeNames, helpfulYes,
@@ -276,6 +280,7 @@ export function WeeklyReviewPage() {
 
             {/* Verlauf & Auffälligkeiten (7/30/90 Tage), automatisch berechnet */}
             <ReviewInsightsBlock key={period} initialDays={period === 'month' ? 30 : 7} />
+            <NeedsInsightBlock key={`needs-${period}`} initialDays={period === 'month' ? 30 : 7} />
             <ReflectionNotesBlock key={`refl-${period}`} days={DAYS} />
 
             {/* 4 — Moment der Woche, statt einer flachen Liste */}
@@ -295,15 +300,15 @@ export function WeeklyReviewPage() {
                 <p className="text-[13px] font-medium text-[var(--color-text)] mb-3">{t.calendar.reviewAppointments}</p>
                 <div className="flex flex-col gap-2.5">
                   {periodAppointments.map((a) => {
-                    const person = a.personId ? networkRepo.getAll().find((p) => p.id === a.personId) : undefined;
+                    const persons = personEntriesOf(a, networkRepo.getAll());
                     return (
                       <div key={a.id}>
                         <p className="text-[13px] text-[var(--color-text)]">
                           <span className="tabular-nums text-[var(--color-text-faint)]">{new Date(`${a.date}T12:00:00`).toLocaleDateString(isEn ? 'en-US' : 'de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })} · {a.time}</span> {a.title}
                         </p>
-                        {person && (
-                          <div className="mt-1">
-                            <PersonLine entry={person} size={24} />
+                        {persons.length > 0 && (
+                          <div className="mt-1 flex flex-col gap-1">
+                            {persons.map((person) => <PersonLine key={person.id} entry={person} size={24} />)}
                           </div>
                         )}
                         {a.reflection && <p className="text-[12.5px] text-[var(--color-text-muted)] italic mt-1 whitespace-pre-line">„{a.reflection}“</p>}

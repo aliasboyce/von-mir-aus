@@ -16,6 +16,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-termine-bedarf-scrapbook',
+    date: '2026',
+    items: [
+      'Termine: Du kannst mehrere Personen aus dem Netz eintragen (z. B. zwei Helfer:innen). Außerdem lässt sich ein Termin Woche für Woche wiederholen – Wochentage wählen, jedem eine eigene Uhrzeit geben, Wochenzahl festlegen. Die ganze Serie lässt sich wieder löschen.',
+      'Netz: Personen, die untereinander in Kontakt sind, lassen sich als Gruppe markieren – mit einem farbigen Hof statt vieler Linien.',
+      'Regelmedikation: Die Frage „Eingenommen?“ ist wieder da – im Postfach, auf der Startseite und beim Tag beginnen.',
+      'Bedürfnisse: Im Tages- und Wochenrückblick siehst du, was du gebraucht hast. „Mir fällt auf …“ zeigt Zusammenhänge (Tageszeit, Wetter, nach einer Übung, mit bestimmten Menschen) – alles nur Beobachtungen, „Passt nicht“ blendet sie aus.',
+      'Scrapbook: Text links, mittig oder rechts ausrichten, die Zeilenbreite einstellen (eine ganze Zeile passt), „Fixieren“ gegen versehentliches Verschieben, Zoom bis 800 % mit einem Fingertipp auf die Prozentzahl, Umblättern langsamer und weicher.',
+      'Tagebuch: leichter zu finden (Alltag und Entdecken), Schriftfarbe frei wählbar, im Dunkelmodus automatisch gut lesbar.',
+    ],
+    itemsEn: [
+      'Appointments: add several people from your network (e.g. two helpers). An appointment can also repeat week by week – pick weekdays, give each its own time, choose the number of weeks. The whole series can be deleted again.',
+      'Network: people who are all in contact with each other can be marked as a group – with a coloured halo instead of many lines.',
+      'Regular medication: the “Taken?” question is back – in the mailbox, on the home screen and when starting the day.',
+      'Needs: the day and week reviews show what you needed. “I notice …” shows connections (time of day, weather, after an exercise, with certain people) – only observations; “Doesn’t fit” hides them.',
+      'Scrapbook: align text left, centre or right, set the line width (a whole line fits), “Fix” against accidental moving, zoom up to 800 % with one tap on the percentage, slower and softer page turning.',
+      'Diary: easier to find (Everyday and Explore), free text colour, automatically readable in dark mode.',
+    ],
+  },
+  {
     id: '2026-12-bearbeiten-sortieren',
     date: '2026',
     items: [

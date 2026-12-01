@@ -21,6 +21,7 @@ interface NetworkGraphFullscreenProps {
   onCompleteConnection?: (target: NetworkEntry) => void;
   onCancelConnecting?: () => void;
   onLinkTap?: (aId: string, bId: string) => void;
+  onGroupTap?: (groupId: string) => void;
   linksVersion?: number;
   /** photo button: saves the net as it is right now as a picture */
   onSnapshot?: () => Promise<'shared' | 'downloaded' | 'cancelled' | 'failed'>;
@@ -38,6 +39,7 @@ export function NetworkGraphFullscreen({
   onCompleteConnection,
   onCancelConnecting,
   onLinkTap,
+  onGroupTap,
   linksVersion,
   onSnapshot,
 }: NetworkGraphFullscreenProps) {
@@ -114,6 +116,7 @@ export function NetworkGraphFullscreen({
           onCompleteConnection={onCompleteConnection}
           onCancelConnecting={onCancelConnecting}
           onLinkTap={onLinkTap}
+          onGroupTap={onGroupTap}
           linksVersion={linksVersion}
         />
         <NetworkLegend categories={categories} />

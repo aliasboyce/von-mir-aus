@@ -8,7 +8,7 @@ import { networkRepo } from '../safetyNet/networkRepo';
 import { PersonLine } from './PersonAvatar';
 import { AppointmentFormModal } from './AppointmentFormModal';
 import { PlanSheet, planInfo } from './PlanSheet';
-import { appointmentsRepo, calendarCategoriesRepo, calendarPeriodsRepo, startOf, type Appointment } from './calendarRepo';
+import { appointmentsRepo, calendarCategoriesRepo, calendarPeriodsRepo, personEntriesOf, startOf, type Appointment } from './calendarRepo';
 import { ReminderMark } from './ReminderMark';
 import { periodMeta } from './PeriodSheet';
 import { useL } from '../projects/useL';
@@ -36,7 +36,7 @@ export function CalendarOverviewPage() {
 
   function row(a: Appointment) {
     const cat = categories.find((c) => c.id === a.categoryId);
-    const person = a.personId ? people.find((p) => p.id === a.personId) : undefined;
+    const persons = personEntriesOf(a, people);
     return (
       <button key={a.id} onClick={() => setEditing(a)} className="text-left rounded-[var(--radius-lg)] p-3" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderLeft: `5px solid ${cat?.color ?? 'var(--color-text-faint)'}` }}>
         <p className="text-[12px] text-[var(--color-text-faint)] tabular-nums">
@@ -45,9 +45,9 @@ export function CalendarOverviewPage() {
           <ReminderMark a={a} lang={lang} />
         </p>
         <p className="text-[14.5px] text-[var(--color-text)]">{planInfo(a)?.emoji ?? ''} {a.title}</p>
-        {person && (
-          <div className="mt-1">
-            <PersonLine entry={person} size={26} />
+        {persons.length > 0 && (
+          <div className="mt-1 flex flex-col gap-1">
+            {persons.map((person) => <PersonLine key={person.id} entry={person} size={26} />)}
           </div>
         )}
       </button>

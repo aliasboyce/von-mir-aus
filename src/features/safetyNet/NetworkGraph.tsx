@@ -10,6 +10,7 @@ import { computePositions, netBounds, validParentId, type Pt } from './networkLa
 import { linkCategoriesRepo, linkMetaStore, resolveLink, DEFAULT_LINK_COLOR } from './networkLinks';
 import type { CenterNodeConfig } from './networkCategories';
 import type { NetworkCategoryConfig, NetworkEntry } from '../../data/types';
+import { groupShape, groupsFor } from './networkGroups';
 import { networkBackgroundStore, cssForNetworkBackground, type NetworkBackground } from './networkBackground';
 
 interface NetworkGraphProps {
@@ -27,6 +28,8 @@ interface NetworkGraphProps {
   connectingFromId?: string | null;
   onCompleteConnection?: (target: NetworkEntry) => void;
   onCancelConnecting?: () => void;
+  /** tap on a group's name tag: opens the groups editor on that group */
+  onGroupTap?: (groupId: string) => void;
   /** tap on a line (free connection or sub-element link): opens its editor (name, colour, remove) */
   onLinkTap?: (aId: string, bId: string) => void;
   /** bump to re-read connection names/colours after the editor changed them */
@@ -49,6 +52,7 @@ export function NetworkGraph({
   onCompleteConnection,
   onCancelConnecting,
   onLinkTap,
+  onGroupTap,
   linksVersion = 0,
   background,
 }: NetworkGraphProps) {
@@ -237,6 +241,7 @@ export function NetworkGraph({
   const linkCats = useMemo(() => linkCategoriesRepo.getAll(), [linksVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   const linkMeta = useMemo(() => linkMetaStore.all(), [linksVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   const metaFor = (a: string, b: string) => resolveLink(linkMeta[pairKey(a, b)] ?? {}, linkCats);
+  const groups = useMemo(() => groupsFor(new Set(entries.map((e) => e.id))), [entries, linksVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const worldStyle: React.CSSProperties = {
     position: 'absolute',
@@ -292,6 +297,30 @@ export function NetworkGraph({
         {S > 0 && (
           <div style={worldStyle} data-testid="network-world" data-scale={expanded ? view.scale.toFixed(3) : '1'}>
             <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 100 100" aria-hidden="true">
+              {/* Gruppen: weicher Schimmer um Menschen, die miteinander in Kontakt sind – statt vieler Linien */}
+              {groups.map((g) => {
+                const pts = g.memberIds.map((id) => posOf(id));
+                const sh = groupShape(pts, 100);
+                const lw = 9;
+                return (
+                  <g key={`grp-${g.id}`} data-testid={`net-group-${g.id}`}>
+                    <path d={sh.d} fill={g.color} fillOpacity={0.13} stroke={g.color} strokeOpacity={0.16} strokeWidth={lw} strokeLinejoin="round" strokeLinecap="round" />
+                    <text
+                      x={sh.cx * 100}
+                      y={sh.top * 100 - lw / 2 - 0.6}
+                      fontSize={3.4}
+                      textAnchor="middle"
+                      fill="var(--color-text)"
+                      style={{ pointerEvents: 'all', cursor: 'pointer', fontWeight: 600 }}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={() => onGroupTap?.(g.id)}
+                      data-testid={`net-group-label-${g.id}`}
+                    >
+                      {g.symbol} {g.name}
+                    </text>
+                  </g>
+                );
+              })}
               {/* "you" → every top-level element (sub-elements hang under their parent instead) */}
               {entries.map((entry) => {
                 if (parentOf.get(entry.id)) return null;

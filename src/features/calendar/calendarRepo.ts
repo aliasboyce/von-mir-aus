@@ -22,8 +22,12 @@ export interface Appointment {
   /** Optional end of the period, 'HH:MM' (set when a Wartezimmer item gets a period). */
   endTime?: string;
   categoryId?: string;
-  /** NetworkEntry.id of the person this appointment is with. */
+  /** NetworkEntry.id of the person this appointment is with (the first one, when there are several). */
   personId?: string;
+  /** All people (also two helpers, two friends …). `personId` always mirrors the first one. */
+  personIds?: string[];
+  /** Termine einer Wiederholung gehören zusammen (gleiche Serie). */
+  seriesId?: string;
   note?: string;
   /** Minutes before the start; 0 = at the time; null/undefined = no reminder. */
   reminderMinutes?: number | null;
@@ -234,6 +238,19 @@ export function wishesOnDay(key: string): Wish[] {
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
+/** Everybody this appointment is with — older appointments only have `personId`. */
+export function personIdsOf(a: Pick<Appointment, 'personId' | 'personIds'>): string[] {
+  if (a.personIds && a.personIds.length > 0) return a.personIds;
+  return a.personId ? [a.personId] : [];
+}
+
+/** "A", "A und B", "A, B und C" */
+export function joinNames(names: string[], lang: 'de' | 'en' = 'de'): string {
+  if (names.length <= 1) return names[0] ?? '';
+  const and = lang === 'en' ? 'and' : 'und';
+  return `${names.slice(0, -1).join(', ')} ${and} ${names[names.length - 1]}`;
+}
+
 /** Notes written for "next time" that belong in front of this
  * appointment: the explicitly linked previous one, plus the latest
  * earlier appointment with the same person. Never the same text twice. */
@@ -242,12 +259,24 @@ export function carryNotesFor(a: Appointment): string[] {
   const notes: string[] = [];
   const linked = a.previousAppointmentId ? all.find((x) => x.id === a.previousAppointmentId) : undefined;
   if (linked?.noteForNext) notes.push(linked.noteForNext);
-  if (a.personId) {
+  const mine = personIdsOf(a);
+  if (mine.length > 0) {
     const start = startOf(a).getTime();
     const earlier = all
-      .filter((x) => x.id !== a.id && x.personId === a.personId && x.noteForNext && startOf(x).getTime() < start)
+      .filter((x) => x.id !== a.id && personIdsOf(x).some((id) => mine.includes(id)) && x.noteForNext && startOf(x).getTime() < start)
       .sort((x, y) => startOf(y).getTime() - startOf(x).getTime())[0];
     if (earlier?.noteForNext && !notes.includes(earlier.noteForNext)) notes.push(earlier.noteForNext);
   }
   return notes;
+}
+
+/** Names of everyone in the appointment, from the given network entries. */
+export function personLabelOf(a: Pick<Appointment, 'personId' | 'personIds'>, people: { id: string; name: string }[], lang: 'de' | 'en' = 'de'): { name: string } | undefined {
+  const names = personIdsOf(a).map((id) => people.find((p) => p.id === id)?.name).filter((n): n is string => !!n);
+  return names.length > 0 ? { name: joinNames(names, lang) } : undefined;
+}
+
+/** The network entries of everyone in the appointment (for avatars). */
+export function personEntriesOf<T extends { id: string }>(a: Pick<Appointment, 'personId' | 'personIds'>, people: T[]): T[] {
+  return personIdsOf(a).map((id) => people.find((p) => p.id === id)).filter((p): p is T => !!p);
 }

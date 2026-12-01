@@ -22,6 +22,10 @@ const DESK: CSSProperties = {
   background: 'radial-gradient(ellipse at 50% 25%, #8a7152 0%, #6a5439 55%, #4c3b28 100%)',
 };
 
+/** Umblättern: bewusst langsam und weich (kein Ruck, keine Hast). Wer Bewegung reduziert hat, bekommt ein kurzes, ruhiges Überblenden. */
+const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const flipMs = () => (reduceMotion() ? 420 : 1500);
+
 /** Das Buch: aufgeschlagen als Doppelseite (zwei A4-Seiten), umblättern, auf eine Seite tippen = hineinzoomen. */
 export function ScrapbookBookPage() {
   const { bookId } = useParams();
@@ -92,7 +96,7 @@ export function ScrapbookBookPage() {
       setSpread(t);
       remember(t);
       setFlip(null);
-    }, 680);
+    }, flipMs() + 60);
   };
 
   // Tastatur: Pfeile
@@ -200,11 +204,20 @@ export function ScrapbookBookPage() {
     left: dir === 'next' ? pageW : 0,
     transformOrigin: dir === 'next' ? 'left center' : 'right center',
     transformStyle: 'preserve-3d',
-    transition: 'transform .66s cubic-bezier(.45,.05,.3,1)',
+    transition: `transform ${flipMs()}ms cubic-bezier(.45,.02,.2,1)`,
     transform: go ? `rotateY(${dir === 'next' ? -180 : 180}deg)` : 'rotateY(0deg)',
     zIndex: 5,
   });
   const face: CSSProperties = { position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' };
+  /** Licht und Schatten auf dem Blatt: die Vorderseite dunkelt beim Wegdrehen ab, die Rückseite hellt auf */
+  const leafShade = (go: boolean, back: boolean): CSSProperties => ({
+    position: 'absolute',
+    inset: 0,
+    pointerEvents: 'none',
+    background: 'linear-gradient(90deg, rgba(40,25,8,.55), rgba(40,25,8,.1))',
+    opacity: back ? (go ? 0 : 0.55) : go ? 0.55 : 0,
+    transition: `opacity ${flipMs()}ms ${back ? 'cubic-bezier(.2,.6,.4,1)' : 'cubic-bezier(.5,0,.8,.5)'}`,
+  });
 
   const labelPages = () => {
     const a = left >= 0 ? left + 1 : null;
@@ -232,6 +245,7 @@ export function ScrapbookBookPage() {
         <div className="text-white/90 [&_button]:text-white/90"><MoreMenu testId="scrap-menu" items={menu} /></div>
       </div>
 
+      <style>{`@keyframes scrap-cast { 0% { opacity: 0 } 45% { opacity: .9 } 100% { opacity: 0 } }`}</style>
       <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden" onPointerDown={onDown} onPointerUp={onUp}>
         <div
           ref={stageRef}
@@ -256,9 +270,12 @@ export function ScrapbookBookPage() {
           </div>
           <div className="absolute pointer-events-none" style={{ left: pageW - 1, top: 0, bottom: 0, width: 2, background: 'rgba(60,40,15,.45)', zIndex: 2 }} />
           {flip && (
+            <div className="absolute pointer-events-none" style={{ top: 0, bottom: 0, width: pageW, left: flip.dir === 'next' ? pageW : 0, zIndex: 3, background: flip.dir === 'next' ? 'linear-gradient(90deg, rgba(30,18,4,.45), rgba(30,18,4,0) 70%)' : 'linear-gradient(270deg, rgba(30,18,4,.45), rgba(30,18,4,0) 70%)', animation: `scrap-cast ${flipMs()}ms ease-in-out both` }} data-testid="scrap-cast" />
+          )}
+          {flip && (
             <div style={leafStyle(flip.dir, flip.go)} data-testid="scrap-leaf">
-              <div style={face}>{flip.dir === 'next' ? slot(right, 'r', false) : slot(left, 'l', false)}</div>
-              <div style={{ ...face, transform: 'rotateY(180deg)' }}>{flip.dir === 'next' ? slot(sp0!.left, 'l', false) : slot(sp0!.right, 'r', false)}</div>
+              <div style={face}>{flip.dir === 'next' ? slot(right, 'r', false) : slot(left, 'l', false)}<div style={leafShade(flip.go, false)} /></div>
+              <div style={{ ...face, transform: 'rotateY(180deg)' }}>{flip.dir === 'next' ? slot(sp0!.left, 'l', false) : slot(sp0!.right, 'r', false)}<div style={leafShade(flip.go, true)} /></div>
             </div>
           )}
         </div>

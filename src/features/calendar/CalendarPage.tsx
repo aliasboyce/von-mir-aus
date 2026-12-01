@@ -49,6 +49,7 @@ import {
   type CalendarBookmark,
   type CalendarPeriod,
   type WishIntent,
+  personEntriesOf,
 } from './calendarRepo';
 import { IntentBadges, IntentPicker } from './wishIntents';
 
@@ -326,7 +327,7 @@ export function CalendarPage() {
               );
             }
             const a = it.a as Appointment;
-            const person = a.personId ? people.find((p) => p.id === a.personId) : undefined;
+            const persons = personEntriesOf(a, people);
             const carry = carryNotesFor(a);
             const pi = planInfo(a);
             if (pi) {
@@ -358,9 +359,9 @@ export function CalendarPage() {
                   <ReminderMark a={a} lang={lang} />
                 </p>
                 <p className="text-[15px] text-[var(--color-text)] mb-1">{a.title}</p>
-                {person && (
-                  <div className="mb-1.5">
-                    <PersonLine entry={person} size={30} />
+                {persons.length > 0 && (
+                  <div className="mb-1.5 flex flex-col gap-1">
+                    {persons.map((person) => <PersonLine key={person.id} entry={person} size={30} />)}
                   </div>
                 )}
                 {a.note && <p className="text-[12.5px] text-[var(--color-text-muted)] leading-relaxed whitespace-pre-line">{a.note}</p>}

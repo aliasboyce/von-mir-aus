@@ -5,6 +5,8 @@ import { useT } from '../../i18n';
 import { markAllMailRead, markMailRead, useMailbox, type MailItem, type MailKind } from '../../services/mailbox';
 import { FollowUpBody, isFollowUpMail } from '../calendar/FollowUpBody';
 import { ReviewMailBody, isReviewMail } from '../reviews/ReviewMailBody';
+import { RecurringConfirmationPrompt } from '../mediLog/RecurringConfirmationPrompt';
+import { answerRecurring, usePendingRecurring } from '../mediLog/recurringPending';
 
 /** A live entry computed by HomePage from state that already lives
  * there (a due letter, today's check-in reminder, a custom reminder).
@@ -69,7 +71,8 @@ export function PostfachPanel({ live }: { live: LiveEntry[] }) {
   const { items, unread } = useMailbox();
   const [showEarlier, setShowEarlier] = useState(false);
   const read = items.filter((m) => m.readAt).slice(0, 12);
-  const nothing = live.length === 0 && unread.length === 0;
+  const pendingMeds = usePendingRecurring();
+  const nothing = live.length === 0 && unread.length === 0 && pendingMeds.length === 0;
 
   return (
     <div className="mb-6 rounded-[var(--radius-lg)] p-4 animate-in" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
@@ -86,6 +89,8 @@ export function PostfachPanel({ live }: { live: LiveEntry[] }) {
       </div>
 
       {nothing && <p className="text-[13px] text-[var(--color-text-faint)]">{t.postfach.empty}</p>}
+
+      {pendingMeds.length > 0 && <div className="-mb-2" data-testid="postfach-meds"><RecurringConfirmationPrompt pending={pendingMeds} onAnswer={answerRecurring} /></div>}
 
       <div className="flex flex-col gap-2.5">
         {live.map((e) => {

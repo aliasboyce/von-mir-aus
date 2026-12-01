@@ -4,7 +4,7 @@ import { useSettings } from '../../state/SettingsContext';
 import { addMail } from '../../services/mailbox';
 import { notifyHint } from '../../services/hintFeedback';
 import { networkRepo } from '../safetyNet/networkRepo';
-import { appointmentsRepo, calendarBookmarksRepo, calendarPeriodsRepo, carryNotesFor, dayKey, getReminderRules, reminderOffsets, startOf, wishesOnDay, wishIntentsOf, type Appointment } from './calendarRepo';
+import { appointmentsRepo, calendarBookmarksRepo, calendarPeriodsRepo, carryNotesFor, dayKey, getReminderRules, personLabelOf, reminderOffsets, startOf, wishesOnDay, wishIntentsOf, type Appointment } from './calendarRepo';
 import { waitItemsRepo } from '../parkbox/parkboxRepo';
 
 const MIN = 60 * 1000;
@@ -42,7 +42,7 @@ export function CalendarSync() {
         const start = startOf(a).getTime();
         if (Number.isNaN(start)) return;
         const tag = `${a.id}-${a.date}-${a.time}`;
-        const person = a.personId ? people.find((p) => p.id === a.personId) : undefined;
+        const person = personLabelOf(a, people, settings.language === 'en' ? 'en' : 'de');
         let changed: Partial<Appointment> = {};
 
         // --- reminders (one or several, "x vorher") ----------------------

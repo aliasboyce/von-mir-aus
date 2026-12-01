@@ -33,6 +33,7 @@ import { diaryRepo } from './diaryRepo';
 import { resizeImageFile } from '../../services/imageResize';
 import { DIARY_FONT_ORDER, DIARY_FONT_META, type DiaryFont } from './diaryFonts';
 import { getCategoryStyle, setCategoryStyle } from './diaryCategoryStyles';
+import { readableOnSurface } from './diaryContrast';
 import { DiaryCategoryStyleModal } from './DiaryCategoryStyleModal';
 import {
   diaryCategoriesStore,
@@ -150,7 +151,7 @@ export function DiaryPage() {
       fontFamily: meta.family,
       fontSize: meta.fontSize,
       lineHeight: meta.lineHeight,
-      color: override.color,
+      color: override.color ? readableOnSurface(override.color) : undefined,
     };
   }
   const [exportOpen, setExportOpen] = useState(false);

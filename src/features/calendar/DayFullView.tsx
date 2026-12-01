@@ -7,7 +7,7 @@ import { useSettings } from '../../state/SettingsContext';
 import { networkRepo } from '../safetyNet/networkRepo';
 import { routinesRepo } from '../routines/routinesRepo';
 import { describePattern, markHandled, schedulesOnDay, type RoutineSchedule } from '../routines/routineSchedule';
-import { appointmentsOnDay, bookmarksOnDay, calendarCategoriesRepo, parseDay, periodsOnDay, wishesOnDay, wishesRepo, type Appointment, type CalendarBookmark } from './calendarRepo';
+import { personLabelOf, appointmentsOnDay, bookmarksOnDay, calendarCategoriesRepo, parseDay, periodsOnDay, wishesOnDay, wishesRepo, type Appointment, type CalendarBookmark } from './calendarRepo';
 import { ReminderMark } from './ReminderMark';
 import { periodDayInfo, periodMeta } from './PeriodSheet';
 import { planInfo } from './PlanSheet';
@@ -97,7 +97,7 @@ export function DayFullView({ day, todayKey, onClose, onEditAppt, onEditSched }:
                 (() => {
                   const a = it.a;
                   const pi = planInfo(a);
-                  const person = a.personId ? people.find((p) => p.id === a.personId) : undefined;
+                  const person = personLabelOf(a, people, lang);
                   const color = pi?.color ?? categories.find((c) => c.id === a.categoryId)?.color ?? 'var(--color-text-faint)';
                   return (
                     <div className="flex items-stretch rounded-[22px] overflow-hidden" style={{ background: pi ? `${color}1f` : 'var(--color-surface)', border: pi ? `2px dashed ${color}` : '1px solid var(--color-border)', borderLeft: pi ? undefined : `6px solid ${color}` }}>

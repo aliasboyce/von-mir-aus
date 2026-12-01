@@ -48,6 +48,9 @@ export interface MMNode {
   /** "Schloss geöffnet": the text size is set on its own (`tsz`, factor on the S–XL size) and no longer grows with the shape */
   tfree?: boolean;
   tsz?: number;
+  /** text width in world px (lines wrap there; the box is at least that wide) and text alignment inside the box: l / c (default) / r */
+  tw?: number;
+  ta?: 'l' | 'c' | 'r';
   /** folded: to-do / table / pros & cons / long text show only a short summary */
   fold?: boolean;
   /** animation (loops); speed 1 slow … 3 fast; ganim = the whole group moves as one piece */
@@ -394,6 +397,8 @@ export interface NodeLayout {
   symbolY: number;
   /** sideways shift of the text block (arrows) */
   textDx?: number;
+  /** half the width of the text block (for left / right aligned text) */
+  textHalf?: number;
   /** scale factor that was applied (free scaling) */
   k: number;
 }
@@ -430,9 +435,9 @@ export function layoutNode(n: MMNode): NodeLayout {
   const k = n.shape === 'frame' || n.shape === 'maplink' || BLOCK_SHAPES.has(n.shape) ? 1 : Math.min(8, Math.max(0.2, n.sc ?? 1));
   let L: NodeLayout;
   if (k === 1) L = { ...b, k: 1 };
-  else if (n.tfree) L = { ...b, w: b.w * k, h: b.h * k, k };
-  else L = { ...b, w: b.w * k, h: b.h * k, fs: b.fs * k, lh: b.lh * k, symbolSize: b.symbolSize * k, textTop: b.textTop * k, symbolY: b.symbolY * k, textDx: b.textDx ? b.textDx * k : undefined, k };
-  if (STRETCHABLE(n) && (n.sx || n.sy)) L = { ...L, w: L.w * Math.min(6, Math.max(0.3, n.sx ?? 1)), h: L.h * Math.min(6, Math.max(0.3, n.sy ?? 1)) };
+  else if (n.tfree) L = { ...b, w: b.w * k, h: b.h * k, textHalf: b.textHalf ? b.textHalf * k : undefined, k };
+  else L = { ...b, w: b.w * k, h: b.h * k, fs: b.fs * k, lh: b.lh * k, symbolSize: b.symbolSize * k, textTop: b.textTop * k, symbolY: b.symbolY * k, textDx: b.textDx ? b.textDx * k : undefined, textHalf: b.textHalf ? b.textHalf * k : undefined, k };
+  if (STRETCHABLE(n) && (n.sx || n.sy)) L = { ...L, w: L.w * Math.min(6, Math.max(0.3, n.sx ?? 1)), h: L.h * Math.min(6, Math.max(0.3, n.sy ?? 1)), textHalf: L.textHalf ? L.textHalf * Math.min(6, Math.max(0.3, n.sx ?? 1)) : undefined };
   return L;
 }
 
@@ -520,8 +525,11 @@ function layoutBase(n: MMNode): Omit<NodeLayout, 'k'> {
     : n.shape === 'oval' || n.shape === 'cloud' ? basis * 0.8
     : n.shape === 'hexagon' ? basis * 0.86
     : basis - 2 * padX;
+  // own text width: the lines wrap exactly there (plain boxes and the like – the shapes with their own inner area keep theirs)
+  const twOn = !!n.tw && !fit && !['diamond', 'circle', 'oval', 'cloud', 'hexagon'].includes(n.shape);
+  const textWUse = twOn ? Math.max(40, Math.min(2000, n.tw!)) : textW;
   const fwf = fontW(n);
-  let lines = n.text.trim() ? wrapText(n.text, textW / fwf, fs) : [];
+  let lines = n.text.trim() ? wrapText(n.text, textWUse / fwf, fs) : [];
   if (n.fold && lines.length > 3) lines = [...lines.slice(0, 2), lines[2].replace(/\s*\S{0,3}$/, '') + ' …'];
   const widest = lines.reduce((m, l) => Math.max(m, approxTextWidth(l, fs) * fwf), 0);
   const symbolBlock = n.symbol ? symbolSize + (lines.length ? fs * 0.15 : 0) : 0;
@@ -575,9 +583,12 @@ function layoutBase(n: MMNode): Omit<NodeLayout, 'k'> {
       w = Math.max(basis * 0.55, contentW + padX * 2);
       h = contentH + padY * 2;
   }
+  if (twOn) w = Math.max(w, textWUse + padX * (n.shape === 'plain' ? 0.6 : 2));
+  const half = twOn || (!fit && !['diamond', 'circle', 'oval', 'cloud', 'hexagon'].includes(n.shape)) ? Math.max(8, (w - padX * (n.shape === 'plain' ? 0.6 : 2)) / 2) : Math.min(textW, w * 0.8) / 2;
   const top = -contentH / 2 + (fit?.dy ?? 0) * h;
   return {
     w,
+    textHalf: half,
     h,
     lines,
     fs,
@@ -1013,6 +1024,8 @@ export function validatePayload(x: unknown): SharedMapPayload | null {
       op: clampN(r.op, 0.02, 1),
       variant: typeof r.variant === 'string' && r.variant ? str(r.variant, 20) : undefined,
       lock: r.lock === true ? true : undefined,
+      tw: clampN(r.tw, 40, 2000),
+      ta: oneOf(r.ta, ['l', 'c', 'r'] as const),
       items: Array.isArray(r.items)
         ? r.items.slice(0, 80).map((it, i) => {
             const o2 = (it ?? {}) as Record<string, unknown>;

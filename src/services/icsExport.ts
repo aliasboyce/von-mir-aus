@@ -1,5 +1,5 @@
 import type { Appointment, CalendarCategory } from '../features/calendar/calendarRepo';
-import { startOf, carryNotesFor, reminderOffsets } from '../features/calendar/calendarRepo';
+import { startOf, carryNotesFor, personIdsOf, reminderOffsets } from '../features/calendar/calendarRepo';
 
 /**
  * "Echte Erinnerungen auch bei geschlossener App": without a server the app
@@ -65,7 +65,7 @@ export function buildAppointmentsIcs(appointments: Appointment[], categories: Ca
     .map((a) => {
       const start = startOf(a);
       const end = new Date(start.getTime() + 60 * 60 * 1000);
-      const who = personName(a.personId);
+      const who = personIdsOf(a).map((id) => personName(id)).filter(Boolean).join(' · ') || undefined;
       const cat = categories.find((c) => c.id === a.categoryId);
       const desc = [a.note, ...carryNotesFor(a)].filter(Boolean).join('\n');
       return [

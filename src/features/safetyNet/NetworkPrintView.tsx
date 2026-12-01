@@ -5,6 +5,7 @@ import { connectionCurvesStore, pairKey } from './connectionCurves';
 import { CENTER, computePositions, netBounds, validParentId } from './networkLayout';
 import type { NetworkBackground } from './networkBackground';
 import { getIcon } from '../../components/icons/networkIcons';
+import { groupShape, groupsFor } from './networkGroups';
 import { DEFAULT_LINK_COLOR, linkCategoriesRepo, linkMetaStore, resolveLink } from './networkLinks';
 
 interface NetworkPrintViewProps {
@@ -45,6 +46,7 @@ export function NetworkPrintView({ entries, categories, centerNode, labels, form
   const meta = linkMetaStore.all();
   const metaFor = (a: string, b: string) => resolveLink(meta[pairKey(a, b)] ?? {}, cats);
 
+  const groups = groupsFor(new Set(entries.map((e) => e.id)));
   const b = netBounds(positions);
   const spanW = (b.maxX - b.minX) * U;
   const spanH = (b.maxY - b.minY) * U;
@@ -155,6 +157,16 @@ export function NetworkPrintView({ entries, categories, centerNode, labels, form
           data-testid="network-print-svg"
         >
           {background && <NetBackdrop bg={background} x={minX} y={minY} w={w} h={h} />}
+          {groups.map((g) => {
+            const sh = groupShape(g.memberIds.map((id) => P(id)));
+            const lw = 90 * k;
+            return (
+              <g key={`g-${g.id}`}>
+                <path d={sh.d} fill={g.color} fillOpacity={0.14} stroke={g.color} strokeOpacity={0.18} strokeWidth={lw} strokeLinejoin="round" strokeLinecap="round" />
+                <text x={sh.cx} y={sh.top - lw / 2 - 8 * k} fontSize={font * 0.95} textAnchor="middle" fill="#2a2520" fontWeight={600}>{g.name}</text>
+              </g>
+            );
+          })}
           {entries.map((e) => {
             if (parentOf.get(e.id)) return null;
             const p = P(e.id);
@@ -290,6 +302,20 @@ export function NetworkPrintView({ entries, categories, centerNode, labels, form
                 <div key={label} data-pdf-dot={color} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ width: 22, height: 4, borderRadius: 2, background: color, display: 'inline-block' }} />
                   <span style={{ fontSize: 12 }}>{label}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {groups.length > 0 && (
+          <>
+            <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 6px' }}>{lang === 'en' ? 'Groups (in contact with each other)' : 'Gruppen (untereinander im Kontakt)'}</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 14 }}>
+              {groups.map((g) => (
+                <div key={g.id} data-pdf-dot={g.color} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ width: 11, height: 11, borderRadius: 999, background: g.color, display: 'inline-block', flexShrink: 0 }} />
+                  <span style={{ fontSize: 12 }}><strong>{g.name}</strong>: {g.memberIds.map((id) => byId.get(id)?.name).filter(Boolean).join(', ')}</span>
                 </div>
               ))}
             </div>

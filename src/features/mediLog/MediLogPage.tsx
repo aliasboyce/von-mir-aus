@@ -24,8 +24,8 @@ import { MediLogOverallPrintView } from './MediLogOverallPrintView';
 import { RangeEntryModal } from './RangeEntryModal';
 import { RecurringMedicationsModal } from './RecurringMedicationsModal';
 import { RecurringConfirmationPrompt } from './RecurringConfirmationPrompt';
-import { recurringMedicationsRepo, doseForDate } from './recurringMedicationsRepo';
-import { pendingRecurringInstances, type PendingInstance } from './recurringPending';
+import { recurringMedicationsRepo } from './recurringMedicationsRepo';
+import { answerRecurring, pendingRecurringInstances, type PendingInstance } from './recurringPending';
 import { MedicationManagerModal } from './MedicationManagerModal';
 import { deleteEntries, deleteSaved, restoreEntries, savedOfEntries } from './mediDelete';
 import { medicationPackagesRepo } from './medicationPackagesRepo';
@@ -69,25 +69,7 @@ export function MediLogPage() {
   const pending = useMemo(() => pendingRecurringInstances(recurring, entries), [recurring, entries]);
 
   function handleRecurringAnswer(instance: PendingInstance, answer: 'taken' | 'skipped' | 'now') {
-    const now = new Date();
-    const today = now.toISOString().slice(0, 10);
-    const takenAt =
-      answer === 'now' ? now.toISOString() : new Date(`${today}T${instance.time}:00`).toISOString();
-    const dose = doseForDate(instance.recurring, takenAt.slice(0, 10));
-    const entry: MediLogEntry = {
-      id: createId('medi'),
-      name: instance.recurring.name,
-      medicationId: instance.recurring.medicationId,
-      doseValue: dose.doseValue,
-      doseUnit: dose.doseUnit,
-      takenAt,
-      status: answer === 'skipped' ? 'skipped' : 'taken',
-      recurringMedicationId: instance.recurring.id,
-      recurringTimeSlot: instance.time,
-      createdAt: now.toISOString(),
-      updatedAt: now.toISOString(),
-    };
-    mediLogRepo.save(entry);
+    answerRecurring(instance, answer);
     refresh();
   }
   const [chartFullscreen, setChartFullscreen] = useState(false);

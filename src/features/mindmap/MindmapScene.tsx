@@ -374,7 +374,7 @@ export function NodeView({
                       </text>
                     ))
                   : L.lines.map((line, i) => (
-                      <text key={i} x={L.textDx ?? 0} y={L.textTop + i * L.lh} fontSize={L.fs} fill={st.text} textAnchor="middle" fontWeight={weight} {...textProps} style={{ userSelect: 'none' }}>
+                      <text key={i} x={(L.textDx ?? 0) + (node.ta === 'l' ? -(L.textHalf ?? 0) : node.ta === 'r' ? (L.textHalf ?? 0) : 0)} y={L.textTop + i * L.lh} fontSize={L.fs} fill={st.text} textAnchor={node.ta === 'l' ? 'start' : node.ta === 'r' ? 'end' : 'middle'} fontWeight={weight} {...textProps} style={{ userSelect: 'none' }}>
                         {line}
                       </text>
                     )))}

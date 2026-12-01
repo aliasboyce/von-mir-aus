@@ -4,6 +4,7 @@ import { Gift, BookA, Layers } from 'lucide-react';
 import { SearchButton } from '../../components/navigation/SearchButton';
 import { HelpButton } from '../../components/navigation/HelpButton';
 import { ExploreMap } from './ExploreMap';
+import { DiaryShortcut } from '../diary/DiaryShortcut';
 import { useT } from '../../i18n';
 import { useSettings } from '../../state/SettingsContext';
 
@@ -31,6 +32,7 @@ export function ExplorePage() {
           <HelpButton helpKey="entdecken" />
         </div>
       </div>
+      <DiaryShortcut className="mb-3" />
       <div className="grid grid-cols-3 gap-2 mb-8">
         {doors.map((d) => (
           <Link

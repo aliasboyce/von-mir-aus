@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { CalendarDays, Plus } from 'lucide-react';
 import { useT } from '../../i18n';
 import { useSettings } from '../../state/SettingsContext';
-import { appointmentsRepo, calendarCategoriesRepo, carryNotesFor, startOf } from './calendarRepo';
+import { appointmentsRepo, calendarCategoriesRepo, carryNotesFor, personIdsOf, startOf } from './calendarRepo';
 
 /**
  * "Beim Sicherheitsnetzwerk soll bei der jeweiligen Person, wenn man
@@ -19,7 +19,7 @@ export function NextAppointmentBlock({ personId, personName }: { personId: strin
   const { settings } = useSettings();
   const locale = settings.language === 'de' ? 'de-DE' : 'en-US';
   const now = Date.now() - 60 * 60 * 1000;
-  const mine = appointmentsRepo.getAll().filter((a) => a.personId === personId);
+  const mine = appointmentsRepo.getAll().filter((a) => personIdsOf(a).includes(personId));
   const upcoming = mine.filter((a) => startOf(a).getTime() >= now).sort((a, b) => startOf(a).getTime() - startOf(b).getTime());
   const next = upcoming[0];
   const categories = calendarCategoriesRepo.getAll();

@@ -42,6 +42,8 @@ import { pickHomeContextLine, pickCustomHomeLine } from './homeCompanionLines';
 import { WeatherExplainerModal } from '../innerWeather/WeatherExplainerModal';
 import { SkyAmbiance } from '../../components/shared/SkyAmbiance';
 import { PostfachButton, PostfachPanel, type LiveEntry } from './PostfachPanel';
+import { RecurringConfirmationPrompt } from '../mediLog/RecurringConfirmationPrompt';
+import { answerRecurring, usePendingRecurring } from '../mediLog/recurringPending';
 import { useMailbox, markMailRead } from '../../services/mailbox';
 import { useDueSlips } from '../parkbox/slipDelivery';
 import { SlipNotice } from '../parkbox/SlipNotice';
@@ -184,6 +186,7 @@ export function HomePage() {
   }, []);
 
 
+  const pendingMeds = usePendingRecurring();
   const hour = new Date().getHours();
   const greeting = t.home.hourlyGreetings[hour] ?? t.home.subtitle;
 
@@ -207,7 +210,7 @@ export function HomePage() {
       },
     })),
   ];
-  const postfachCount = liveEntries.length + unreadMail.length;
+  const postfachCount = liveEntries.length + unreadMail.length + (pendingMeds.length > 0 ? 1 : 0);
 
   // "Nur jetzt": the whole start page shrinks to a few large doors
   if (settings.nurJetztMode) return <StillnessMode />;
@@ -217,6 +220,9 @@ export function HomePage() {
   const notices: { key: string; node: ReactNode }[] = [];
   if (dueSlips.length > 0) {
     notices.push({ key: 'slip', node: <SlipNotice key={dueSlips[0].id} note={dueSlips[0]} lang={isEn ? 'en' : 'de'} count={dueSlips.length} /> });
+  }
+  if (pendingMeds.length > 0) {
+    notices.push({ key: 'recurring-meds', node: <div className="-mb-5" data-testid="home-meds-prompt"><RecurringConfirmationPrompt pending={pendingMeds} onAnswer={answerRecurring} /></div> });
   }
   if (dueLetters.length > 0) {
     notices.push({
