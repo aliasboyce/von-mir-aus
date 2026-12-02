@@ -6,6 +6,7 @@ import { notifyHint } from '../../services/hintFeedback';
 import { networkRepo } from '../safetyNet/networkRepo';
 import { appointmentsRepo, calendarBookmarksRepo, calendarPeriodsRepo, carryNotesFor, dayKey, getReminderRules, personLabelOf, reminderOffsets, startOf, wishesOnDay, wishIntentsOf, type Appointment } from './calendarRepo';
 import { waitItemsRepo } from '../parkbox/parkboxRepo';
+import { openWishesOn } from './OpenWishesBody';
 
 const MIN = 60 * 1000;
 const CHECK_EVERY_MS = 30 * 1000;
@@ -135,6 +136,23 @@ export function CalendarSync() {
               actionTo: '/kalender',
               actionLabel: en ? 'Open calendar' : 'Kalender öffnen',
             });
+          });
+        }
+      }
+
+      // --- offene „Ich will“-Punkte der letzten Tage: am nächsten Tag ganz leise im Postfach ---
+      {
+        const back = [1, 2, 3].map((n) => dayKey(new Date(now - n * 24 * 60 * MIN)));
+        const open = openWishesOn(back);
+        if (open.length > 0) {
+          addMail({
+            id: `wishes-open-${todayKey}`,
+            kind: 'reminder',
+            title: en ? 'From yesterday – no pressure' : 'Von gestern – ganz ohne Druck',
+            text: en
+              ? 'These ideas stayed open. Nothing has to happen. If you like, you can say what should become of them – or just leave them.'
+              : 'Diese Ideen sind offen geblieben. Nichts muss. Wenn du magst, sag, was daraus werden soll – oder lass sie einfach so.',
+            payload: { wishDays: back.join(',') },
           });
         }
       }

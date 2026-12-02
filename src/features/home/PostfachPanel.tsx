@@ -5,6 +5,7 @@ import { useT } from '../../i18n';
 import { markAllMailRead, markMailRead, useMailbox, type MailItem, type MailKind } from '../../services/mailbox';
 import { FollowUpBody, isFollowUpMail } from '../calendar/FollowUpBody';
 import { ReviewMailBody, isReviewMail } from '../reviews/ReviewMailBody';
+import { OpenWishesBody, isOpenWishesMail } from '../calendar/OpenWishesBody';
 import { RecurringConfirmationPrompt } from '../mediLog/RecurringConfirmationPrompt';
 import { answerRecurring, usePendingRecurring } from '../mediLog/recurringPending';
 
@@ -158,6 +159,7 @@ function MailRow({ item, unread = false }: { item: MailItem; unread?: boolean })
           {item.text && <p className="text-[13px] text-[var(--color-text-muted)] leading-relaxed whitespace-pre-line">{item.text}</p>}
           {isFollowUpMail(item) && <FollowUpBody mail={item} />}
           {isReviewMail(item) && <ReviewMailBody mail={item} />}
+          {isOpenWishesMail(item) && <OpenWishesBody mail={item} />}
           {item.actionKind === 'reload' && item.actionLabel && (
             <button onClick={() => runMailAction(item)} className="text-[13px] text-[var(--color-primary)] block mt-1.5 hit44">
               {item.actionLabel} →
