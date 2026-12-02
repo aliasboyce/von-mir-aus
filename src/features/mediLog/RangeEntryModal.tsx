@@ -286,7 +286,7 @@ export function RangeEntryModal({ open, onClose, savedMeds, recurringMeds, exist
         )}
 
         {perDay && days.length > 0 && (
-          <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] max-h-[44vh] overflow-y-auto" data-testid="range-day-list">
+          <div className="rounded-[var(--radius-md)] border border-[var(--color-border)]" data-testid="range-day-list">
             {days.map((day) => {
               const has = existingDays.has(day);
               const on = included(day);

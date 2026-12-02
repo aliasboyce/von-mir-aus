@@ -65,6 +65,8 @@ export function CalendarSync() {
                   : t.calendar.onDateAt.replace('{date}', new Date(`${a.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit' })).replace('{time}', a.time);
             const lines = [when + (person ? ` · ${person.name}` : '')];
             if (a.note) lines.push(a.note);
+            const takeLeft = (a.takeAlong ?? []).filter((x) => !x.done);
+            if (takeLeft.length > 0) lines.push(`${en ? 'Take along' : 'Mitnehmen'}: ${takeLeft.map((x) => x.text).join(', ')}`);
             carryNotesFor(a).forEach((n) => lines.push(`${t.calendar.carryNoteTitle}: ${n}`));
             const rem = addMail({
               id: legacy ? `appt-reminder-${tag}` : `appt-reminder-${tag}-${off}`,
@@ -148,10 +150,10 @@ export function CalendarSync() {
           addMail({
             id: `wishes-open-${todayKey}`,
             kind: 'reminder',
-            title: en ? 'From yesterday – no pressure' : 'Von gestern – ganz ohne Druck',
+            title: en ? "I don't have to do anything, but I wanted to …" : 'Ich muss gar nichts, aber ich wollte …',
             text: en
-              ? 'These ideas stayed open. Nothing has to happen. If you like, you can say what should become of them – or just leave them.'
-              : 'Diese Ideen sind offen geblieben. Nichts muss. Wenn du magst, sag, was daraus werden soll – oder lass sie einfach so.',
+              ? 'From yesterday – these stayed open. Nothing has to happen. If you like, you can say what should become of them – or just leave them.'
+              : 'Von gestern – das ist offen geblieben. Nichts muss. Wenn du magst, sag, was daraus werden soll – oder lass sie einfach so.',
             payload: { wishDays: back.join(',') },
           });
         }

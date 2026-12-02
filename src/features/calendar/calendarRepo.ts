@@ -12,6 +12,8 @@ export interface CalendarCategory {
   color: string;
 }
 
+export interface TakeAlongItem { id: string; text: string; done: boolean }
+
 export interface Appointment {
   id: string;
   title: string;
@@ -29,6 +31,8 @@ export interface Appointment {
   /** Termine einer Wiederholung gehören zusammen (gleiche Serie). */
   seriesId?: string;
   note?: string;
+  /** „Mitnehmen“: eine Liste zum Abhaken (wie im Rucksack), getrennt von der Notiz. */
+  takeAlong?: TakeAlongItem[];
   /** Minutes before the start; 0 = at the time; null/undefined = no reminder. */
   reminderMinutes?: number | null;
   /** Mehrere Erinnerungen (Minuten vorher). Fehlt das Feld, gilt nur `reminderMinutes`. */

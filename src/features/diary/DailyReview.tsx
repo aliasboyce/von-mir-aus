@@ -20,7 +20,7 @@ import { describeTensionDay } from '../polyvagal/describeTensionDay';
 import { mediLogRepo } from '../mediLog/mediLogRepo';
 import { MediLogChart } from '../mediLog/MediLogChart';
 import { diaryCategoriesStore } from './diaryCategories';
-import { groupByDay } from '../../services/groupByDay';
+import { groupByDay, localDayKey } from '../../services/groupByDay';
 import { skillUsesRepo } from '../resources/skillUsesRepo';
 import { routineRunsRepo } from '../routines/routinesRepo';
 import { routineRunLine, routineRunTime } from '../routines/routineRunText';
@@ -112,8 +112,20 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
     const achievementsByDay = groupByDay(achievements, (a) => a.createdAt);
     const skillUsesByDay = groupByDay(skillUsesRepo.getAll(), (u) => u.endedAt);
     const routinesByDay = groupByDay(routineRunsRepo.getAll(), (r) => r.endedAt);
+    // Der Tagesrückblick zeigt nur den Tag selbst: Termine/Ich-will-Punkte der kommenden Tage tauchen
+    // nicht schon heute auf. Ein Termin in der Zukunft erscheint nur als „Termin notiert“ an dem Tag,
+    // an dem er eingetragen wurde.
+    const today = localDayKey(new Date().toISOString());
     const apByDay = new Map<string, Appointment[]>();
-    appointmentsRepo.getAll().forEach((a) => apByDay.set(a.date, [...(apByDay.get(a.date) ?? []), a]));
+    const notedByDay = new Map<string, Appointment[]>();
+    appointmentsRepo.getAll().forEach((a) => {
+      if (a.date <= today) {
+        apByDay.set(a.date, [...(apByDay.get(a.date) ?? []), a]);
+      } else if (a.createdAt) {
+        const nd = localDayKey(a.createdAt);
+        notedByDay.set(nd, [...(notedByDay.get(nd) ?? []), a]);
+      }
+    });
     const actByDay = groupByDay(activityRepo.getAll().filter((e) => e.type !== 'checkin' && e.type !== 'setting'), (e) => e.createdAt);
     const chgByDay = groupByDay(activityRepo.getAll().filter((e) => e.type === 'setting'), (e) => e.createdAt);
     const zugByDay = groupByDay(zugangRepo.getAll(), (z) => z.createdAt);
@@ -121,12 +133,12 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
     const gardenByDay = new Map<string, string[]>();
     gardenRepo.getAll().forEach((g) => distinctCheckInDays(g).forEach((d) => gardenByDay.set(d, [...(gardenByDay.get(d) ?? []), g.name])));
     const wiByDay = new Map<string, Wish[]>();
-    wishesRepo.getAll().forEach((w) => wiByDay.set(w.day, [...(wiByDay.get(w.day) ?? []), w]));
+    wishesRepo.getAll().filter((w) => w.day <= today).forEach((w) => wiByDay.set(w.day, [...(wiByDay.get(w.day) ?? []), w]));
 
     const dayKeys = new Set<string>([
       ...weatherByDay.keys(), ...polyvagalByDay.keys(), ...tensionByDay.keys(),
       ...diaryByDay.keys(), ...mediLogByDay.keys(), ...achievementsByDay.keys(), ...skillUsesByDay.keys(), ...routinesByDay.keys(),
-      ...apByDay.keys(), ...wiByDay.keys(), ...actByDay.keys(), ...chgByDay.keys(), ...zugByDay.keys(), ...letByDay.keys(), ...gardenByDay.keys(),
+      ...apByDay.keys(), ...notedByDay.keys(), ...wiByDay.keys(), ...actByDay.keys(), ...chgByDay.keys(), ...zugByDay.keys(), ...letByDay.keys(), ...gardenByDay.keys(),
     ]);
 
     return Array.from(dayKeys)
@@ -143,6 +155,7 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
         skillUses: skillUsesByDay.get(day) ?? [],
         routineRuns: (routinesByDay.get(day) ?? []).sort((a, b) => a.endedAt.localeCompare(b.endedAt)),
         appointments: (apByDay.get(day) ?? []).sort((a, b) => a.time.localeCompare(b.time)),
+        notedAppointments: (notedByDay.get(day) ?? []).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)),
         wishes: wiByDay.get(day) ?? [],
         activities: actByDay.get(day) ?? [],
         changes: (chgByDay.get(day) ?? []).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
@@ -158,7 +171,7 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      {days.map(({ day, weather, polyvagal, tension, diary, mediLog, achievements, skillUses, routineRuns, appointments, wishes, activities, changes, zugangCount, letters, garden }) => (
+      {days.map(({ day, weather, polyvagal, tension, diary, mediLog, achievements, skillUses, routineRuns, appointments, notedAppointments, wishes, activities, changes, zugangCount, letters, garden }) => (
         <div key={day} id={`rueckblick-${day}`} style={{ scrollMarginTop: 80 }}>
         <Card>
           <p className="text-[13px] font-medium text-[var(--color-text)] mb-3">
@@ -318,13 +331,41 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
             </div>
           )}
 
-          {wishes.length > 0 && (
-            <div className="mb-3">
+          {notedAppointments.length > 0 && (
+            <div className="mb-3" data-testid="review-noted-appointments">
+              <p className="text-[12px] text-[var(--color-text-faint)] mb-1.5">{t.calendar.reviewAppointmentsNoted}</p>
+              <div className="flex flex-col gap-1">
+                {notedAppointments.map((a) => (
+                  <p key={a.id} className="text-[13px] text-[var(--color-text-muted)]">
+                    {t.calendar.reviewAppointmentNotedLine
+                      .replace('{date}', new Date(`${a.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'numeric' }))
+                      .replace('{time}', a.time)
+                      .replace('{title}', a.title)}
+                  </p>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {wishes.some((w) => !w.done) && (
+            <div className="mb-3" data-testid="review-wishes-open">
               <p className="text-[12px] text-[var(--color-text-faint)] mb-1.5">{t.calendar.reviewWishes}</p>
-              {wishes.map((w) => (
+              {wishes.filter((w) => !w.done).map((w) => (
                 <p key={w.id} className="text-[13px] flex items-start gap-1.5" style={{ color: w.done ? 'var(--color-text-faint)' : 'var(--color-text)' }}>
                   <span aria-hidden="true">{w.done ? (wishCountsAsWanted(w) ? '✓' : '·') : '○'}</span>
                   <span style={{ textDecoration: w.done ? 'line-through' : 'none' }}>{w.text}{wishIntentsOf(w).length > 0 && <span className="text-[11px] text-[var(--color-text-faint)]"> · {wishIntentsOf(w).map((k) => intentLabel(k, settings.language === 'en' ? 'en' : 'de')).join(', ')}</span>}</span>
+                </p>
+              ))}
+            </div>
+          )}
+
+          {wishes.some((w) => w.done) && (
+            <div className="mb-3" data-testid="review-wishes-done">
+              <p className="text-[12px] text-[var(--color-text-faint)] mb-1.5">{t.calendar.reviewWishesDone}</p>
+              {wishes.filter((w) => w.done).map((w) => (
+                <p key={w.id} className="text-[13px] flex items-start gap-1.5 text-[var(--color-text)]">
+                  <span aria-hidden="true">{wishCountsAsWanted(w) ? '✓' : '·'}</span>
+                  <span>{w.text}{wishIntentsOf(w).length > 0 && <span className="text-[11px] text-[var(--color-text-faint)]"> · {wishIntentsOf(w).map((k) => intentLabel(k, settings.language === 'en' ? 'en' : 'de')).join(', ')}</span>}</span>
                 </p>
               ))}
             </div>
@@ -381,6 +422,7 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
             skillUses.length === 0 &&
             routineRuns.length === 0 &&
             appointments.length === 0 &&
+            notedAppointments.length === 0 &&
             wishes.length === 0 &&
             activities.length === 0 &&
             changes.length === 0 &&

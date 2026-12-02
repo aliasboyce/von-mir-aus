@@ -148,9 +148,15 @@ function dayBlock(doc: PdfDoc, d: ReviewDay, t: TranslationDictionary, locale: s
     sectionTitle(doc, t.reviewSummary.pdfLettersTitle);
     d.letters.forEach((l) => doc.paragraph(`"${l.text}"`, { size: 10, indent: 8, gap: 3 }));
   }
-  if (d.wishes.length > 0) {
+  const wishLine = (w: (typeof d.wishes)[number], mark: string) =>
+    `${mark}  ${w.text}${wishIntentsOf(w).length > 0 ? ` (${wishIntentsOf(w).map((k) => WISH_INTENT_META[k][locale.startsWith('en') ? 'en' : 'de']).join(', ')})` : ''}`;
+  if (d.wishes.some((w) => !w.done)) {
     sectionTitle(doc, t.calendar.reviewWishes);
-    d.wishes.forEach((w) => doc.paragraph(`${w.done ? (wishCountsAsWanted(w) ? '[x]' : '[-]') : '[ ]'}  ${w.text}${wishIntentsOf(w).length > 0 ? ` (${wishIntentsOf(w).map((k) => WISH_INTENT_META[k][locale.startsWith('en') ? 'en' : 'de']).join(', ')})` : ''}`, { size: 10, indent: 8, color: w.done ? [120, 120, 120] : [40, 40, 40], gap: 1 }));
+    d.wishes.filter((w) => !w.done).forEach((w) => doc.paragraph(wishLine(w, '[ ]'), { size: 10, indent: 8, color: [40, 40, 40], gap: 1 }));
+  }
+  if (d.wishes.some((w) => w.done)) {
+    sectionTitle(doc, t.calendar.reviewWishesDone);
+    d.wishes.filter((w) => w.done).forEach((w) => doc.paragraph(wishLine(w, wishCountsAsWanted(w) ? '[x]' : '[-]'), { size: 10, indent: 8, color: [120, 120, 120], gap: 1 }));
   }
   if (d.weather.length > 0) {
     doc.paragraph(d.weather.map((w) => WEATHER_META[w.condition].label(t)).join(', '), { size: 10, color: [80, 80, 80], gap: 3 });

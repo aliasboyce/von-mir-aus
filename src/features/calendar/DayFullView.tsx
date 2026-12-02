@@ -107,6 +107,7 @@ export function DayFullView({ day, todayKey, onClose, onEditAppt, onEditSched }:
                           <span className="block text-[13px] tabular-nums text-[var(--color-text-muted)]">{a.time}{a.endTime ? `–${a.endTime}` : ''}{person ? ` · ${person.name}` : ''}<ReminderMark a={a} lang={lang} /></span>
                           <span className="block text-[18px] leading-snug">{a.title}</span>
                           {a.note && <span className="block text-[13.5px] text-[var(--color-text-muted)] mt-1 whitespace-pre-line">{a.note}</span>}
+                          {(a.takeAlong ?? []).length > 0 && <span className="block text-[13px] text-[var(--color-text-muted)] mt-1">{lang === 'en' ? 'Take along' : 'Mitnehmen'}: {(a.takeAlong ?? []).map((x) => `${x.done ? '☑' : '☐'} ${x.text}`).join('  ')}</span>}
                         </span>
                       </button>
                       {pi?.exists && <button onClick={() => navigate(pi.open)} className="shrink-0 w-[92px] flex flex-col items-center justify-center gap-1 text-[14px]" style={{ background: `${color}40` }}>{a.plan?.kind === 'routine' ? <Play size={22} /> : <ArrowRight size={22} />}{lang === 'en' ? pi.openLabelEn : pi.openLabelDe}</button>}

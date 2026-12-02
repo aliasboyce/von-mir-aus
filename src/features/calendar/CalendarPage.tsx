@@ -1,3 +1,4 @@
+import { TakeAlongTicks } from './TakeAlong';
 import { useMemo, useState } from 'react';
 import { buildAppointmentsIcs } from '../../services/icsExport';
 import { deliverTextFile } from '../../services/fileShare';
@@ -49,6 +50,7 @@ import {
   type CalendarBookmark,
   type CalendarPeriod,
   type WishIntent,
+  type Wish,
   personEntriesOf,
 } from './calendarRepo';
 import { IntentBadges, IntentPicker } from './wishIntents';
@@ -114,6 +116,39 @@ export function CalendarPage() {
   const timeline: TItem[] = [...dayAppointments.map((a) => ({ time: a.time, a })), ...daySchedules.map((s) => ({ time: s.time, s })), ...dayBookmarks.map((b) => ({ time: b.time, b }))].sort((x, y) => x.time.localeCompare(y.time));
   const dayWishes = wishesOnDay(selected);
   const dayPeriods = periodsOnDay(selected);
+
+  const renderWish = (w: Wish) => (
+              <div key={w.id} className="rounded-[var(--radius-md)] p-2.5" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }} data-testid="wish-card">
+                <div className="flex items-center gap-2.5">
+                  <button
+                    onClick={() => toggleWish(w.id)}
+                    aria-pressed={w.done}
+                    aria-label={w.text}
+                    className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
+                    style={w.done ? { background: 'var(--color-text-faint)', color: '#fff' } : { border: '1.5px solid var(--color-primary)' }}
+                  >
+                    {w.done && <Check size={15} />}
+                  </button>
+                  <span className="flex-1 text-[15px]" style={{ color: w.done ? 'var(--color-text-faint)' : 'var(--color-text)', opacity: w.done ? 0.75 : 1, textDecoration: w.done ? 'line-through' : 'none' }}>
+                    {w.text}
+                  </span>
+                  <button onClick={() => removeWish(w.id)} aria-label={t.calendar.wishDelete} className="p-1 text-[var(--color-text-faint)] hit44">
+                    <X size={14} />
+                  </button>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap mt-2 pl-[38px]">
+                  <IntentBadges wish={w} lang={lang} />
+                  <button onClick={() => setIntentEditId(intentEditId === w.id ? null : w.id)} aria-expanded={intentEditId === w.id} className="rounded-full px-2.5 py-0.5 text-[11.5px] border border-dashed border-[var(--color-border-strong)] text-[var(--color-text-muted)] min-h-[30px]" data-testid="wish-intent-edit">
+                    {wishIntentsOf(w).length === 0 ? L('＋ will / kann / soll …', '＋ want / can / should …') : L('ändern', 'change')}
+                  </button>
+                </div>
+                {intentEditId === w.id && (
+                  <div className="mt-2 pl-[38px]">
+                    <IntentPicker value={wishIntentsOf(w)} lang={lang} onChange={(v) => setWishIntents(w.id, v)} />
+                  </div>
+                )}
+              </div>
+  );
 
   async function exportIcs() {
     const all = appointmentsRepo.getAll();
@@ -378,6 +413,7 @@ export function CalendarPage() {
                   </div>
                 )}
               </button>
+              <TakeAlongTicks appointment={a} onChanged={refresh} />
               </div>
             );
           })}
@@ -391,38 +427,11 @@ export function CalendarPage() {
           <p className="text-[14px] font-medium text-[var(--color-text)] mb-1">{t.calendar.wishesTitle}</p>
           <p className="text-[11.5px] text-[var(--color-text-faint)] mb-3">{t.calendar.wishBodyCheck}</p>
           <div className="flex flex-col gap-2.5 mb-3">
-            {dayWishes.map((w) => (
-              <div key={w.id} className="rounded-[var(--radius-md)] p-2.5" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }} data-testid="wish-card">
-                <div className="flex items-center gap-2.5">
-                  <button
-                    onClick={() => toggleWish(w.id)}
-                    aria-pressed={w.done}
-                    aria-label={w.text}
-                    className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={w.done ? { background: 'var(--color-text-faint)', color: '#fff' } : { border: '1.5px solid var(--color-primary)' }}
-                  >
-                    {w.done && <Check size={15} />}
-                  </button>
-                  <span className="flex-1 text-[15px]" style={{ color: w.done ? 'var(--color-text-faint)' : 'var(--color-text)', opacity: w.done ? 0.75 : 1, textDecoration: w.done ? 'line-through' : 'none' }}>
-                    {w.text}
-                  </span>
-                  <button onClick={() => removeWish(w.id)} aria-label={t.calendar.wishDelete} className="p-1 text-[var(--color-text-faint)] hit44">
-                    <X size={14} />
-                  </button>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap mt-2 pl-[38px]">
-                  <IntentBadges wish={w} lang={lang} />
-                  <button onClick={() => setIntentEditId(intentEditId === w.id ? null : w.id)} aria-expanded={intentEditId === w.id} className="rounded-full px-2.5 py-0.5 text-[11.5px] border border-dashed border-[var(--color-border-strong)] text-[var(--color-text-muted)] min-h-[30px]" data-testid="wish-intent-edit">
-                    {wishIntentsOf(w).length === 0 ? L('＋ will / kann / soll …', '＋ want / can / should …') : L('ändern', 'change')}
-                  </button>
-                </div>
-                {intentEditId === w.id && (
-                  <div className="mt-2 pl-[38px]">
-                    <IntentPicker value={wishIntentsOf(w)} lang={lang} onChange={(v) => setWishIntents(w.id, v)} />
-                  </div>
-                )}
-              </div>
-            ))}
+            {dayWishes.filter((w) => !w.done).map(renderWish)}
+            {dayWishes.some((w) => w.done) && (
+              <p className="text-[12px] text-[var(--color-text-faint)] mt-1" data-testid="wishes-done-title">{t.calendar.reviewWishesDone}</p>
+            )}
+            {dayWishes.filter((w) => w.done).map(renderWish)}
           </div>
           <div className="mb-2">
             <span className="block text-[11.5px] text-[var(--color-text-faint)] mb-1.5">{L('Wie ist das für dich? (mehrere möglich, alles freiwillig)', 'How is it for you? (several possible, all optional)')}</span>

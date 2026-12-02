@@ -112,7 +112,7 @@ export function MediLogPrintView({ medicationName, entries, fromDate, toDate, co
             <tr key={d.day}>
               <td style={{ padding: '4px', borderBottom: '1px solid #f0f0f0' }}>{formatDate(d.day)}</td>
               <td style={{ padding: '4px', borderBottom: '1px solid #f0f0f0', textAlign: 'right' }}>
-                {d.value > 0 ? d.value : '—'}
+                {d.value}
               </td>
             </tr>
           ))}

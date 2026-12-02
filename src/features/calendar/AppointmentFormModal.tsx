@@ -9,6 +9,7 @@ import { networkRepo } from '../safetyNet/networkRepo';
 import { PersonAvatar } from './PersonAvatar';
 import { appointmentsRepo, calendarCategoriesRepo, dayKey, getReminderRules, joinNames, personIdsOf, pushHintSeenStore, reminderOffsets, withReminders, type Appointment } from './calendarRepo';
 import { OffsetChips } from './OffsetChips';
+import { TakeAlongEditor } from './TakeAlong';
 import { PushHintModal } from './PushHintModal';
 import { applyCalendarChange } from '../projects/projectCalendar';
 
@@ -65,6 +66,7 @@ export function AppointmentFormModal({ open, appointment, defaults, onClose, onS
   const [repeatDays, setRepeatDays] = useState<Record<number, string>>({});
   const [repeatWeeks, setRepeatWeeks] = useState(8);
   const [note, setNote] = useState(appointment?.note ?? defaults?.note ?? '');
+  const [takeAlong, setTakeAlong] = useState(appointment?.takeAlong ?? []);
   const [reminders, setReminders] = useState<number[]>(() => {
     if (appointment) return reminderOffsets(appointment);
     const rule = getReminderRules().appointments;
@@ -148,6 +150,7 @@ export function AppointmentFormModal({ open, appointment, defaults, onClose, onS
       personIds: personIds.length > 1 ? personIds : undefined,
       seriesId: base?.seriesId,
       note: note.trim() || undefined,
+      takeAlong: takeAlong.length > 0 ? takeAlong : undefined,
       reminderMinutes: null,
       remindersDelivered: base?.remindersDelivered,
       // A moved appointment gets its reminder / follow-up again.
@@ -303,6 +306,8 @@ export function AppointmentFormModal({ open, appointment, defaults, onClose, onS
           <Field label={t.calendar.noteLabel}>
             <textarea className="input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
+
+          <TakeAlongEditor value={takeAlong} onChange={setTakeAlong} />
 
           <div className="flex flex-col gap-1.5" data-testid="appt-reminders">
             <span className="text-[13px] font-medium text-[var(--color-text-muted)]">{t.calendar.reminderLabel}</span>

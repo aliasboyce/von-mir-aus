@@ -51,8 +51,7 @@ export function MediLogOverallPrintView({ medications, fromDate, toDate, labels,
       byDay.set(fromDate, byDay.get(fromDate) ?? 0);
       byDay.set(toDate, byDay.get(toDate) ?? 0);
       return { ...m, days: allDaysWithZeros(byDay) };
-    })
-    .filter((m) => m.entries.some((e) => e.takenAt.slice(0, 10) >= fromDate && e.takenAt.slice(0, 10) <= toDate));
+    });
 
   const totalDays = Math.round((new Date(toDate).getTime() - new Date(fromDate).getTime()) / DAY_MS) + 1;
   const maxValue = Math.max(...series.flatMap((m) => m.days.map((d) => d.value)), 1);
@@ -148,7 +147,7 @@ export function MediLogOverallPrintView({ medications, fromDate, toDate, labels,
               <td style={{ padding: '4px', borderBottom: '1px solid #f0f0f0' }}>{formatDate(d.day)}</td>
               {series.map((m) => (
                 <td key={m.key} style={{ padding: '4px', borderBottom: '1px solid #f0f0f0', textAlign: 'right' }}>
-                  {m.days[i]?.value > 0 ? m.days[i].value : '—'}
+                  {m.days[i]?.value ?? 0}
                 </td>
               ))}
             </tr>

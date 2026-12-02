@@ -16,6 +16,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-mitnehmen-rueckblick',
+    date: '2026',
+    items: [
+      'Termine: Neben der Notiz gibt es „Mitnehmen“ – eine Liste zum Aufschreiben und Abhaken, was du zum Termin mitnehmen möchtest (mit „+“ zum Einfügen). Abhaken geht direkt auf der Terminkarte; in der Erinnerung steht, was noch fehlt.',
+      'Tagesrückblick: zeigt nur noch den Tag selbst. Kommende Termine erscheinen erst an ihrem Tag; am Eintragetag steht nur „Termin notiert für …“.',
+      '„Ich muss gar nichts, aber ich wollte …“ steht jetzt für das, was nicht geschafft wurde; was du gemacht hast, steht extra unter „Hab ich erledigt“ (Kalender, Rückblick, PDF, Postfach).',
+      'Medikamenten-PDF von Datum bis Datum: Tage ohne Eintrag am Ende (oder ganz ohne Einträge) zählen automatisch als 0; ein Tag war verschoben.',
+      'Mehrere Tage auf einmal nachtragen: Das Fenster lässt sich jetzt wieder ganz nach unten scrollen.',
+    ],
+    itemsEn: [
+      'Appointments: besides the note there is “Take along” – a list to write down and tick off what you want to take to the appointment (with “+” to insert). Tick it right on the appointment card; the reminder lists what is still missing.',
+      'Day review: shows only the day itself. Upcoming appointments appear on their own day; on the day you entered one it only says “Appointment noted for …”.',
+      '“I don’t have to do anything, but I wanted to …” now stands for what did not happen; what you did is listed separately under “Done” (calendar, review, PDF, mailbox).',
+      'Medication PDF from date to date: days without entries at the end (or no entries at all) count as 0 automatically; one day was shifted.',
+      'Entering several days at once: the window can be scrolled all the way down again.',
+    ],
+  },
+  {
     id: '2026-12-termine-bedarf-scrapbook',
     date: '2026',
     items: [

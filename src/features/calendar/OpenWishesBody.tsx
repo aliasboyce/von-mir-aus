@@ -45,7 +45,7 @@ export function OpenWishesBody({ mail }: { mail: MailItem }) {
 
   function done(w: Wish) {
     wishesRepo.save({ ...w, done: true });
-    mark(w.id, { label: L('✓ Erledigt', '✓ Done'), undo: () => { wishesRepo.save(w); unmark(w.id); } });
+    mark(w.id, { label: L('✓ Hab ich erledigt', '✓ Done'), undo: () => { wishesRepo.save(w); unmark(w.id); } });
   }
   function del(w: Wish) {
     wishesRepo.remove(w.id);
@@ -89,7 +89,7 @@ export function OpenWishesBody({ mail }: { mail: MailItem }) {
             <p className="text-[11px] text-[var(--color-text-faint)]">{w.day === dayKey(new Date(Date.now() - 24 * 3600 * 1000)) ? L('gestern', 'yesterday') : fmt(w.day)}</p>
             <p className="text-[14px] text-[var(--color-text)] leading-snug mb-2">{w.text}</p>
             <div className="flex flex-wrap gap-1.5">
-              <button type="button" onClick={() => done(w)} className={pill} data-testid="open-wish-done"><Check size={13} />{L('Erledigt', 'Done')}</button>
+              <button type="button" onClick={() => done(w)} className={pill} data-testid="open-wish-done"><Check size={13} />{L('Hab ich erledigt', 'Done already')}</button>
               <button type="button" onClick={() => { setMoving(moving === w.id ? null : w.id); setDate(''); }} className={pill} aria-expanded={moving === w.id} data-testid="open-wish-move"><CalendarDays size={13} />{L('Anderer Tag', 'Another day')}</button>
               <button type="button" onClick={() => park(w)} className={pill} data-testid="open-wish-park"><Package size={13} />{L('In die Parkbox', 'To the Parkbox')}</button>
               <button type="button" onClick={() => del(w)} className={`${pill} !text-[var(--color-text-muted)]`} data-testid="open-wish-delete"><Trash2 size={13} />{L('Löschen', 'Delete')}</button>

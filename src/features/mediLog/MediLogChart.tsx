@@ -33,8 +33,10 @@ function dayKey(d: Date): string {
 export function allDaysWithZeros(byDay: Map<string, number>): Array<{ day: string; value: number }> {
   const days = Array.from(byDay.keys()).sort();
   if (days.length === 0) return [];
-  const first = new Date(days[0] + 'T00:00:00');
-  const last = new Date(days[days.length - 1] + 'T00:00:00');
+  // UTC on both sides: the keys are UTC dates (dayKey), so stepping in local midnights shifted every
+  // day by one in time zones east of UTC – the first day appeared twice and the LAST day went missing.
+  const first = new Date(days[0] + 'T00:00:00Z');
+  const last = new Date(days[days.length - 1] + 'T00:00:00Z');
   const result: Array<{ day: string; value: number }> = [];
   for (let t = first.getTime(); t <= last.getTime(); t += DAY_MS) {
     const key = dayKey(new Date(t));

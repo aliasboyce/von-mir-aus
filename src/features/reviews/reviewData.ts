@@ -11,7 +11,7 @@ import { zugangRepo } from '../zugang/zugangRepo';
 import { gardenRepo } from '../garden/gardenRepo';
 import { distinctCheckInDays } from '../garden/gardenGrowth';
 import { lettersRepo, type LetterToSelf } from '../briefAnMich/lettersRepo';
-import { groupByDay } from '../../services/groupByDay';
+import { groupByDay, localDayKey } from '../../services/groupByDay';
 import type { PolyvagalCheckIn, SkillUse, DiaryEntry, WeatherCheckIn, MediLogEntry } from '../../data/types';
 import { isBookLocked } from '../diary/bookLock';
 import { richToPlain } from '../../services/richText';
@@ -65,7 +65,8 @@ export function gatherReviewDays(fromDay: string, toDay: string, opts: { allDiar
   // Appointments/wishes already carry a LOCAL 'YYYY-MM-DD' day, so they are
   // grouped by that string directly (not parsed through Date).
   const apByDay = new Map<string, Appointment[]>();
-  appointmentsRepo.getAll().forEach((a) => apByDay.set(a.date, [...(apByDay.get(a.date) ?? []), a]));
+  const todayLocal = localDayKey(new Date().toISOString());
+  appointmentsRepo.getAll().filter((a) => a.date <= todayLocal).forEach((a) => apByDay.set(a.date, [...(apByDay.get(a.date) ?? []), a]));
   const actByDay = groupByDay(activityRepo.getAll().filter((e) => e.type !== 'checkin' && e.type !== 'setting'), (e) => e.createdAt);
   const chgByDay = groupByDay(activityRepo.getAll().filter((e) => e.type === 'setting'), (e) => e.createdAt);
   const zugByDay = groupByDay(zugangRepo.getAll(), (z) => z.createdAt);
@@ -73,7 +74,7 @@ export function gatherReviewDays(fromDay: string, toDay: string, opts: { allDiar
   const gardenByDay = new Map<string, string[]>();
   gardenRepo.getAll().forEach((g) => distinctCheckInDays(g).forEach((d) => gardenByDay.set(d, [...(gardenByDay.get(d) ?? []), g.name])));
   const wiByDay = new Map<string, Wish[]>();
-  wishesRepo.getAll().forEach((w) => wiByDay.set(w.day, [...(wiByDay.get(w.day) ?? []), w]));
+  wishesRepo.getAll().filter((w) => w.day <= todayLocal).forEach((w) => wiByDay.set(w.day, [...(wiByDay.get(w.day) ?? []), w]));
 
   const keys = new Set<string>();
   [cByDay, sByDay, rrByDay, wByDay, dByDay, aByDay, mByDay, apByDay, wiByDay, actByDay, chgByDay, zugByDay, letByDay, gardenByDay].forEach((m) => m.forEach((_, k) => inRange(k) && keys.add(k)));

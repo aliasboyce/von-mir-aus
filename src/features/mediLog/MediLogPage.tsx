@@ -964,7 +964,7 @@ export function MediLogPage() {
             daysWithEntryLabel: t.mediLog.pdfDaysWithEntry,
             averageLabel: t.mediLog.statAverage,
           }}
-          formatDate={(iso) => new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit' })}
+          formatDate={(iso) => new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'UTC' })}
         />
       )}
 
@@ -997,7 +997,7 @@ export function MediLogPage() {
             totalLabel: t.mediLog.statTotal + ':',
             daysWithEntryLabel: t.mediLog.pdfDaysWithEntry + ':',
           }}
-          formatDate={(iso) => new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit' })}
+          formatDate={(iso) => new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'UTC' })}
         />
       )}
 
