@@ -1033,7 +1033,7 @@ const en: TranslationDictionary = {
     reviewAppointments: 'Appointments',
     reviewWishes: "I don't have to do anything, but I wanted to …",
     reviewWishesDone: 'Done',
-    reviewAppointmentsNoted: 'Appointment noted',
+    reviewAppointmentsNoted: 'Appointment entered',
     reviewAppointmentNotedLine: 'for {date}, {time}: {title}',
     icsButton: 'Into my phone calendar',
     icsNotice: 'Calendar file: It is a snapshot. If you change an appointment in the app later, you have to export the file again. In the iPhone home-screen mode, opening it works best through the share menu.',

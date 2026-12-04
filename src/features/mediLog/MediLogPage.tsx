@@ -65,6 +65,14 @@ export function MediLogPage() {
   const [rangeEntryOpen, setRangeEntryOpen] = useState(false);
   const [recurringOpen, setRecurringOpen] = useState(false);
   const [recurringPrefill, setRecurringPrefill] = useState<SavedMedication | null>(null);
+  // Aus dem Hinweis „Regelmedikation ohne Uhrzeit“ (Startseite/Postfach): direkt zur Uhrzeit
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('regelmed');
+    if (!id) return;
+    const m = savedMedicationsRepo.getById(id);
+    if (m) { setRecurringPrefill(m); setRecurringOpen(true); }
+    window.history.replaceState(null, '', window.location.pathname);
+  }, []);
   const [recurring, setRecurring] = useState<RecurringMedication[]>(() => recurringMedicationsRepo.getAll());
   const pending = useMemo(() => pendingRecurringInstances(recurring, entries), [recurring, entries]);
 

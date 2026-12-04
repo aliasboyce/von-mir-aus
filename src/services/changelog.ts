@@ -16,11 +16,25 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-person-termine-medi',
+    date: '2026',
+    items: [
+      'Netz: Bei jeder Person gibt es jetzt „Alle Termine mit …“ – vergangene und kommende, mit allen Notizen, Mitnehmen-Listen, Nachbesprechungen und Notizen für den nächsten Termin. Alles lässt sich als PDF speichern.',
+      'Tages- und Wochenrückblick: Termine zeigen jetzt auch ihre Notiz, die Mitnehmen-Liste und was vom letzten Mal mitgegeben wurde.',
+      'Regelmedikation: Wer ein Medikament als „Regelmedikation“ speichert, kommt gleich zur Uhrzeit – erst mit Uhrzeit kann die App danach fragen. Fehlt sie noch, erinnert ein sanfter Hinweis auf der Startseite daran. Die „Genommen?“-Frage steht vor allen anderen Hinweisen.',
+    ],
+    itemsEn: [
+      'Network: every person now has “All appointments with …” – past and upcoming, with all notes, take-along lists, reflections and notes for the next appointment. Everything can be saved as a PDF.',
+      'Day and week review: appointments now also show their note, the take-along list and what was passed on from last time.',
+      'Regular medication: saving a medication as “regular” takes you straight to the time – the app can only ask once there is a time. If it is still missing, a gentle hint on the start page reminds you. The “Taken?” question comes before all other notices.',
+    ],
+  },
+  {
     id: '2026-12-mitnehmen-rueckblick',
     date: '2026',
     items: [
       'Termine: Neben der Notiz gibt es „Mitnehmen“ – eine Liste zum Aufschreiben und Abhaken, was du zum Termin mitnehmen möchtest (mit „+“ zum Einfügen). Abhaken geht direkt auf der Terminkarte; in der Erinnerung steht, was noch fehlt.',
-      'Tagesrückblick: zeigt nur noch den Tag selbst. Kommende Termine erscheinen erst an ihrem Tag; am Eintragetag steht nur „Termin notiert für …“.',
+      'Tagesrückblick: zeigt nur noch den Tag selbst. Kommende Termine erscheinen erst an ihrem Tag; am Eintragetag steht nur „Termin eingetragen: für …“.',
       '„Ich muss gar nichts, aber ich wollte …“ steht jetzt für das, was nicht geschafft wurde; was du gemacht hast, steht extra unter „Hab ich erledigt“ (Kalender, Rückblick, PDF, Postfach).',
       'Medikamenten-PDF von Datum bis Datum: Tage ohne Eintrag am Ende (oder ganz ohne Einträge) zählen automatisch als 0; ein Tag war verschoben.',
       'Mehrere Tage auf einmal nachtragen: Das Fenster lässt sich jetzt wieder ganz nach unten scrollen.',

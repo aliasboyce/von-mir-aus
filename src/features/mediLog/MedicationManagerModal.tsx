@@ -6,6 +6,7 @@ import { useSettings } from '../../state/SettingsContext';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { useT } from '../../i18n';
+import { recurringMedicationsRepo } from './recurringMedicationsRepo';
 import { savedMedicationsRepo, MEDICATION_COLOR_PALETTE, nextSuggestedColor } from './savedMedicationsRepo';
 import { createId } from '../../services/storage/repository';
 import { deleteEntries, deleteSaved, entriesOfSaved, restoreEntries } from './mediDelete';
@@ -58,8 +59,14 @@ export function MedicationManagerModal({ open, onClose, onChange, onAddAsRecurri
   function save() {
     if (!editing || !editing.name.trim() || (!editing.kind && !medications.some((m) => m.id === editing.id))) return;
     savedMedicationsRepo.save(editing);
+    const saved = editing;
     setEditing(null);
     refresh();
+    // „Regelmedikation“ allein erinnert nicht – ohne Uhrzeit gibt es nichts, worauf die App fragen kann.
+    // Deshalb geht es gleich weiter zur Uhrzeit (schließen = später).
+    if (saved.kind === 'regular' && onAddAsRecurring && !recurringMedicationsRepo.getAll().some((r) => r.medicationId === saved.id)) {
+      onAddAsRecurring(saved);
+    }
   }
 
   /** what was just deleted – offered back for a moment ("Rückgängig") */

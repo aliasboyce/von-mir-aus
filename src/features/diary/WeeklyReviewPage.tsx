@@ -1,3 +1,4 @@
+import { AppointmentDetails } from '../calendar/AppointmentDetails';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DailyReview } from './DailyReview';
@@ -311,8 +312,7 @@ export function WeeklyReviewPage() {
                             {persons.map((person) => <PersonLine key={person.id} entry={person} size={24} />)}
                           </div>
                         )}
-                        {a.reflection && <p className="text-[12.5px] text-[var(--color-text-muted)] italic mt-1 whitespace-pre-line">„{a.reflection}“</p>}
-                        {a.noteForNext && <p className="text-[12px] text-[var(--color-text-muted)] mt-0.5 whitespace-pre-line">→ {a.noteForNext}</p>}
+                        <AppointmentDetails appointment={a} lang={isEn ? 'en' : 'de'} />
                       </div>
                     );
                   })}

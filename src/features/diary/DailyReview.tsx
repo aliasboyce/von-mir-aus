@@ -25,6 +25,7 @@ import { skillUsesRepo } from '../resources/skillUsesRepo';
 import { routineRunsRepo } from '../routines/routinesRepo';
 import { routineRunLine, routineRunTime } from '../routines/routineRunText';
 import { DayNeedsLine } from '../needsInsight/NeedsInsightBlock';
+import { AppointmentDetails } from '../calendar/AppointmentDetails';
 import { appointmentsRepo, personEntriesOf, wishesRepo, wishCountsAsWanted, wishIntentsOf, type Appointment, type Wish } from '../calendar/calendarRepo';
 import { intentLabel } from '../calendar/wishIntentMeta';
 import { activityRepo } from '../../services/activityLog';
@@ -322,8 +323,7 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
                           {persons.map((person) => <PersonLine key={person.id} entry={person} size={24} />)}
                         </div>
                       )}
-                      {a.reflection && <p className="text-[12.5px] text-[var(--color-text-muted)] italic mt-1.5 whitespace-pre-line">„{a.reflection}“</p>}
-                      {a.noteForNext && <p className="text-[12px] text-[var(--color-text-muted)] mt-1 whitespace-pre-line">→ {a.noteForNext}</p>}
+                      <AppointmentDetails appointment={a} lang={settings.language === 'en' ? 'en' : 'de'} />
                     </div>
                   );
                 })}

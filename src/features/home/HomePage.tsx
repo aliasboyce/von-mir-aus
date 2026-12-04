@@ -44,6 +44,8 @@ import { SkyAmbiance } from '../../components/shared/SkyAmbiance';
 import { PostfachButton, PostfachPanel, type LiveEntry } from './PostfachPanel';
 import { RecurringConfirmationPrompt } from '../mediLog/RecurringConfirmationPrompt';
 import { answerRecurring, usePendingRecurring } from '../mediLog/recurringPending';
+import { useRegularWithoutTime } from '../mediLog/regularWithoutTime';
+import { RegularNoTimeNotice } from '../mediLog/RegularNoTimeNotice';
 import { useMailbox, markMailRead } from '../../services/mailbox';
 import { useDueSlips } from '../parkbox/slipDelivery';
 import { SlipNotice } from '../parkbox/SlipNotice';
@@ -187,6 +189,7 @@ export function HomePage() {
 
 
   const pendingMeds = usePendingRecurring();
+  const regularNoTime = useRegularWithoutTime();
   const hour = new Date().getHours();
   const greeting = t.home.hourlyGreetings[hour] ?? t.home.subtitle;
 
@@ -210,7 +213,7 @@ export function HomePage() {
       },
     })),
   ];
-  const postfachCount = liveEntries.length + unreadMail.length + (pendingMeds.length > 0 ? 1 : 0);
+  const postfachCount = liveEntries.length + unreadMail.length + (pendingMeds.length > 0 ? 1 : 0) + (regularNoTime.length > 0 ? 1 : 0);
 
   // "Nur jetzt": the whole start page shrinks to a few large doors
   if (settings.nurJetztMode) return <StillnessMode />;
@@ -223,6 +226,9 @@ export function HomePage() {
   }
   if (pendingMeds.length > 0) {
     notices.push({ key: 'recurring-meds', node: <div className="-mb-5" data-testid="home-meds-prompt"><RecurringConfirmationPrompt pending={pendingMeds} onAnswer={answerRecurring} /></div> });
+  }
+  if (regularNoTime.length > 0) {
+    notices.push({ key: 'regular-no-time', node: <RegularNoTimeNotice meds={regularNoTime} /> });
   }
   if (dueLetters.length > 0) {
     notices.push({
@@ -362,7 +368,7 @@ export function HomePage() {
     });
   }
   // letters first, then the rare backup reminder, then everything else
-  const rank = (k: string) => (k === 'slip' ? -1 : k === 'letter' ? 0 : k === 'routine' ? 0.5 : k === 'pending' ? 1 : k === 'backup' ? 2 : k === 'fundus' ? 4 : 3);
+  const rank = (k: string) => (k === 'slip' ? -1 : k === 'recurring-meds' ? -0.5 : k === 'regular-no-time' ? 2.5 : k === 'letter' ? 0 : k === 'routine' ? 0.5 : k === 'pending' ? 1 : k === 'backup' ? 2 : k === 'fundus' ? 4 : 3);
   const shownNotices = settings.tourActive ? [] : [...notices].sort((x, y) => rank(x.key) - rank(y.key));
 
   const chip = 'flex items-center justify-center gap-2 px-3 py-2.5 min-h-[44px] rounded-[var(--radius-lg)] text-[13px] text-[var(--color-text-muted)] border border-[var(--color-border)]';

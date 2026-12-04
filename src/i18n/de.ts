@@ -1036,7 +1036,7 @@ const de = {
     reviewAppointments: 'Termine',
     reviewWishes: 'Ich muss gar nichts, aber ich wollte …',
     reviewWishesDone: 'Hab ich erledigt',
-    reviewAppointmentsNoted: 'Termin notiert',
+    reviewAppointmentsNoted: 'Termin eingetragen',
     reviewAppointmentNotedLine: 'für {date}, {time} Uhr: {title}',
     icsButton: 'In meinen Handy-Kalender',
     icsNotice: 'Kalenderdatei: Sie ist eine Momentaufnahme. Ändert man später einen Termin in der App, muss man die Datei neu exportieren. Im iPhone-Startbildschirm-Modus läuft das Öffnen am besten über das Teilen-Menü.',
