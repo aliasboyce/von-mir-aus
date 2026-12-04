@@ -56,3 +56,28 @@ export function ensureContrast(fg: RGB, backgrounds: RGB[], min: number): RGB {
   }
   return target;
 }
+
+
+/**
+ * Schrift in der Farbe einer Zone/Kategorie, die immer lesbar bleibt: die Farbe wird zur Hälfte mit der
+ * Textfarbe der aktuellen Farbwelt gemischt (hell: dunkler, dunkel: heller). Der Farbton bleibt erkennbar,
+ * ein helles Grün oder Gelb auf Weiß wird aber nicht mehr unlesbar. Nur für Text – Flächen, Punkte und
+ * Linien behalten ihre volle Farbe.
+ */
+export function readableInk(color: string, colorShare = 50): string {
+  return `color-mix(in srgb, ${color} ${colorShare}%, var(--color-text))`;
+}
+
+/** Wie readableInk, aber für Papier/PDF (weißer Grund, feste Farbe statt CSS-Variable). */
+export function readableInkOnWhite(color: string, min = 4.5): string {
+  const rgb = parseColor(color);
+  if (!rgb) return color;
+  return toHex(ensureContrast(rgb, [[255, 255, 255]], min));
+}
+
+/** Schrift auf einer beliebigen (nicht variablen) Hintergrundfarbe: Weiß oder fast Schwarz – was besser lesbar ist. */
+export function inkOn(bg: string): string {
+  const rgb = parseColor(bg);
+  if (!rgb) return '#ffffff';
+  return contrastRatio([255, 255, 255], rgb) >= contrastRatio([26, 26, 22], rgb) ? '#ffffff' : '#1a1a16';
+}

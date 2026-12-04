@@ -16,6 +16,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-kurve-entwicklung-lesbar',
+    date: '2026',
+    items: [
+      'Tageskurve und „Meine Entwicklung“ sind jetzt eine Seite: oben die Kurve, darunter alle genauen Werte mit Uhrzeit und Notiz (auch als PDF), die erkannten Muster und „Tag für Tag“.',
+      'Wert nachtragen: Wenn du genau weißt, um welche Uhrzeit du welche Anspannung hattest, trägst du es mit Uhrzeit und Notiz nach – es erscheint in Kurve, Entwicklung und PDF. Die Notizen stehen jetzt auch im PDF.',
+      'Nach jedem Check-in gibt es einen kleinen Knopf „Meine Kurve ansehen“.',
+      'Lesbarkeit: Schrift in Zonen-Farben ist jetzt in allen Farbwelten gut lesbar, der Streifen in anderer Farbe am oberen Rand ist weg, und der Krisenmodus ist auch im Dunkelmodus (und bei abweichendem App-Schema) lesbar.',
+      'Die Fragen in der Lupe (FAQ) sind überarbeitet und um neue Antworten ergänzt.',
+    ],
+    itemsEn: [
+      'Daily curve and “My development” are now one page: the curve on top, below it all exact values with time and note (also as PDF), the recognised patterns and “Day by day”.',
+      'Add a value later: if you know exactly at what time you had which tension, add it with time and note – it appears on the curve, in your development and in the PDF. Notes are now in the PDF too.',
+      'After every check-in there is a small “See my curve” button.',
+      'Legibility: text in zone colours is now easy to read in every colour world, the strip in a different colour at the top edge is gone, and crisis mode is readable in dark mode too (and when it differs from the app’s scheme).',
+      'The FAQ in the magnifier has been reworked and extended with new answers.',
+    ],
+  },
+  {
     id: '2026-12-person-termine-medi',
     date: '2026',
     items: [

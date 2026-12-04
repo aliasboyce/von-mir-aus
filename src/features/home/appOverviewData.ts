@@ -56,7 +56,7 @@ export const OVERVIEW_GROUPS: OverviewGroup[] = [
     de: { title: 'Ich will verstehen, was los ist', hint: 'Zustand erkennen, einordnen, nachschlagen' },
     en: { title: 'I want to understand what is going on', hint: 'Notice, classify, look up' },
     entries: [
-      E('checkin', '📈', ['Check-in & Tageskurve', 'Kurz mehrmals am Tag: wie angespannt, in welchem Bereich. Kein Tracking-Zwang – daraus wird nur, wenn du magst, deine Kurve.'], ['Check-in & daily curve', 'Short, several times a day: how tense, in which zone. No tracking pressure — it only becomes your curve if you like.'], '/entdecken/tageskurve'),
+      E('checkin', '📈', ['Check-in & Tageskurve', 'Kurz mehrmals am Tag: wie angespannt, in welchem Bereich. Kein Tracking-Zwang – daraus wird nur, wenn du magst, deine Kurve. Vergessenes lässt sich mit Uhrzeit und Notiz nachtragen.'], ['Check-in & daily curve', 'Short, several times a day: how tense, in which zone. No tracking pressure — it only becomes your curve if you like. Anything you forgot can be added later with time and note.'], '/entdecken/tageskurve'),
       E('wetter', '⛅', ['Inneres Wetter', 'Dein Zustand als Wetterbild – ein weicher Einstieg, wenn Worte schwerfallen.'], ['Inner weather', 'Your state as a weather picture — a soft way in when words are hard.'], '/inneres-wetter'),
       E('glossar', '📖', ['Wörterbuch', 'Alle Wörter der App – Fachwörter, Begriffe, Funktionen, Skills, Sicherheit – mit Suche, Rubriken und einem Link, der direkt dorthin führt.'], ['Dictionary', 'All words of the app – technical terms, app terms, functions, skills, safety – with search, sections and a link that takes you right there.'], '/entdecken/glossar'),
       E('zugang', '🔑', ['Zugang', 'Schritt für Schritt herausfinden, was los ist: Zustand, Bedürfnis, Hindernis und was jetzt passen könnte.'], ['Access (Zugang)', 'Find out step by step what is going on: state, need, obstacle and what could fit now.'], '/zugang'),
@@ -131,7 +131,7 @@ export const OVERVIEW_GROUPS: OverviewGroup[] = [
     entries: [
       E('tag', '🌙', ['Tagesrückblick', 'Was heute war: Check-ins, Dinge, die du getan hast (auch Orientierung), Erfolge. Auch als PDF.'], ['Daily review', 'What today held: check-ins, things you did (including orientation), achievements. Also as PDF.'], '/wochenrueckblick?tab=tag'),
       E('woche', '🗓️', ['Wochen-/Monatsrückblick', 'Muster über mehrere Tage hinweg – auch als PDF zum Mitnehmen in die Therapie.'], ['Weekly / monthly review', 'Patterns over several days — also as PDF to take to therapy.'], '/wochenrueckblick'),
-      E('entw', '📉', ['Meine Entwicklung', 'Deine Spannungskurve über die Zeit.'], ['My development', 'Your tension curve over time.'], '/entdecken/tageskurve/entwicklung'),
+      E('entw', '📉', ['Tageskurve – meine Entwicklung', 'Deine Kurve mit allen Werten und Notizen, erkannte Muster und Tag für Tag – auch als PDF.'], ['Daily curve – my development', 'Your curve with all values and notes, recognised patterns and day by day — also as PDF.'], '/entdecken/tageskurve?bereich=muster'),
       E('zugangrueck', '🔁', ['Zugang-Rückblick', 'Was sich in deinen Zugang-Einträgen wiederholt.'], ['Access review', 'What repeats in your access entries.'], '/zugang/rueckblick'),
     ],
   },

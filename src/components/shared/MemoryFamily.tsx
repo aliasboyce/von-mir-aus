@@ -28,7 +28,7 @@ export function MemoryFamily({ current }: { current: Place }) {
           const inner = (
             <>
               <span className="block text-[13px] text-[var(--color-text)] truncate"><span aria-hidden="true">{p.emoji} </span>{c[0]}</span>
-              <span className="block text-[10.5px] leading-tight text-[var(--color-text-faint)] mt-0.5">{c[1]}</span>
+              <span className="block text-[10.5px] leading-tight text-[var(--color-text-muted)] mt-0.5">{c[1]}</span>
             </>
           );
           return on ? <div key={p.id} className={cls} aria-current="page">{inner}</div> : <Link key={p.id} to={p.to} className={cls} data-testid={`memory-family-${p.id}`}>{inner}</Link>;

@@ -261,7 +261,7 @@ export function CalendarPage() {
                   boxShadow: periodsOnDay(key)[0] ? `inset 0 4px 0 ${periodsOnDay(key)[0].color ?? periodMeta(periodsOnDay(key)[0].kind).color}` : undefined,
                 }}
               >
-                <span className="text-[10.5px] uppercase tracking-wide text-[var(--color-text-faint)] leading-none mt-0.5">{d.toLocaleDateString(locale, { weekday: 'short' })}</span>
+                <span className="text-[10.5px] uppercase tracking-wide text-[var(--color-text-muted)] leading-none mt-0.5">{d.toLocaleDateString(locale, { weekday: 'short' })}</span>
                 <span className="text-[22px] font-light text-[var(--color-text)] leading-none mt-1">{d.getDate()}</span>
                 {list[0] && (
                   <span className="flex flex-col items-center w-full mt-1 leading-tight min-w-0" data-testid="day-preview">
@@ -439,7 +439,7 @@ export function CalendarPage() {
           </div>
           <div className="flex gap-2">
             <input className="input flex-1" value={wishText} onChange={(e) => setWishText(e.target.value)} placeholder={t.calendar.wishPlaceholder} onKeyDown={(e) => e.key === 'Enter' && addWish()} />
-            <button onClick={addWish} disabled={!wishText.trim()} className="rounded-full px-4 text-[13px] text-[var(--color-surface)] disabled:opacity-40" style={{ background: 'var(--color-primary)' }}>
+            <button onClick={addWish} disabled={!wishText.trim()} className="rounded-full px-4 text-[13px] text-[var(--color-on-primary)] disabled:opacity-40" style={{ background: 'var(--color-primary)' }}>
               {t.calendar.wishAdd}
             </button>
           </div>

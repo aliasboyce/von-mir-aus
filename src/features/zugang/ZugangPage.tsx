@@ -1,4 +1,6 @@
 import { completionMoment } from '../../services/completionMoment';
+import { readableInk } from '../../services/contrast';
+import { CurveLink } from '../polyvagal/CurveLink';
 import { PageStar } from '../../components/ui/PageStar';
 import { useEffect, useRef, useState } from 'react';
 import { HintCard } from '../../components/hints/HintCard';
@@ -750,7 +752,7 @@ export function ZugangPage() {
                     >
                       <span className="text-[14px] text-[var(--color-text)]">{label}</span>
                       {groupSelectedCount > 0 && (
-                        <span className="text-[12px]" style={{ color: g.color }}>{groupSelectedCount}</span>
+                        <span className="text-[12px]" style={{ color: readableInk(g.color) }}>{groupSelectedCount}</span>
                       )}
                     </button>
                     {isOpen && (
@@ -1278,6 +1280,7 @@ export function ZugangPage() {
               <h1 className="text-[20px] mb-2">{t.zugang.doneTitle}</h1>
               <p className="text-[14px] text-[var(--color-text-muted)] max-w-[280px] mx-auto">{t.zugang.doneSubtitle}</p>
             </div>
+            <CurveLink />
             <div className="w-full flex flex-col gap-2.5 mt-2">
               <Link to="/zugang/rueckblick" className="w-full">
                 <Button fullWidth variant="secondary">

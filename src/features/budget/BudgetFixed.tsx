@@ -30,7 +30,7 @@ export function BudgetFixed() {
     return (
       <li key={r.id} className={`${card} px-3 py-2.5 ${r.paused ? 'opacity-55' : ''}`} data-testid={`budget-rec-${r.id}`}>
         <button type="button" onClick={() => setEdit({ dir: r.dir, r })} className="w-full flex items-center gap-3 text-left" data-testid={`budget-rec-edit-${r.id}`}>
-          <span className="w-10 h-10 rounded-2xl flex items-center justify-center text-[20px] shrink-0" style={{ background: r.dir === 'in' ? '#4f9d6922' : '#d9776222' }} aria-hidden>{r.emoji}</span>
+          <span className="w-10 h-10 rounded-2xl flex items-center justify-center text-[20px] shrink-0" style={{ background: r.dir === 'in' ? '#2f7d4b22' : '#b5503c22' }} aria-hidden>{r.emoji}</span>
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] truncate">{r.label}{r.paused ? ` · ${L('pausiert', 'paused')}` : ''}</span>
             <span className="block text-[12px] text-[var(--color-text-muted)]">{L(INTERVAL_LABEL[r.interval][0], INTERVAL_LABEL[r.interval][1])}{r.interval === 'monthly' ? `, ${L('am', 'on the')} ${r.day}.` : ''}{r.cal ? ' · 📅' : ''}</span>
@@ -42,9 +42,9 @@ export function BudgetFixed() {
             {dates.map((d) => {
               const t = tickMap.get(tickKey(r.id, d));
               return (
-                <span key={d} className="inline-flex items-center rounded-full border" style={{ borderColor: t ? (r.dir === 'in' ? ACCENT.in : '#d97762') : 'var(--color-border-strong)', background: t ? (r.dir === 'in' ? '#4f9d6922' : '#d9776222') : 'transparent' }}>
+                <span key={d} className="inline-flex items-center rounded-full border" style={{ borderColor: t ? (r.dir === 'in' ? ACCENT.in : '#b5503c') : 'var(--color-border-strong)', background: t ? (r.dir === 'in' ? '#2f7d4b22' : '#b5503c22') : 'transparent' }}>
                   <button type="button" onClick={() => quick(r, d)} className="h-9 pl-2.5 pr-2 inline-flex items-center gap-1.5 text-[13px]" aria-pressed={!!t} aria-label={`${r.label} ${d.slice(8)}.`} data-testid={`budget-rec-tick-${r.id}-${d}`}>
-                    <span className="w-5 h-5 rounded-full border flex items-center justify-center" style={{ borderColor: t ? (r.dir === 'in' ? ACCENT.in : '#d97762') : 'var(--color-text-faint)', background: t ? (r.dir === 'in' ? ACCENT.in : '#d97762') : 'transparent' }}>{t && <Check size={13} color="#fff" />}</span>
+                    <span className="w-5 h-5 rounded-full border flex items-center justify-center" style={{ borderColor: t ? (r.dir === 'in' ? ACCENT.in : '#b5503c') : 'var(--color-text-faint)', background: t ? (r.dir === 'in' ? ACCENT.in : '#b5503c') : 'transparent' }}>{t && <Check size={13} color="#fff" />}</span>
                     {d.slice(8)}.{d.slice(5, 7)}. {t ? (r.dir === 'in' ? L('da', 'in') : L('bezahlt', 'paid')) : (r.dir === 'in' ? L('noch nicht da', 'not yet') : L('offen', 'open'))}
                   </button>
                   <button type="button" onClick={() => setTickFor({ r, date: d })} className="h-9 pr-2.5 pl-1 text-[12px] text-[var(--color-text-muted)] underline underline-offset-2" data-testid={`budget-rec-amt-${r.id}-${d}`}>{t?.amount !== undefined ? m(t.amount) : L('Betrag', 'amount')}</button>
@@ -59,11 +59,11 @@ export function BudgetFixed() {
   };
   const groups = (Object.keys(GROUP_LABEL) as Group[]).filter((g) => g !== 'income');
   return (
-    <SubPage title={L('Einnahmen & feste Kosten', 'Income & fixed costs')} emoji="💶" color="#4f9d69" hint={L('Was jeden Monat kommt und geht. Einmal eintragen, dann nur noch abhaken.', 'What comes and goes regularly. Enter once, then just tick off.')}>
+    <SubPage title={L('Einnahmen & feste Kosten', 'Income & fixed costs')} emoji="💶" color="#2f7d4b" hint={L('Was jeden Monat kommt und geht. Einmal eintragen, dann nur noch abhaken.', 'What comes and goes regularly. Enter once, then just tick off.')}>
       <MonthBar ym={ym} onChange={setYm} lang={lang} L={L} />
       <div className="grid grid-cols-2 gap-2 text-center" data-testid="budget-fixed-sums">
-        <div className="rounded-[var(--radius-md)] py-2.5" style={{ background: '#4f9d6922' }}><p className="text-[11.5px] text-[var(--color-text-muted)]">{L('Kommt rein', 'Comes in')}</p><p className="text-[17px]" data-testid="budget-fixed-in">{m(sum.had)}</p></div>
-        <div className="rounded-[var(--radius-md)] py-2.5" style={{ background: '#d9776222' }}><p className="text-[11.5px] text-[var(--color-text-muted)]">{L('Geht raus (fest)', 'Goes out (fixed)')}</p><p className="text-[17px]" data-testid="budget-fixed-out">{m(sum.paid + sum.open)}</p></div>
+        <div className="rounded-[var(--radius-md)] py-2.5" style={{ background: '#2f7d4b22' }}><p className="text-[11.5px] text-[var(--color-text-muted)]">{L('Kommt rein', 'Comes in')}</p><p className="text-[17px]" data-testid="budget-fixed-in">{m(sum.had)}</p></div>
+        <div className="rounded-[var(--radius-md)] py-2.5" style={{ background: '#b5503c22' }}><p className="text-[11.5px] text-[var(--color-text-muted)]">{L('Geht raus (fest)', 'Goes out (fixed)')}</p><p className="text-[17px]" data-testid="budget-fixed-out">{m(sum.paid + sum.open)}</p></div>
       </div>
 
       <section aria-label={L('Einnahmen', 'Income')}>
@@ -86,7 +86,7 @@ export function BudgetFixed() {
             </div>
           );
         })}
-        <button type="button" onClick={() => setEdit({ dir: 'out' })} className={`${primaryBtn} mt-1 w-full`} style={{ background: '#d97762' }} data-testid="budget-add-fixed"><Plus size={17} />{L('Fester Posten', 'Fixed cost')}</button>
+        <button type="button" onClick={() => setEdit({ dir: 'out' })} className={`${primaryBtn} mt-1 w-full`} style={{ background: '#b5503c' }} data-testid="budget-add-fixed"><Plus size={17} />{L('Fester Posten', 'Fixed cost')}</button>
       </section>
       {edit && <RecurringSheet dir={edit.dir} initial={edit.r} month={ym} onClose={() => setEdit(null)} onSaved={say} />}
       {tickFor && <TickSheet r={tickFor.r} date={tickFor.date} tick={tickMap.get(tickKey(tickFor.r.id, tickFor.date))} onClose={() => setTickFor(null)} onSaved={say} />}

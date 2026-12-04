@@ -6,7 +6,7 @@ import { reviewSentence, type Review } from './budgetReview';
 
 const INK: RGB = [38, 35, 31];
 const MUTED: RGB = [110, 106, 98];
-const TEAL = hexToRgb('#3f8f9b');
+const TEAL = hexToRgb('#2f7581');
 const tint = (c: RGB, t: number): RGB => [Math.round(c[0] + (255 - c[0]) * t), Math.round(c[1] + (255 - c[1]) * t), Math.round(c[2] + (255 - c[2]) * t)];
 
 /** PDF-Finanzrückblick: Zahlen, Balken, Linie, Töpfe – alles mit Zeichenbefehlen, ohne Bilder */

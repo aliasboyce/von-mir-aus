@@ -1,4 +1,5 @@
 import type { ReactNode, CSSProperties } from 'react';
+import { readableInk } from '../../services/contrast';
 import type { Bridge, Resource, ResourceCategory } from '../../data/types';
 import type { Skillkette } from '../../data/types';
 import { PhotoBackground } from './PhotoBackground';
@@ -82,7 +83,7 @@ export function ItemTile({ image, color, emoji, label, title, subtitle, extra, o
       </span>
       <span className="min-w-0 flex-1 text-left">
         {label && (
-          <span className="block text-[10.5px] uppercase tracking-wide leading-tight mb-0.5 truncate" style={{ color }}>
+          <span className="block text-[10.5px] uppercase tracking-wide leading-tight mb-0.5 truncate" style={{ color: readableInk(color) }}>
             {label}
           </span>
         )}

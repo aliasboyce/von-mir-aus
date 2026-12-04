@@ -88,7 +88,6 @@ import { ProjectPage } from './features/projects/ProjectPage';
 import { MindmapImportPage } from './features/mindmap/MindmapImportPage';
 import { RoutineEditorPage } from './features/routines/RoutineEditorPage';
 import { RoutinePlayerPage } from './features/routines/RoutinePlayerPage';
-import { MeineEntwicklungPage } from './features/polyvagal/MeineEntwicklungPage';
 import { SafetyNetPage } from './features/safetyNet/SafetyNetPage';
 import { KontaktePage } from './features/safetyNet/KontaktePage';
 import { SafetyPlanPage } from './features/safetyPlan/SafetyPlanPage';
@@ -161,7 +160,7 @@ function App() {
                 <Route path="/entdecken/zugangskanaele" element={<ZugangskanaelePage />} />
                 <Route path="/entdecken/beduerfnis-kompass" element={<NeedsCompassPage />} />
                 <Route path="/entdecken/tageskurve" element={<PolyvagalPage />} />
-                <Route path="/entdecken/tageskurve/entwicklung" element={<MeineEntwicklungPage />} />
+                <Route path="/entdecken/tageskurve/entwicklung" element={<Navigate to="/entdecken/tageskurve?bereich=muster" replace />} />
                 <Route path="/entdecken/lesezeichen" element={<BookmarksPage />} />
                 <Route path="/favoriten" element={<FavoritesPage />} />
                 <Route path="/wochenrueckblick" element={<WeeklyReviewPage />} />

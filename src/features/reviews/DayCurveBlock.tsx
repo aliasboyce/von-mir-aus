@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { readableInk } from '../../services/contrast';
 import { Maximize2, FileDown } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';
 import { useT } from '../../i18n';
@@ -106,7 +107,7 @@ export function CheckInTable({ checkIns }: { checkIns: PolyvagalCheckIn[] }) {
           return (
             <tr key={p.id} style={{ borderTop: '1px solid var(--color-border)' }}>
               <td className="py-1 pr-2 tabular-nums text-[var(--color-text-muted)]">{p.time}</td>
-              <td className="py-1 pr-2 tabular-nums font-semibold" style={{ color: p.color }}>
+              <td className="py-1 pr-2 tabular-nums font-semibold" style={{ color: readableInk(p.color) }}>
                 {p.value} %
               </td>
               <td className="py-1 text-[var(--color-text)]">

@@ -1,4 +1,5 @@
 import { CommCardsShortcut } from '../nonverbal/CommCardsShortcut';
+import { readableInk } from '../../services/contrast';
 import { useEffect, useState } from 'react';
 import { Check, ChevronLeft, Minus, Play, RotateCcw, X } from 'lucide-react';
 import { useL } from '../projects/useL';
@@ -75,7 +76,7 @@ export function RucksackPlayer({ onClose, onFinished }: { onClose: () => void; o
             </p>
             <ul className="text-left text-[14.5px] max-w-[320px] w-full flex flex-col gap-1">
               {list.items.map((i) => i.heading ? (
-                <li key={i.id} className="pt-2 text-[12.5px] uppercase tracking-wide" style={{ color: list.color }}>{i.text}</li>
+                <li key={i.id} className="pt-2 text-[12.5px] uppercase tracking-wide" style={{ color: readableInk(list.color) }}>{i.text}</li>
               ) : (
                 <li key={i.id} className="flex items-start gap-2" style={{ color: i.skipped ? 'var(--color-text-faint)' : 'var(--color-text)', textDecoration: i.skipped ? 'line-through' : 'none' }}>
                   <span className="shrink-0 w-5">{i.done && !i.skipped ? '✓' : i.skipped ? '✕' : '○'}</span><span>{i.text}</span>
@@ -92,11 +93,11 @@ export function RucksackPlayer({ onClose, onFinished }: { onClose: () => void; o
         ) : (
           <>
             <div className="w-full max-w-[360px] rounded-3xl px-6 py-10 border animate-in" key={item.id} style={{ background: `${list.color}18`, borderColor: list.color }} data-testid="rucksack-card">
-              {headingOf.get(item.id) && <p className="text-[12.5px] uppercase tracking-wide mb-3" style={{ color: list.color }} data-testid="rucksack-card-heading">{headingOf.get(item.id)}</p>}
+              {headingOf.get(item.id) && <p className="text-[12.5px] uppercase tracking-wide mb-3" style={{ color: readableInk(list.color) }} data-testid="rucksack-card-heading">{headingOf.get(item.id)}</p>}
               <p className="text-[24px] leading-snug break-words" style={{ textDecoration: item.skipped ? 'line-through' : 'none' }}>{item.text}</p>
               {item.note && <p className="text-[14px] text-[var(--color-text-muted)] mt-3 whitespace-pre-wrap">{item.note}</p>}
               {(item.done || item.skipped) && (
-                <p className="text-[13px] mt-4" style={{ color: list.color }}>{item.skipped ? L('✕ nicht dabei', '✕ not with me') : L('✓ schon eingepackt', '✓ already packed')}</p>
+                <p className="text-[13px] mt-4" style={{ color: readableInk(list.color) }}>{item.skipped ? L('✕ nicht dabei', '✕ not with me') : L('✓ schon eingepackt', '✓ already packed')}</p>
               )}
             </div>
             <div className="w-full max-w-[360px] grid grid-cols-2 gap-3">

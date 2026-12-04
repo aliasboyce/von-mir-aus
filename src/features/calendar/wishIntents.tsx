@@ -1,4 +1,5 @@
 import { WISH_INTENT_META, intentLabel } from './wishIntentMeta';
+import { inkOn, readableInk } from '../../services/contrast';
 import { WISH_INTENT_ORDER, wishIntentsOf, type Wish, type WishIntent } from './calendarRepo';
 
 export { WISH_INTENT_META, intentLabel };
@@ -32,7 +33,7 @@ export function IntentPicker({ value, onChange, lang, size = 12.5 }: { value: Wi
             aria-pressed={on}
             onClick={() => onChange(on ? value.filter((x) => x !== k) : WISH_INTENT_ORDER.filter((x) => x === k || value.includes(x)))}
             className="rounded-full px-3 min-h-[34px] border-2"
-            style={{ fontSize: size, borderColor: m.color, color: on ? '#fff' : m.color, background: on ? m.color : 'transparent', borderStyle: on ? 'solid' : 'dashed' }}
+            style={{ fontSize: size, borderColor: m.color, color: on ? inkOn(m.color) : readableInk(m.color), background: on ? m.color : 'transparent', borderStyle: on ? 'solid' : 'dashed' }}
             data-testid={`intent-${k}`}
           >
             {on ? '✓ ' : ''}{m[lang]}

@@ -354,28 +354,32 @@ Von einem Bedürfnis aus kommst du zu den Ressourcen, die dazu passen.`,
 From a need you get to the resources that fit it.`,
   },
   tageskurve: {
-    title: `Tageskurve`,
-    titleEn: `Daily Curve`,
-    body: `Halte fest, wie sich dein Nervensystem über den Tag anfühlt: verbunden, aktiviert oder reduziert.
+    title: `Tageskurve – meine Entwicklung`,
+    titleEn: `Daily curve – my development`,
+    body: `Halte fest, wie sich dein Nervensystem über den Tag anfühlt: verbunden, aktiviert oder reduziert. Es ist ein optionales Werkzeug, um eigene Muster zu erkennen. Du trägst nur ein, wenn du magst.
 
-Es ist ein optionales Werkzeug, um eigene Muster über die Zeit zu erkennen. Du trägst nur ein, wenn du magst.`,
-    bodyEn: `Keep track of how your nervous system feels over the day: connected, activated or reduced.
+### Alles auf einer Seite
+Oben die Kurve (Tag, Woche, Monat). Darunter alle genauen Werte mit Uhrzeit und Notiz, das PDF dazu, das Eintragen, die erkannten Muster und „Tag für Tag“ mit Platz für deine Notizen.
 
-It is an optional tool for recognizing your own patterns over time. You only enter something if you like.`,
+### Nachtragen
+Wenn du genau weißt, um welche Uhrzeit du welche Anspannung hattest: „Wert nachtragen“. Er erscheint ganz normal in der Kurve, in der Entwicklung und im PDF.
+
+Es geht nicht darum, „besser“ zu werden, sondern eigene Muster und Zusammenhänge sichtbarer zu machen.`,
+    bodyEn: `Keep track of how your nervous system feels over the day: connected, activated or reduced. It is an optional tool for recognizing your own patterns. You only enter something if you like.
+
+### Everything on one page
+The curve at the top (day, week, month). Below it all exact values with time and note, the PDF for them, entering a value, the recognised patterns and "Day by day" with room for your own notes.
+
+### Adding later
+If you know exactly at what time you had which tension: "Add a value". It appears on the curve, in your development and in the PDF like any other.
+
+It is not about getting "better" but about making your own patterns and connections more visible.`,
   },
   meineEntwicklung: {
-    title: `Meine Entwicklung`,
-    titleEn: `My Development`,
-    body: `Ein längerer Blick auf deine Tageskurve über Wochen und Monate.
-
-Es geht nicht darum, „besser“ zu werden, sondern eigene Muster und Zusammenhänge sichtbarer zu machen.
-
-Unter der Kurve findest du „Verlauf & Auffälligkeiten“ für 7, 30 oder 90 Tage: ruhigster und anstrengendster Tag, schwierige Momente und was du am meisten genutzt hast.`,
-    bodyEn: `A longer view of your daily curve over weeks and months.
-
-It is not about getting "better" but about making your own patterns and connections more visible.
-
-Below the curve you find "Trend & highlights" for 7, 30 or 90 days: calmest and most strenuous day, difficult moments and what you used most.`,
+    title: `Tageskurve – meine Entwicklung`,
+    titleEn: `Daily curve – my development`,
+    body: `Die Entwicklung gehört jetzt mit auf die Seite der Tageskurve: Kurve, genaue Werte mit Notizen, Muster und „Tag für Tag“ – alles an einem Ort, auch als PDF.`,
+    bodyEn: `Your development now lives on the daily curve page: curve, exact values with notes, patterns and "Day by day" – all in one place, also as PDF.`,
   },
   lesezeichen: {
     title: `Gespeicherte Quellen`,

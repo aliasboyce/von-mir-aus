@@ -1,4 +1,5 @@
 import { ResourceTile } from '../../components/shared/ItemTile';
+import { readableInk } from '../../services/contrast';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { ArrowDown, Pencil, Trash2 } from 'lucide-react';
 import { TopBar } from '../../components/navigation/TopBar';
@@ -104,7 +105,7 @@ export function SkillketteDetailPage() {
         {stages.map((s, i) => (
           <div key={i}>
             <div className="rounded-[var(--radius-lg)] p-3.5 border-2" style={{ borderColor: s.color, background: `${s.color}14` }}>
-              <p className="text-[13px] font-semibold mb-0.5" style={{ color: s.color }}>
+              <p className="text-[13px] font-semibold mb-0.5" style={{ color: readableInk(s.color) }}>
                 {s.icon} {s.title}
               </p>
               <p className="text-[12px] text-[var(--color-text-faint)] mb-2">

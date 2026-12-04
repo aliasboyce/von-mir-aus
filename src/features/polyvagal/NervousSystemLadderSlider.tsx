@@ -1,4 +1,5 @@
 import { completionMoment } from '../../services/completionMoment';
+import { inkOn, readableInk } from '../../services/contrast';
 import { ResourceTile } from '../../components/shared/ItemTile';
 import { resourcesRepo } from '../resources/resourcesRepo';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -447,7 +448,7 @@ export function NervousSystemLadderSlider({ onSelect, onNone, noneSelected, sele
               >
                 <span
                   className="text-[11px] leading-tight flex flex-col px-2 py-1 rounded-[10px] flex-shrink-0"
-                  style={{ background: isActive ? 'var(--color-surface)' : 'transparent', color: isActive ? b.color : 'var(--color-text-faint)' }}
+                  style={{ background: isActive ? 'var(--color-surface)' : 'transparent', color: isActive ? readableInk(b.color) : 'var(--color-text-faint)' }}
                 >
                   <span className="font-medium">{bZoneT.label}</span>
                 </span>
@@ -473,13 +474,13 @@ export function NervousSystemLadderSlider({ onSelect, onNone, noneSelected, sele
       <div className="flex items-center justify-between px-1">
         <div>
           <p className="text-[11px] text-[var(--color-text-faint)]">{t.polyvagal.ladderStatusLabel}</p>
-          <p className="text-[22px] font-medium" style={{ color: band.color }}>
+          <p className="text-[22px] font-medium" style={{ color: readableInk(band.color) }}>
             {value}%
           </p>
         </div>
         <div className="text-right">
           <p className="text-[11px] text-[var(--color-text-faint)]">{t.polyvagal.ladderZoneLabel}</p>
-          <p className="text-[15px] font-medium" style={{ color: band.color }}>
+          <p className="text-[15px] font-medium" style={{ color: readableInk(band.color) }}>
             {zoneT.label} · {zoneT.sublabel}
           </p>
         </div>
@@ -490,7 +491,7 @@ export function NervousSystemLadderSlider({ onSelect, onNone, noneSelected, sele
         <button
           onClick={() => setExercisePickerOpen(true)}
           className="hit44 text-[12.5px] font-medium flex items-center gap-1"
-          style={{ color: band.color }}
+          style={{ color: readableInk(band.color) }}
         >
           {t.polyvagal.arousalExercisePrompt.replace('{name}', band.exercises[0].exerciseName)} →
         </button>
@@ -509,7 +510,7 @@ export function NervousSystemLadderSlider({ onSelect, onNone, noneSelected, sele
             key={band.id}
             onClick={goToSkills}
             className="pop-in w-full mt-3 py-3 rounded-[var(--radius-full)] text-[15px] font-semibold flex items-center justify-center gap-2"
-            style={{ background: band.color, color: '#fff', boxShadow: `0 4px 14px ${band.color}55` }}
+            style={{ background: band.color, color: inkOn(band.color), boxShadow: `0 4px 14px ${band.color}55` }}
           >
             <span aria-hidden="true">&gt;&gt;</span> {t.polyvagal.toSkillsCta}
           </button>
@@ -547,7 +548,7 @@ export function NervousSystemLadderSlider({ onSelect, onNone, noneSelected, sele
                         setExercisePickerOpen(false);
                         navigate(`/entdecken/ressourcen/skills?open=${ex.resourceId}`);
                       }}
-                      trailing={<span className="pr-2" style={{ color: band.color }}>→</span>}
+                      trailing={<span className="pr-2" style={{ color: readableInk(band.color) }}>→</span>}
                     />
                   );
                 }
@@ -562,7 +563,7 @@ export function NervousSystemLadderSlider({ onSelect, onNone, noneSelected, sele
                   style={{ border: `1.5px solid ${band.color}55`, background: `${band.color}0f`, color: 'var(--color-text)' }}
                 >
                   {ex.exerciseName}
-                  <span style={{ color: band.color }}>→</span>
+                  <span style={{ color: readableInk(band.color) }}>→</span>
                 </button>
                 );
               })}

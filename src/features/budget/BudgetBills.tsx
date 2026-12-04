@@ -5,7 +5,7 @@ import { ownMediaUrl } from '../../services/mediaStore';
 import { Empty, SubPage, card, primaryBtn, useBudget, useToast } from './budgetUi';
 import { BillSheet } from './BudgetSheets';
 
-const COL = '#d97762';
+const COL = '#b5503c';
 
 function Thumb({ id }: { id: string }) {
   const [u, setU] = useState<string | null>(null);

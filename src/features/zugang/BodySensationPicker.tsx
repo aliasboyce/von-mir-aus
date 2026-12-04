@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { readableInk } from '../../services/contrast';
 import { ChevronDown } from 'lucide-react';
 import { useT } from '../../i18n';
 import { SuggestionMultiSelect } from './SuggestionMultiSelect';
@@ -52,10 +53,10 @@ export function BodySensationPicker({ suggestions, customSuggestions, selected, 
         return (
           <div key={band.id} className="rounded-[var(--radius-lg)] border" style={{ borderColor: `${band.color}55` }}>
             <button onClick={() => toggleZone(band.id)} className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left">
-              <span className="text-[13px] font-medium" style={{ color: band.color }}>
+              <span className="text-[13px] font-medium" style={{ color: readableInk(band.color) }}>
                 {zoneT.label}
               </span>
-              <ChevronDown size={15} style={{ color: band.color, transform: open ? 'rotate(180deg)' : undefined }} />
+              <ChevronDown size={15} style={{ color: readableInk(band.color), transform: open ? 'rotate(180deg)' : undefined }} />
             </button>
             {open && (
               <div className="px-3.5 pb-3.5 animate-in">

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { readableInk } from '../../services/contrast';
 import { useT } from '../../i18n';
 import { useSettings } from '../../state/SettingsContext';
 import { BODY_REGION_ORDER, BODY_REGION_SENSATIONS, type BodyRegion } from './bodyRegions';
@@ -125,7 +126,7 @@ export function BodySilhouette() {
           const bespoke = (settings.language === 'en' ? SENSATION_DESCRIPTIONS_EN : SENSATION_DESCRIPTIONS_DE)[selectedSensation];
           return (
             <div className="rounded-[var(--radius-lg)] p-3.5 mb-3 animate-in" style={{ background: `${band.color}14` }}>
-              <p className="text-[13px] font-medium mb-1" style={{ color: band.color }}>
+              <p className="text-[13px] font-medium mb-1" style={{ color: readableInk(band.color) }}>
                 {zl(selectedSensation)} · {zoneT.label}
               </p>
               <p className="text-[13px] text-[var(--color-text)] leading-relaxed mb-2">{bespoke ?? zoneT.hint}</p>

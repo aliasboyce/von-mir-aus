@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { readableInk } from '../../services/contrast';
 import { Trash2 } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
@@ -56,7 +57,7 @@ export function CategoriesModal({ open, onClose, onChanged }: { open: boolean; o
                 aria-label={t.calendar.categoryName}
                 value={c.label}
                 onChange={(e) => rename(c, e.target.value)}
-                style={{ color: c.color, fontWeight: 600 }}
+                style={{ color: readableInk(c.color), fontWeight: 600 }}
               />
               <button onClick={() => remove(c)} aria-label={t.calendar.categoryDelete} className="text-[var(--color-text-faint)] p-2">
                 <Trash2 size={16} />

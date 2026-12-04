@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { readableInk } from '../../services/contrast';
 import { playSound } from '../../services/sounds';
 import { triggerHaptic } from '../../services/haptics';
 import { useNavigate } from 'react-router-dom';
@@ -360,7 +361,7 @@ export function IntroFlow() {
               return (
                 <div key={b.id} className="absolute flex flex-col items-center opacity-40" style={{ ...pos, transform: `scale(${b.animal ? 0.6 : 0.78})`, transformOrigin: 'top center' }}>
                   <LichtCompanion size="small" beingOverride={b} />
-                  <span className="text-[10px] mt-0.5" style={{ color: b.color, fontFamily: 'var(--font-companion)' }}>
+                  <span className="text-[10px] mt-0.5" style={{ color: readableInk(b.color), fontFamily: 'var(--font-companion)' }}>
                     {b.name}
                   </span>
                 </div>

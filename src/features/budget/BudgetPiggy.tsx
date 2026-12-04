@@ -225,7 +225,7 @@ export function BudgetPiggy() {
                 {[...pig.deposits].reverse().slice(0, 8).map((d) => (
                   <li key={d.id} className="flex items-center gap-2 text-[13px]">
                     <span className="flex-1 min-w-0 text-[var(--color-text-muted)] truncate">{dayLabel(d.d, lang)}</span>
-                    <span style={{ color: d.amount >= 0 ? '#3f8f9b' : '#c07a10' }}>{m(d.amount, { sign: true })}</span>
+                    <span style={{ color: d.amount >= 0 ? '#2f7581' : '#c07a10' }}>{m(d.amount, { sign: true })}</span>
                     <button type="button" onClick={() => undo(pig.id, d.id)} className="h-9 px-3 rounded-full border border-[var(--color-border-strong)] text-[12.5px] bg-[var(--color-surface)]" data-testid="budget-pig-undo">↩ {L('Versehen', 'Mistake')}</button>
                   </li>
                 ))}
@@ -260,7 +260,7 @@ export function BudgetPiggy() {
                 </div>
                 {open === p.id && (
                   <ul className="mt-2 text-[13px] flex flex-col gap-1">
-                    {[...p.deposits].reverse().slice(0, 30).map((d) => <li key={d.id} className="flex justify-between"><span className="text-[var(--color-text-muted)]">{dayLabel(d.d, lang)}{d.note ? ` · ${d.note}` : ''}</span><span style={{ color: d.amount >= 0 ? '#3f8f9b' : '#c07a10' }}>{m(d.amount, { sign: true })}</span></li>)}
+                    {[...p.deposits].reverse().slice(0, 30).map((d) => <li key={d.id} className="flex justify-between"><span className="text-[var(--color-text-muted)]">{dayLabel(d.d, lang)}{d.note ? ` · ${d.note}` : ''}</span><span style={{ color: d.amount >= 0 ? '#2f7581' : '#c07a10' }}>{m(d.amount, { sign: true })}</span></li>)}
                   </ul>
                 )}
               </li>

@@ -1,4 +1,5 @@
 import { BREATH_SKILL_PATTERN, breathHrefFor, standaloneBreathPatterns } from '../breathing/breathPatterns';
+import { readableInk } from '../../services/contrast';
 import { buildResourcePayload } from '../../services/resourceShare';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSettings } from '../../state/SettingsContext';
@@ -469,7 +470,7 @@ export function ResourcesPage() {
 
           {typeScope === 'skills' && zoneBand && (
             <div className="rounded-[var(--radius-lg)] p-4 mb-4" style={{ background: `${zoneBand.color}18`, border: `1.5px solid ${zoneBand.color}` }}>
-              <p className="text-[13px] font-semibold mb-0.5" style={{ color: zoneBand.color }}>
+              <p className="text-[13px] font-semibold mb-0.5" style={{ color: readableInk(zoneBand.color) }}>
                 {t.resources.zoneBannerTitle.replace('{zone}', t.polyvagal.arousalZones[zoneBand.labelKey as keyof typeof t.polyvagal.arousalZones].label)}
               </p>
               <p data-hint className="text-[12px] text-[var(--color-text-muted)] mb-2">{t.resources.zoneBannerHint}</p>
@@ -478,9 +479,9 @@ export function ResourcesPage() {
                   <p className="text-[11px] uppercase tracking-wide text-[var(--color-text-faint)]">{t.resources.skillkettenTileTitle}</p>
                   {zoneKetten.map((k) => (
                     <Link key={k.id} to={`/entdecken/ressourcen/skillketten/${k.id}`} className="flex items-center gap-2 px-3 py-2.5 rounded-[var(--radius-md)] hit44" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
-                      <GitBranch size={16} style={{ color: zoneBand.color }} />
+                      <GitBranch size={16} style={{ color: readableInk(zoneBand.color) }} />
                       <span className="text-[13.5px] text-[var(--color-text)] flex-1">{k.title}</span>
-                      <span aria-hidden="true" style={{ color: zoneBand.color }}>→</span>
+                      <span aria-hidden="true" style={{ color: readableInk(zoneBand.color) }}>→</span>
                     </Link>
                   ))}
                 </div>
@@ -676,7 +677,7 @@ export function ResourcesPage() {
                           zoneColor
                             ? filter === c
                               ? { background: zoneColor, borderColor: zoneColor, color: '#fff' }
-                              : { borderColor: zoneColor, color: zoneColor }
+                              : { borderColor: zoneColor, color: readableInk(zoneColor) }
                             : undefined
                         }
                       >

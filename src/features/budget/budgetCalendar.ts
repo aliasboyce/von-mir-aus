@@ -15,7 +15,7 @@ const PREFIX = 'bud-';
 const HORIZON_DAYS = 75;
 
 function ensureCategory(lang: 'de' | 'en') {
-  if (!calendarCategoriesRepo.getById(BUDGET_CATEGORY_ID)) calendarCategoriesRepo.save({ id: BUDGET_CATEGORY_ID, label: lang === 'en' ? 'Money' : 'Geld', color: '#3f8f9b' });
+  if (!calendarCategoriesRepo.getById(BUDGET_CATEGORY_ID)) calendarCategoriesRepo.save({ id: BUDGET_CATEGORY_ID, label: lang === 'en' ? 'Money' : 'Geld', color: '#2f7581' });
 }
 
 interface Wanted { id: string; title: string; date: string; time: string; remind: number | null; note?: string }

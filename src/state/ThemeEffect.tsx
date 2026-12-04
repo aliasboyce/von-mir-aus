@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSettings } from './SettingsContext';
 import { customPalettesRepo, derivePaletteVars } from '../services/customPalettes';
 import { BUILT_IN_PALETTE_IDS } from '../data/types';
-import { ensureContrast, parseColor, toHex } from '../services/contrast';
+import { contrastRatio, ensureContrast, parseColor, toHex } from '../services/contrast';
 import { WESEN_PALETTE_ID, saveWesenPalette, type WesenPreset } from '../services/wesenColors';
 import { getAnyLichtwesen } from '../components/companion/customLichtwesen';
 
@@ -86,6 +86,7 @@ export function ThemeEffect() {
     // values come back from the palette itself, built-in ones from the stylesheet).
     const custom = BUILT_IN_PALETTE_IDS.includes(settings.palette) ? undefined : customPalettesRepo.getById(settings.palette);
     const customVars = custom ? derivePaletteVars(custom) : {};
+    root.style.removeProperty('--color-on-primary');
     READABLE.forEach((k) => {
       const own = (customVars as Record<string, string>)[k];
       if (own) root.style.setProperty(k, own);
@@ -103,12 +104,19 @@ export function ThemeEffect() {
     }
     fix('--color-text', 7);
     fix('--color-text-muted', 4.5);
-    fix('--color-text-faint', 4);
+    fix('--color-text-faint', 4.5);
     // primary is used both as text on the page and as a button fill under page-coloured text
     fix('--color-primary', 4.5);
     fix('--color-primary-strong', 4.5);
     const soft = get('--color-primary-soft');
     if (soft) fix('--color-primary-soft-text', 4.5, [soft]);
+    // Schrift auf der Primärfarbe: Weiß oder fast Schwarz, je nachdem was auf dem (ggf. angepassten) Primär besser lesbar ist
+    const prim = get('--color-primary');
+    if (prim) {
+      const light: [number, number, number] = [255, 255, 255];
+      const dark: [number, number, number] = [26, 29, 23];
+      root.style.setProperty('--color-on-primary', contrastRatio(light, prim) >= contrastRatio(dark, prim) ? '#ffffff' : '#1a1d17');
+    }
   }, [settings.palette, settings.themeMode, resolvedTheme, wesenKey, settings.worldPack]);
 
   useEffect(() => {

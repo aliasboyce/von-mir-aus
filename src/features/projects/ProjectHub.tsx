@@ -1,4 +1,5 @@
 import { FundusHere } from '../parkbox/fundus/FundusHere';
+import { inkOn, readableInk } from '../../services/contrast';
 import { useState } from 'react';
 import { AttachedLists } from '../lists/AttachedLists';
 import { ProjectIcon } from './ui';
@@ -40,7 +41,7 @@ function CircleTile({ t, i, n, size, onOpen }: { t: Tile; i: number; n: number; 
           >
             {t.progress !== undefined && <Ring value={t.progress} color={t.color} size={100} stroke={5} />}
             <span className="absolute inset-0 flex items-center justify-center text-[clamp(22px,7.4vw,32px)] leading-none" aria-hidden="true">{t.icon}</span>
-            {t.badge && <span className="absolute -top-1 -right-1 max-w-[120%] truncate rounded-full px-1.5 py-[1px] text-[10.5px] text-white shadow" style={{ background: t.color }}>{t.badge}</span>}
+            {t.badge && <span className="absolute -top-1 -right-1 max-w-[120%] truncate rounded-full px-1.5 py-[1px] text-[10.5px] shadow" style={{ background: t.color, color: inkOn(t.color) }}>{t.badge}</span>}
           </button>
           <span className="block mt-1 text-center text-[11.5px] leading-tight text-[var(--color-text)] line-clamp-2 -mx-2">{t.label}</span>
         </div>
@@ -64,7 +65,7 @@ function ListTile({ t, i, onOpen }: { t: Tile; i: number; onOpen: (t: Tile) => v
       </span>
       <span className="min-w-0">
         <span className="block text-[14.5px] leading-tight text-[var(--color-text)] line-clamp-2 break-words">{t.label}</span>
-        {t.badge && <span className="block text-[12px] mt-0.5 truncate" style={{ color: t.color }}>{t.badge}</span>}
+        {t.badge && <span className="block text-[12px] mt-0.5 truncate" style={{ color: readableInk(t.color) }}>{t.badge}</span>}
       </span>
     </button>
   );
@@ -144,7 +145,7 @@ export function ProjectHub({ api, onLooks, onInfos, onShare, onFinish, onAddBloc
             <button type="button" onClick={() => (metric ? setMi((i) => i + 1) : onInfos())} className="relative w-full h-full rounded-full flex flex-col items-center justify-center" style={{ background: `${p.color}2e`, border: `3px solid ${p.color}` }} aria-label={metric ? `${metric.value} ${metric.unit}. ${L('Tippen: nächste Zahl', 'Tap: next figure')}` : L('Projekt-Infos', 'Project info')} data-testid="hub-center">
               {metric?.ring !== undefined && <Ring value={metric.ring} color={p.color} size={100} stroke={4} />}
               <span className={`${metric ? "w-[26%]" : "w-[48%]"} aspect-square flex items-center justify-center rounded-lg overflow-hidden text-[clamp(18px,6vw,26px)]`}><ProjectIcon p={p} size={22} /></span>
-              {metric && <span className="text-[clamp(17px,5.6vw,24px)] leading-none mt-1 font-medium" style={{ color: p.color }} data-testid="hub-center-value">{metric.value}</span>}
+              {metric && <span className="text-[clamp(17px,5.6vw,24px)] leading-none mt-1 font-medium" style={{ color: readableInk(p.color) }} data-testid="hub-center-value">{metric.value}</span>}
               {metric && <span className="text-[10.5px] leading-tight mt-0.5 text-[var(--color-text-muted)]">{metric.unit}</span>}
             </button>
           </div>
@@ -164,7 +165,7 @@ export function ProjectHub({ api, onLooks, onInfos, onShare, onFinish, onAddBloc
           <div className="flex flex-wrap gap-2">
             {extras.map((t) => (
               <button key={t.key} type="button" onClick={() => open(t)} data-testid={`tile-${t.key}`} className={`proj-tile proj-pop ${t.glow ? 'proj-glow' : ''} inline-flex items-center gap-1.5 rounded-full pl-2.5 pr-3 py-1.5 text-[13px]`} style={{ ['--tile-c' as string]: t.color, background: `color-mix(in srgb, ${t.color} 14%, var(--color-surface))`, border: `1.5px ${t.more ? 'dashed' : 'solid'} ${t.color}` }}>
-                <span aria-hidden="true">{t.icon}</span>{t.label}{t.badge && <span className="text-[11px]" style={{ color: t.color }}>{t.badge}</span>}
+                <span aria-hidden="true">{t.icon}</span>{t.label}{t.badge && <span className="text-[11px]" style={{ color: readableInk(t.color) }}>{t.badge}</span>}
               </button>
             ))}
           </div>
@@ -181,7 +182,7 @@ export function ProjectHub({ api, onLooks, onInfos, onShare, onFinish, onAddBloc
           <button type="button" onClick={() => update((c) => ({ ...c, status: 'running', closedAt: undefined }))} className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-full border border-[var(--color-border-strong)] text-[14px] hit44" data-testid="project-reopen">{L('Wieder öffnen', 'Reopen')}</button>
         )}
       </div>
-      {p.status === 'done' && <p className="text-center text-[13px] mt-3" style={{ color: p.color }} data-testid="project-done-banner">🎉 {L('Geschafft! Das Projekt bleibt gespeichert.', 'Done! The project stays saved.')}</p>}
+      {p.status === 'done' && <p className="text-center text-[13px] mt-3" style={{ color: readableInk(p.color) }} data-testid="project-done-banner">🎉 {L('Geschafft! Das Projekt bleibt gespeichert.', 'Done! The project stays saved.')}</p>}
 
       <QuickNoteFab onClick={quickNote} label={L('Schnellnotiz', 'Quick note')} />
     </div>

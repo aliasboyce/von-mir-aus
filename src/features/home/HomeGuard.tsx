@@ -18,6 +18,17 @@ class Guard extends Component<{ children: ReactNode }, { error?: string; stack?:
     this.setState({ stack: (info.componentStack ?? '').split('\n').slice(0, 4).join(' ').trim() });
     try { localStorage.setItem('innerpath:last-crash', JSON.stringify({ at: new Date().toISOString(), message: e.message, where: info.componentStack?.slice(0, 600) })); } catch { /* ignore */ }
   }
+  /** frisch neu laden und dabei alte Zwischenspeicher der App verwerfen (die Daten bleiben unberührt) */
+  retry = async () => {
+    try {
+      const regs = await navigator.serviceWorker?.getRegistrations?.();
+      await Promise.all((regs ?? []).map((r) => r.unregister()));
+      const keys = await window.caches?.keys?.();
+      await Promise.all((keys ?? []).map((k) => window.caches.delete(k)));
+    } catch { /* ignore */ }
+    window.location.replace(`/?neu=${Date.now()}`);
+  };
+
   render() {
     if (!this.state.error) return this.props.children;
     const item = 'flex items-center gap-3 px-4 min-h-[52px] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-[15px]';
@@ -33,8 +44,8 @@ class Guard extends Component<{ children: ReactNode }, { error?: string; stack?:
           <Link to="/entdecken" className={item}><Compass size={18} /> Entdecken</Link>
           <Link to="/einstellungen" className={item}><Settings2 size={18} /> Einstellungen</Link>
         </div>
-        <button type="button" onClick={() => this.setState({ error: undefined, stack: undefined })} className="mt-5 text-[13px] text-[var(--color-text-faint)] underline underline-offset-2 min-h-[44px]">Startseite nochmal versuchen</button>
-        <p className="text-[11px] text-[var(--color-text-faint)] mt-3 break-words">{this.state.error.slice(0, 200)}{this.state.stack ? ` — ${this.state.stack.slice(0, 240)}` : ''}</p>
+        <button type="button" onClick={() => void this.retry()} className="mt-5 text-[14px] text-[var(--color-primary)] underline underline-offset-2 min-h-[44px]" data-testid="home-safe-retry">Startseite nochmal versuchen</button>
+        <p className="text-[11.5px] text-[var(--color-text-muted)] mt-3 break-words">{this.state.error.slice(0, 200)}{this.state.stack ? ` — ${this.state.stack.slice(0, 240)}` : ''}</p>
       </div>
     );
   }

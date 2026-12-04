@@ -55,8 +55,8 @@ export const FAQ: FaqItem[] = [
   },
   {
     id: 'kalender-plus',
-    de: { q: 'Wie plane ich eine Routine oder ein Projekt im Kalender ein?', a: 'Im Kalender auf das Plus tippen: Dort kannst du neben einem normalen Termin auch eine deiner Routinen oder eines deiner Projekte einplanen. Sie sehen im Kalender ein bisschen anders aus als gewöhnliche Termine, damit du sie auf einen Blick erkennst. Übersicht und Kategorien findest du hinter den drei Punkten oben.', toLabel: 'Zum Kalender' },
-    en: { q: 'How do I schedule a routine or a project in the calendar?', a: 'Tap the plus in the calendar: besides a normal appointment you can also schedule one of your routines or projects. They look a bit different from ordinary appointments so you can spot them at a glance. Overview and categories are behind the three dots at the top.', toLabel: 'To the calendar' },
+    de: { q: 'Wie plane ich eine Routine oder ein Projekt im Kalender ein?', a: 'Im Kalender auf das Plus tippen: Dort kannst du neben einem normalen Termin auch eine deiner Routinen oder eines deiner Projekte einplanen. Sie sehen im Kalender ein bisschen anders aus als gewöhnliche Termine, damit du sie auf einen Blick erkennst. Hinter den drei Punkten oben findest du die Übersicht aller Termine, deine Erinnerungen, die Kategorien und den Export in den Handy-Kalender.', toLabel: 'Zum Kalender' },
+    en: { q: 'How do I schedule a routine or a project in the calendar?', a: 'Tap the plus in the calendar: besides a normal appointment you can also schedule one of your routines or projects. They look a bit different from ordinary appointments so you can spot them at a glance. Behind the three dots at the top you find the overview of all appointments, your reminders, the categories and the export into the phone’s calendar.', toLabel: 'To the calendar' },
     to: '/kalender',
   },
   {
@@ -73,13 +73,61 @@ export const FAQ: FaqItem[] = [
   },
   {
     id: 'zugang-fehlt',
-    de: { q: 'Bei „Zugangskanäle“ soll ich markieren, was fehlt – nicht, was geht?', a: 'Ja. Wenn gerade etwas nicht erreichbar ist (zum Beispiel Sprache, Bewegung oder Denken), tippst du genau das an – es wird grau. Die App rechnet daraus selbst, was trotzdem geht, und blendet Brücken-Schritte, Orte und Aktivitäten entsprechend aus oder blass. „Nichts fehlt“ ist auch eine gültige Antwort.', toLabel: 'Zugangskanäle öffnen' },
-    en: { q: 'In “Access channels” I mark what is missing – not what works?', a: 'Yes. If something is out of reach right now (say speech, movement or thinking), tap exactly that – it turns grey. The app works out by itself what still works and hides or dims bridge steps, places and activities accordingly. “Nothing is missing” is a valid answer too.', toLabel: 'Open access channels' },
+    de: { q: 'Bei „Zugangskanäle“ soll ich markieren, was fehlt – nicht, was geht?', a: 'Ja. Wenn gerade etwas nicht erreichbar ist (zum Beispiel Sprache, Bewegung oder Denken), tippst du genau das an – es wird grau. Die App rechnet daraus selbst, was trotzdem geht, und blendet Brücken-Schritte, Orte und Aktivitäten entsprechend aus oder blass. „Gerade fehlt nichts“ ist auch eine gültige Antwort.', toLabel: 'Zugangskanäle öffnen' },
+    en: { q: 'In “Access channels” I mark what is missing – not what works?', a: 'Yes. If something is out of reach right now (say speech, movement or thinking), tap exactly that – it turns grey. The app works out by itself what still works and hides or dims bridge steps, places and activities accordingly. “Nothing is missing right now” is a valid answer too.', toLabel: 'Open access channels' },
     to: '/entdecken/zugangskanaele',
   },
   {
     id: 'mindmap-farbe',
     de: { q: 'Mindmap: Wie bekomme ich Farben und Formen schnell einheitlich?', a: 'Knoten antippen → unten „Farbe“. Neue Unterknoten übernehmen Farbe und Form automatisch. „Ab hier alles in dieser Farbe“ färbt einen ganzen Ast, und „Aktuellen Stil speichern“ legt eine Voreinstellung an, die du mit einem Tipp auf anderes anwenden kannst.' },
     en: { q: 'Mind map: how do I get colours and shapes consistent quickly?', a: 'Tap a node → “Colour” at the bottom. New child nodes take over colour and shape automatically. “Everything from here in this colour” paints a whole branch, and “Save current style” creates a preset you can apply to other things with one tap.' },
+  },
+  {
+    id: 'kurve-nachtragen',
+    de: { q: 'Ich habe einen Check-in vergessen – kann ich einen Wert nachtragen?', a: 'Ja. Auf der Seite „Tageskurve – meine Entwicklung“ tippst du auf „Wert für eine Uhrzeit nachtragen“. Tag und Uhrzeit sind vorbelegt, du stellst die Anspannung ein und schreibst – wenn du magst – eine Notiz dazu. Der Wert erscheint ganz normal in der Kurve, in den Werten darunter, in „Tag für Tag“ und im PDF. Ein Moment in der Zukunft lässt sich nicht eintragen.', toLabel: 'Zur Tageskurve' },
+    en: { q: 'I forgot a check-in – can I add a value later?', a: 'Yes. On the page “Daily curve – my development” tap “Add a value for an earlier time”. Day and time are pre-filled, you set the tension and – if you like – add a note. The value appears like any other on the curve, in the values below, in “Day by day” and in the PDF. A moment in the future cannot be entered.', toLabel: 'To the daily curve' },
+    to: '/entdecken/tageskurve',
+  },
+  {
+    id: 'kurve-entwicklung',
+    de: { q: 'Wo ist „Meine Entwicklung“ geblieben?', a: 'Sie ist mit der Tageskurve zusammengelegt und steht jetzt auf einer Seite: oben die Kurve (Tag, Woche, Monat), darunter alle genauen Werte mit Uhrzeit und Notiz, das PDF, das Eintragen, die erkannten Muster und „Tag für Tag“ mit Platz für deine Notizen. Nichts davon ist weg – alte Links führen an die richtige Stelle. Nach jedem Check-in gibt es außerdem einen kleinen Knopf „Meine Kurve ansehen“.', toLabel: 'Zur Tageskurve' },
+    en: { q: 'Where did “My development” go?', a: 'It has been merged with the daily curve and now lives on one page: the curve on top (day, week, month), below it all exact values with time and note, the PDF, entering a value, the recognised patterns and “Day by day” with room for your notes. Nothing is gone – old links lead to the right spot. After every check-in there is also a small “See my curve” button.', toLabel: 'To the daily curve' },
+    to: '/entdecken/tageskurve?bereich=muster',
+  },
+  {
+    id: 'regelmedikation',
+    de: { q: 'Warum erinnert mich die App nicht an meine Regelmedikation?', a: 'Eine Erinnerung braucht Uhrzeit(en) und Tage. Ein Medikament, das nur als „Regelmedikation“ gespeichert ist, hat noch keine – dann zeigt die Startseite einen leisen Hinweis, wo du die Zeiten in einem kurzen Ablauf festlegst. Du kannst den Hinweis auch weglegen („nicht jetzt“); nichts wird dir aufgedrängt. Unter „Regelmedikation verwalten“ im Medi-Log lässt sich alles später ändern.', toLabel: 'Zum Medi-Log' },
+    en: { q: 'Why does the app not remind me of my regular medication?', a: 'A reminder needs time(s) and days. A medication that is only saved as “regular medication” does not have them yet – the start page then shows a quiet notice where you set the times in a short flow. You can also put the notice aside (“not now”); nothing is pushed on you. Under “Manage regular medication” in the medication log you can change everything later.', toLabel: 'To the medication log' },
+    to: '/entdecken/medi-log',
+  },
+  {
+    id: 'termin-mitnehmen',
+    de: { q: 'Was ist „Mitnehmen“ bei einem Termin?', a: 'Eine kleine Packliste zum Termin: Versichertenkarte, Befunde, Fragen … Du legst sie beim Termin an und hakst später Punkt für Punkt ab, was schon eingepackt ist. Sie gehört nur zu diesem einen Termin und ist freiwillig.', toLabel: 'Zum Kalender' },
+    en: { q: 'What is “Take along” on an appointment?', a: 'A small packing list for the appointment: insurance card, reports, questions … You create it on the appointment and later tick off, item by item, what is already packed. It belongs to that one appointment only and is optional.', toLabel: 'To the calendar' },
+    to: '/kalender',
+  },
+  {
+    id: 'person-termine',
+    de: { q: 'Wo finde ich alle Termine bei einer bestimmten Person?', a: 'Im Netz die Person öffnen: Dort stehen vergangene und kommende Termine mit allen Notizen – auch die Nachbesprechung und die Notiz für den nächsten Termin. Als PDF lässt sich der gesamte Verlauf drucken, zum Beispiel zum Mitnehmen in die Therapie.', toLabel: 'Zum Netz' },
+    en: { q: 'Where do I find all appointments with a particular person?', a: 'Open the person in the network: there you see past and upcoming appointments with all notes – including the debrief and the note for the next appointment. The whole history can be printed as a PDF, for example to take to therapy.', toLabel: 'To the network' },
+    to: '/sicherheit/netzwerk',
+  },
+  {
+    id: 'rueckblick-termine',
+    de: { q: 'Was steht im Tagesrückblick zu Terminen?', a: 'Nur der aktuelle Tag zählt als Rückblick: Termine dieses Tages erscheinen mit ihren Notizen und der Notiz für den nächsten Termin. Termine, die erst kommen, tauchen nur als „Termin eingetragen für …“ auf – ohne ihre Details.', toLabel: 'Zum Tagesrückblick', },
+    en: { q: 'What does the daily review show about appointments?', a: 'Only the current day counts as the review: appointments of that day appear with their notes and the note for the next appointment. Appointments that are still to come show up only as “Appointment added for …” – without their details.', toLabel: 'To the daily review' },
+    to: '/wochenrueckblick?tab=tag',
+  },
+  {
+    id: 'kurz-nicht-verfuegbar',
+    de: { q: 'Die App zeigt „Kurz nicht verfügbar“ – was tun?', a: 'Tippe auf „Startseite nochmal versuchen“ (oder „Zur Startseite“): Die App lädt sich dann frisch und räumt alte Zwischenspeicher selbst auf – deine Daten bleiben dabei unberührt. Meist klappt es danach. Zeigt sich unten eine kleine graue Zeile, ist sie für die Fehlersuche gedacht: Ein Foto davon an die Test-Adresse hilft, die Ursache zu beheben. Krisenmodus, Kalender und Medi-Log bleiben über die Ersatzseite erreichbar.', toLabel: 'Zur Startseite' },
+    en: { q: 'The app shows “Briefly unavailable” – what now?', a: 'Tap “Try the start page again”: the app reloads fresh and tidies up old caches by itself – your data stays untouched. Usually that works. If a small grey line shows at the bottom, it is meant for troubleshooting: a photo of it sent to the test address helps to fix the cause. Crisis mode, calendar and medication log stay reachable from the fallback page.', toLabel: 'To the start page' },
+    to: '/',
+  },
+  {
+    id: 'krisenmodus-dunkel',
+    de: { q: 'Der Krisenmodus ist zu hell (oder zu dunkel) – kann ich das ändern?', a: 'Ja. Im Krisenmodus gibt es einen eigenen Schalter für hell oder dunkel. Standardmäßig folgt er der App, du kannst ihn aber unabhängig davon einstellen. Schrift und Hintergrund sind dort immer kontrastreich: schwarz auf weiß oder weiß auf schwarz.', toLabel: 'Zum Krisenmodus' },
+    en: { q: 'Crisis mode is too bright (or too dark) – can I change that?', a: 'Yes. Crisis mode has its own switch for light or dark. By default it follows the app, but you can set it independently. Text and background there are always high-contrast: black on white or white on black.', toLabel: 'To crisis mode' },
+    to: '/krisenmodus',
   },
 ];

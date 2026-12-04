@@ -6,7 +6,7 @@ import { Bar, SubPage, card, ghostBtn, pill, primaryBtn, useBudget, useToast } f
 import { buildFinancePdf } from './budgetPdf';
 import { deliverPdf, safeFilename } from '../../services/pdf/pdfShare';
 
-const COL = '#3f8f9b';
+const COL = '#2f7581';
 
 export function BarsChart({ buckets, showFree, L }: { buckets: Bucket[]; showFree?: boolean; L: (de: string, en: string) => string }) {
   const W = 330, H = 170, padB = 26, padT = 10, padX = 8;

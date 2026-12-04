@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { inkOn } from '../../services/contrast';
 import { DuplicateHint } from '../../components/shared/DuplicateHint';
 import { findSimilar } from '../../services/duplicates';
 import { networkRepo } from './networkRepo';
@@ -142,7 +143,7 @@ export function NetworkEntryForm({
               type="button"
               selected={draft.category === c.id}
               onClick={() => onChange({ ...draft, category: c.id })}
-              style={draft.category === c.id ? { background: c.color, borderColor: c.color, color: '#fff' } : undefined}
+              style={draft.category === c.id ? { background: c.color, borderColor: c.color, color: inkOn(c.color) } : undefined}
             >
               {categoryLabel(t, c)}
             </Chip>

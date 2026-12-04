@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { inkOn, readableInk } from '../../services/contrast';
+import { CurveLink } from '../polyvagal/CurveLink';
 import { HelpButton } from '../../components/navigation/HelpButton';
 import { HintCard } from '../../components/hints/HintCard';
 import { goBack } from '../../services/navigation';
@@ -196,7 +198,7 @@ export function SkillRunPage() {
     <div className="animate-in">
       <TopBar onBack={stage === 'reflect' ? backToRun : stage === 'choose' ? () => goBack(navigate) : cancelRun} action={<HelpButton helpKey="skillLauf" />} />
       <div className="px-5 pb-12">
-        <p className="text-[12px] uppercase tracking-wide mb-1" style={{ color: catColor }}>
+        <p className="text-[12px] uppercase tracking-wide mb-1" style={{ color: readableInk(catColor) }}>
           {t.skillRun.startCta}
         </p>
         <h1 className="text-[24px] mb-1">{skill.title}</h1>
@@ -260,7 +262,7 @@ export function SkillRunPage() {
         {stage === 'run' && (
           <>
             <div className="rounded-[var(--radius-xl)] py-7 my-4 text-center" style={{ background: `${typeof catColor === 'string' && catColor.startsWith('#') ? catColor : '#6fbf73'}14` }}>
-              <p className="text-[56px] font-light tabular-nums leading-none" style={{ color: catColor }} aria-live="off" data-testid="skill-clock">
+              <p className="text-[56px] font-light tabular-nums leading-none" style={{ color: readableInk(catColor) }} aria-live="off" data-testid="skill-clock">
                 {timerLeftSec != null ? formatTime(timerLeftSec) : formatTime(elapsedSec)}
               </p>
               {timerTotalSec != null && (
@@ -296,7 +298,7 @@ export function SkillRunPage() {
                         >
                           <span
                             className="flex-shrink-0 w-6 h-6 rounded-full text-[12px] flex items-center justify-center mt-0.5"
-                            style={isDone ? { background: catColor, color: '#fff' } : { border: `1.5px solid ${catColor}`, color: catColor }}
+                            style={isDone ? { background: catColor, color: inkOn(catColor) } : { border: `1.5px solid ${catColor}`, color: readableInk(catColor) }}
                           >
                             {isDone ? <Check size={14} /> : i + 1}
                           </span>
@@ -321,7 +323,7 @@ export function SkillRunPage() {
                       key={b.id}
                       onClick={() => setBefore(ZONE_REPRESENTATIVE_VALUE[b.id])}
                       className="rounded-full px-3 py-1 text-[12px] border hit44"
-                      style={{ borderColor: b.color, color: b.color }}
+                      style={{ borderColor: b.color, color: readableInk(b.color) }}
                     >
                       {t.polyvagal.arousalZones[b.labelKey as keyof typeof t.polyvagal.arousalZones].label}
                     </button>
@@ -331,7 +333,7 @@ export function SkillRunPage() {
             )}
             {before != null && beforeBand && (
               <p className="text-[12.5px] text-[var(--color-text-muted)] mb-5">
-                {t.skillRun.beforeKnown}: <span style={{ color: beforeBand.color }}>{before} %</span>{' '}
+                {t.skillRun.beforeKnown}: <span style={{ color: readableInk(beforeBand.color) }}>{before} %</span>{' '}
                 <button className="underline underline-offset-2 ml-1" onClick={() => setBefore(null)}>
                   ✎
                 </button>
@@ -366,7 +368,7 @@ export function SkillRunPage() {
                       key={b.id}
                       onClick={() => setBefore(ZONE_REPRESENTATIVE_VALUE[b.id])}
                       className="rounded-full px-3 py-1 text-[12px] border hit44"
-                      style={beforeZoneId === b.id ? { background: b.color, borderColor: b.color, color: '#fff' } : { borderColor: b.color, color: b.color }}
+                      style={beforeZoneId === b.id ? { background: b.color, borderColor: b.color, color: inkOn(b.color) } : { borderColor: b.color, color: readableInk(b.color) }}
                     >
                       {t.polyvagal.arousalZones[b.labelKey as keyof typeof t.polyvagal.arousalZones].label}
                     </button>
@@ -419,6 +421,7 @@ export function SkillRunPage() {
             <p className="text-[14px] text-[var(--color-text)] leading-relaxed mb-1">{outcomeText}</p>
             <p className="text-[12.5px] text-[var(--color-text-muted)] mb-5">{t.skillRun.duration.replace('{min}', String(Math.max(1, Math.round(saved.durationSec / 60))))}</p>
             <div className="flex flex-col gap-2">
+              <CurveLink className="self-center" />
               <Link to="/entdecken/ressourcen/skills">
                 <Button fullWidth variant="secondary">
                   {t.skillRun.backToSkills}

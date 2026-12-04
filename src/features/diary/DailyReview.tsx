@@ -435,7 +435,7 @@ export function DailyReview({ diaryEntries }: DailyReviewProps) {
         </div>
       ))}
       <Link
-        to="/entdecken/tageskurve/entwicklung"
+        to="/entdecken/tageskurve?bereich=muster"
         className="text-[13px] text-[var(--color-primary)] text-center underline underline-offset-2"
       >
         {t.diary.reviewSeeMore}

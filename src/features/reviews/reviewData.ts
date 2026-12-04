@@ -1,4 +1,5 @@
 import { polyvagalRepo } from '../polyvagal/polyvagalRepo';
+import { getDailyNote } from '../polyvagal/dailyNotesRepo';
 import { skillUsesRepo } from '../resources/skillUsesRepo';
 import { routineRunsRepo, type RoutineRun } from '../routines/routinesRepo';
 import { weatherRepo } from '../innerWeather/weatherRepo';
@@ -38,6 +39,8 @@ export interface ReviewDay {
   letters: LetterToSelf[];
   /** names of garden items checked in that day */
   garden: string[];
+  /** die eigene Notiz zum Tag („Tag für Tag“ auf der Tageskurve-Seite) */
+  dailyNote?: string;
 }
 
 export function dayKeyOf(date: Date): string {
@@ -97,6 +100,7 @@ export function gatherReviewDays(fromDay: string, toDay: string, opts: { allDiar
       zugangCount: (zugByDay.get(day) ?? []).length,
       letters: letByDay.get(day) ?? [],
       garden: gardenByDay.get(day) ?? [],
+      dailyNote: getDailyNote(day) || undefined,
     }));
 }
 

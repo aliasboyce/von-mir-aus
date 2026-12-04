@@ -25,6 +25,8 @@ export interface ChartPoint {
   zoneId: string;
   afterSkillTitle?: string;
   afterRoutineTitle?: string;
+  /** Notiz zum Wert (erscheint in der PDF-Wertetabelle) */
+  note?: string;
   /** Put the % label above or below the dot so close neighbours do not collide. */
   labelAbove: boolean;
 }
@@ -115,7 +117,7 @@ export function layoutDayChart(checkIns: PolyvagalCheckIn[], width: number, heig
     const labelAbove = close ? !lastAbove : true;
     lastX = x;
     lastAbove = labelAbove;
-    return { id: c.id, x, y: yForValue(v), value: v, color: bandForValue(v).color, time: formatClock(c.createdAt), zoneId: bandForValue(v).id, afterSkillTitle: c.afterSkillTitle, afterRoutineTitle: c.afterRoutineTitle, labelAbove };
+    return { id: c.id, x, y: yForValue(v), value: v, color: bandForValue(v).color, time: formatClock(c.createdAt), zoneId: bandForValue(v).id, afterSkillTitle: c.afterSkillTitle, afterRoutineTitle: c.afterRoutineTitle, note: c.note, labelAbove };
   });
 
   return { width, height, plotLeft, plotRight, plotTop, plotBottom, bands, ticks, points };
@@ -162,7 +164,7 @@ export function layoutRangeChart(
   const points: ChartPoint[] = sorted.map((c) => {
     const v = valueOf(c);
     const ms = new Date(c.createdAt).getTime();
-    return { id: c.id, x: xFor(ms), y: yForValue(v), value: v, color: bandForValue(v).color, time: formatClock(c.createdAt), zoneId: bandForValue(v).id, afterSkillTitle: c.afterSkillTitle, afterRoutineTitle: c.afterRoutineTitle, labelAbove: true };
+    return { id: c.id, x: xFor(ms), y: yForValue(v), value: v, color: bandForValue(v).color, time: formatClock(c.createdAt), zoneId: bandForValue(v).id, afterSkillTitle: c.afterSkillTitle, afterRoutineTitle: c.afterRoutineTitle, note: c.note, labelAbove: true };
   });
   return { width, height, plotLeft, plotRight, plotTop, plotBottom, bands, ticks, points };
 }

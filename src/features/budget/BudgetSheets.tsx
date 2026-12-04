@@ -60,7 +60,7 @@ export function QuickAddSheet({ dir, onClose, onSaved, catId: startCat, date: st
           </div>
         )}
         <div className="flex gap-2 flex-wrap items-center">
-          <button type="button" onClick={save} disabled={!amount || amount <= 0} className={primaryBtn} style={{ background: out ? '#d97762' : '#4f9d69' }} data-testid="budget-quick-save">{initial ? L('Speichern', 'Save') : L('Aufschreiben', 'Note it down')}</button>
+          <button type="button" onClick={save} disabled={!amount || amount <= 0} className={primaryBtn} style={{ background: out ? '#b5503c' : '#2f7d4b' }} data-testid="budget-quick-save">{initial ? L('Speichern', 'Save') : L('Aufschreiben', 'Note it down')}</button>
           {initial && <DeleteButton onDelete={() => { entriesRepo.remove(initial.id); notifyBudget(); onSaved(L('Gelöscht.', 'Deleted.')); onClose(); }} L={L} testId="budget-quick-delete" />}
         </div>
       </div>
@@ -284,7 +284,7 @@ export function BillSheet({ initial, onClose, onSaved }: { initial?: Bill; onClo
         <TextField value={note} onChange={setNote} label={L('Notiz', 'Note')} testId="budget-bill-note" />
         <RemindField value={remind} onChange={setRemind} cal={cal} onCal={setCal} L={L} testId="budget-bill-remind" />
         <div className="flex gap-2 flex-wrap items-center pt-1">
-          <button type="button" onClick={save} disabled={!canSave} className={primaryBtn} style={{ background: '#d97762' }} data-testid="budget-bill-save">{L('Speichern', 'Save')}</button>
+          <button type="button" onClick={save} disabled={!canSave} className={primaryBtn} style={{ background: '#b5503c' }} data-testid="budget-bill-save">{L('Speichern', 'Save')}</button>
           {initial && <DeleteButton onDelete={() => { if (initial.photo) void deleteOwnMedia(initial.photo); billsRepo.remove(initial.id); notifyBudget(); onSaved(L('Gelöscht.', 'Deleted.')); onClose(); }} L={L} testId="budget-bill-delete" />}
         </div>
       </div>
@@ -309,7 +309,7 @@ export function TickSheet({ r, date, tick, onClose, onSaved }: { r: Recurring; d
         <p className="text-[13px] text-[var(--color-text-muted)]">{new Date(`${date}T12:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long' })} · {L('Dieser Monat – nur hier ändern, sonst bleibt alles wie geplant.', 'This month only – everything else stays as planned.')}</p>
         <AmountField big value={amount} onChange={setAmount} testId="budget-tick-amount" cur={cur} />
         <div className="flex gap-2 flex-wrap">
-          <button type="button" onClick={done} className={primaryBtn} style={{ background: isIn ? '#4f9d69' : '#d97762' }} data-testid="budget-tick-done">{isIn ? L('Ist da ✓', 'Arrived ✓') : L('Bezahlt ✓', 'Paid ✓')}</button>
+          <button type="button" onClick={done} className={primaryBtn} style={{ background: isIn ? '#2f7d4b' : '#b5503c' }} data-testid="budget-tick-done">{isIn ? L('Ist da ✓', 'Arrived ✓') : L('Bezahlt ✓', 'Paid ✓')}</button>
           {tick && <button type="button" onClick={() => { ticksRepo.remove(tick.id); notifyBudget(); onSaved(L('Haken entfernt.', 'Tick removed.')); onClose(); }} className={ghostBtn} data-testid="budget-tick-undo">{L('Haken wieder entfernen', 'Remove the tick')}</button>}
         </div>
       </div>

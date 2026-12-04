@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { inkOn } from '../../services/contrast';
 import { Plus, Pencil, Trash2, Pause, Play, X, Check, Pipette, History } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
@@ -167,7 +168,7 @@ export function RecurringMedicationsModal({ open, onClose, savedMeds, onChange, 
                       })
                     }
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] hit44"
-                    style={{ background: m.color, color: '#fff' }}
+                    style={{ background: m.color, color: inkOn(m.color) }}
                   >
                     {m.name}
                   </button>

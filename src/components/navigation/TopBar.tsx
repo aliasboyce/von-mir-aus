@@ -21,10 +21,10 @@ export function TopBar({ onBack, action, transparent = false }: TopBarProps) {
 
   return (
     <div
-      className={[
-        'flex items-center justify-between px-5 pt-5 pb-3',
-        transparent ? '' : 'bg-[var(--color-bg)]',
-      ].join(' ')}
+      // kein eigener Hintergrund: sonst liegt oben ein Streifen in der Seitenfarbe über dem Farbverlauf der Welten
+      // (und über abweichenden Farbwelten einzelner Bereiche) – die Leiste soll einfach durchsichtig sein
+      className="flex items-center justify-between px-5 pt-5 pb-3"
+      data-transparent={transparent ? 'true' : undefined}
     >
       <button
         onClick={() => (onBack ? onBack() : goBack(navigate))}

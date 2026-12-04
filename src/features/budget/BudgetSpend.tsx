@@ -36,8 +36,8 @@ export function BudgetSpend() {
     <SubPage title={L('Ausgaben & Töpfe', 'Spending & pots')} emoji="🛍️" color={COL} hint={L('Töpfe sind Bereiche mit einem Monatsbudget. Du siehst, wie viel noch drin ist.', 'Pots are areas with a monthly budget. You see how much is still in them.')}>
       <MonthBar ym={ym} onChange={setYm} lang={lang} L={L} />
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={() => setQuick({ dir: 'out' })} className="h-14 rounded-2xl text-white text-[15.5px] inline-flex items-center justify-center gap-2" style={{ background: '#d97762' }} data-testid="budget-spend-out"><Minus size={18} />{L('Ausgabe', 'Spending')}</button>
-        <button type="button" onClick={() => setQuick({ dir: 'in' })} className="h-14 rounded-2xl text-white text-[15.5px] inline-flex items-center justify-center gap-2" style={{ background: '#4f9d69' }} data-testid="budget-spend-in"><Plus size={18} />{L('Einnahme', 'Income')}</button>
+        <button type="button" onClick={() => setQuick({ dir: 'out' })} className="h-14 rounded-2xl text-white text-[15.5px] inline-flex items-center justify-center gap-2" style={{ background: '#b5503c' }} data-testid="budget-spend-out"><Minus size={18} />{L('Ausgabe', 'Spending')}</button>
+        <button type="button" onClick={() => setQuick({ dir: 'in' })} className="h-14 rounded-2xl text-white text-[15.5px] inline-flex items-center justify-center gap-2" style={{ background: '#2f7d4b' }} data-testid="budget-spend-in"><Plus size={18} />{L('Einnahme', 'Income')}</button>
       </div>
 
       <section aria-label={L('Töpfe', 'Pots')}>

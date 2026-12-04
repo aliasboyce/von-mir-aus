@@ -1115,6 +1115,8 @@ button {
    Die Seiten benutzen nur diese cm-Klassen; html.crisis-dark kehrt die Farben um (auch für Overlays/Sheets). */
 :root { --cm-bg: #ffffff; --cm-fg: #000000; }
 html.crisis-dark { --cm-bg: #0a0a0a; --cm-fg: #f1f1f1; }
+/* auch der Rahmen um die Krisen-Seite hat dieselbe Farbe – kein Streifen in einer anderen Farbe am Rand */
+html.crisis-open, html.crisis-open body, html.crisis-open #root, html.crisis-open .app-frame { background: var(--cm-bg); }
 .cm-bg { background: var(--cm-bg); }
 .cm-fg { color: var(--cm-fg); }
 .cm-fg-85 { color: color-mix(in srgb, var(--cm-fg) 85%, transparent); }
@@ -1140,3 +1142,17 @@ html.crisis-dark { --cm-bg: #0a0a0a; --cm-fg: #f1f1f1; }
 @keyframes ls-fly { 0% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; } 100% { transform: translate(55vw, -75vh) rotate(24deg) scale(0.35); opacity: 0; } }
 @keyframes ls-rise { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
 @keyframes ls-spark { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); } }
+
+
+/* ── Schrift auf Knöpfen in der Primärfarbe ──────────────────────────────────────────────────────────────
+   Viele Knöpfe haben fest „weiß“ als Schriftfarbe. In den dunklen Farbwelten ist die Primärfarbe aber hell –
+   weiße Schrift darauf wäre kaum lesbar. Alles, was weiß auf Primär-/Akzentfarbe sitzt, nimmt darum die passende
+   Schrift (--color-on-primary, berechnet aus der aktuellen Primärfarbe). */
+.text-white[style*='var(--color-primary)'],
+.text-white[style*='var(--color-accent-clay)'],
+.text-white.bg-\[var\(--color-primary\)\],
+[style*='background: var(--color-primary)'][style*='color: rgb(255, 255, 255)'],
+[style*='background: var(--color-accent-clay)'][style*='color: rgb(255, 255, 255)'],
+.bg-\[var\(--color-primary\)\].text-white {
+  color: var(--color-on-primary) !important;
+}

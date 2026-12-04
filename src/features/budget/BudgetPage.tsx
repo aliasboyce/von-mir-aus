@@ -16,13 +16,13 @@ import { BudgetContracts } from './BudgetContracts';
 import { BudgetReview } from './BudgetReview';
 
 const FOLDERS = [
-  { key: 'fest', emoji: '💶', color: '#4f9d69' },
-  { key: 'rechnungen', emoji: '🧾', color: '#d97762' },
+  { key: 'fest', emoji: '💶', color: '#2f7d4b' },
+  { key: 'rechnungen', emoji: '🧾', color: '#b5503c' },
   { key: 'ausgaben', emoji: '🛍️', color: '#e0a030' },
   { key: 'konten', emoji: '🏦', color: '#4a7fb0' },
   { key: 'sparschwein', emoji: '🐷', color: '#d98aa0' },
   { key: 'vertraege', emoji: '📑', color: '#8a6fb8' },
-  { key: 'rueckblick', emoji: '📊', color: '#3f8f9b' },
+  { key: 'rueckblick', emoji: '📊', color: '#2f7581' },
 ] as const;
 
 export function BudgetPage() {
@@ -182,8 +182,8 @@ function BudgetHub() {
         </section>
 
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" onClick={() => setQuick('out')} className="h-14 rounded-2xl text-white text-[15.5px] inline-flex items-center justify-center gap-2" style={{ background: '#d97762' }} data-testid="budget-quick-out"><Minus size={18} />{L('Ausgabe', 'Spending')}</button>
-          <button type="button" onClick={() => setQuick('in')} className="h-14 rounded-2xl text-white text-[15.5px] inline-flex items-center justify-center gap-2" style={{ background: '#4f9d69' }} data-testid="budget-quick-in"><Plus size={18} />{L('Einnahme', 'Income')}</button>
+          <button type="button" onClick={() => setQuick('out')} className="h-14 rounded-2xl text-white text-[15.5px] inline-flex items-center justify-center gap-2" style={{ background: '#b5503c' }} data-testid="budget-quick-out"><Minus size={18} />{L('Ausgabe', 'Spending')}</button>
+          <button type="button" onClick={() => setQuick('in')} className="h-14 rounded-2xl text-white text-[15.5px] inline-flex items-center justify-center gap-2" style={{ background: '#2f7d4b' }} data-testid="budget-quick-in"><Plus size={18} />{L('Einnahme', 'Income')}</button>
         </div>
 
         {next.length > 0 && (

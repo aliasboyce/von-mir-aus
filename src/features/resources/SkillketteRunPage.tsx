@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { inkOn, readableInk } from '../../services/contrast';
+import { CurveLink } from '../polyvagal/CurveLink';
 import { HelpButton } from '../../components/navigation/HelpButton';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import { HintCard } from '../../components/hints/HintCard';
@@ -172,7 +174,7 @@ export function SkillketteRunPage() {
   const zoneChips = (
     <div className="flex flex-wrap gap-1.5">
       {AROUSAL_BANDS.map((b) => (
-        <button key={b.id} onClick={() => setBefore(ZONE_VALUE[b.id])} className="rounded-full px-3 py-1 text-[12px] border hit44" style={{ borderColor: b.color, color: b.color }}>
+        <button key={b.id} onClick={() => setBefore(ZONE_VALUE[b.id])} className="rounded-full px-3 py-1 text-[12px] border hit44" style={{ borderColor: b.color, color: readableInk(b.color) }}>
           {t.polyvagal.arousalZones[b.labelKey as keyof typeof t.polyvagal.arousalZones].label}
         </button>
       ))}
@@ -211,7 +213,7 @@ export function SkillketteRunPage() {
                   return (
                     <li key={i}>
                       {newStage && (
-                        <p className="text-[12px] font-semibold mt-5 mb-2 flex items-center gap-1.5" style={{ color: s.color }}>
+                        <p className="text-[12px] font-semibold mt-5 mb-2 flex items-center gap-1.5" style={{ color: readableInk(s.color) }}>
                           <span className="w-2.5 h-2.5 rounded-full" style={{ background: s.color }} />
                           {s.stageTitle} · {s.stageRange}
                         </p>
@@ -221,7 +223,7 @@ export function SkillketteRunPage() {
                         <div className="flex flex-col items-center flex-shrink-0">
                           <span
                             className="w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-semibold"
-                            style={isDone ? { background: s.color, color: '#fff' } : isCurrent ? { background: 'var(--color-surface)', border: `2.5px solid ${s.color}`, color: s.color } : { background: 'var(--color-surface-muted)', color: 'var(--color-text-faint)' }}
+                            style={isDone ? { background: s.color, color: inkOn(s.color) } : isCurrent ? { background: 'var(--color-surface)', border: `2.5px solid ${s.color}`, color: readableInk(s.color) } : { background: 'var(--color-surface-muted)', color: 'var(--color-text-faint)' }}
                           >
                             {isDone ? <Check size={16} /> : i + 1}
                           </span>
@@ -350,6 +352,7 @@ export function SkillketteRunPage() {
             <p className="text-[14px] text-[var(--color-text)] leading-relaxed mb-1">{outcomeText}</p>
             <p className="text-[12.5px] text-[var(--color-text-muted)] mb-5">{t.skillRun.duration.replace('{min}', String(Math.max(1, Math.round(saved.durationSec / 60))))}</p>
             <div className="flex flex-col gap-2">
+              <CurveLink className="self-center" />
               <Link to="/entdecken/ressourcen/skillketten">
                 <Button fullWidth variant="secondary">{t.skillRun.backToSkills}</Button>
               </Link>

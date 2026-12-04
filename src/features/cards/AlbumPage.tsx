@@ -142,13 +142,13 @@ export function AlbumPage() {
               className="flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-full text-[13px] whitespace-nowrap flex-shrink-0"
               style={{
                 background: c.id === chapterId ? c.color : `color-mix(in srgb, var(--color-surface) 80%, ${c.color} 20%)`,
-                color: c.id === chapterId ? (c.id === 'all' ? '#fff' : '#1f1d1a') : 'var(--color-text)',
+                color: c.id === chapterId ? '#1f1d1a' : 'var(--color-text)',
                 border: `1px solid ${c.color}`,
               }}
             >
               <span aria-hidden="true">{c.emoji}</span>
               {c.label}
-              <span className="opacity-70 text-[11.5px]">{c.count}</span>
+              <span className="opacity-85 text-[11.5px]">{c.count}</span>
             </button>
           ))}
         </div>

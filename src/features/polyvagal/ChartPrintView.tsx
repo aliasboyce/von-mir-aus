@@ -1,6 +1,7 @@
 import type { PolyvagalCheckIn } from '../../data/types';
 import { bandForValueCalibrated, FALLBACK_TENSION_BY_ZONE } from './arousalBands';
 import { useT } from '../../i18n';
+import { readableInkOnWhite } from '../../services/contrast';
 
 interface ChartPrintViewProps {
   checkIns: PolyvagalCheckIn[];
@@ -37,6 +38,7 @@ export function ChartPrintView({ checkIns, boundaries, periodLabel, formatDateTi
             <th style={{ textAlign: 'left', padding: '8px 4px' }}>{t.polyvagal.printDateColumn}</th>
             <th style={{ textAlign: 'left', padding: '8px 4px' }}>{t.polyvagal.ladderStatusLabel}</th>
             <th style={{ textAlign: 'left', padding: '8px 4px' }}>{t.polyvagal.printZoneColumn}</th>
+            <th style={{ textAlign: 'left', padding: '8px 4px' }}>Notiz</th>
           </tr>
         </thead>
         <tbody>
@@ -48,7 +50,8 @@ export function ChartPrintView({ checkIns, boundaries, periodLabel, formatDateTi
               <tr key={c.id} style={{ borderBottom: '1px solid #eee', background: i % 2 === 1 ? '#fafafa' : undefined }}>
                 <td style={{ padding: '8px 4px' }}>{formatDateTime(c.createdAt)}</td>
                 <td style={{ padding: '8px 4px', fontWeight: 600 }}>{raw}%</td>
-                <td style={{ padding: '8px 4px', color: band.color, fontWeight: 600 }}>{zoneT.label}</td>
+                <td style={{ padding: '8px 4px', color: readableInkOnWhite(band.color), fontWeight: 600 }}>{zoneT.label}</td>
+                <td style={{ padding: '8px 4px', fontStyle: 'italic' }}>{c.note ?? ''}</td>
               </tr>
             );
           })}

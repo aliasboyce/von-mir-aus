@@ -164,7 +164,7 @@ export function SplashScreen({ children }: { children: React.ReactNode }) {
             transition: `opacity ${floating ? TEXT_OUT_MS : PHRASE_IN_MS}ms ease ${floating ? 0 : PHRASE_DELAY_MS}ms`,
           }}
         >
-          <p className="text-[14px]" style={{ color: 'var(--color-text-muted)', opacity: 0.7 }}>
+          <p className="text-[14px]" style={{ color: 'var(--color-text-muted)' }}>
             {phrase.text}
           </p>
           {phrase.isLast && (
@@ -172,7 +172,7 @@ export function SplashScreen({ children }: { children: React.ReactNode }) {
               className="text-[14px]"
               style={{
                 color: 'var(--color-text-muted)',
-                opacity: showSecondLine ? 0.7 : 0,
+                opacity: showSecondLine ? 1 : 0,
                 transition: `opacity ${PHRASE_IN_MS}ms ease`,
               }}
             >

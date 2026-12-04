@@ -1,4 +1,5 @@
 import { useT } from '../../i18n';
+import { readableInk } from '../../services/contrast';
 
 /**
  * "Zu erschreckend, gestalte den Regler nach den Farben"-Auftrag —
@@ -79,11 +80,11 @@ export function TensionScale({
   return (
     <div className="flex flex-col gap-3">
       <div className="text-center">
-        <p className="text-[42px] leading-none font-medium mb-1" style={{ color }}>
+        <p className="text-[42px] leading-none font-medium mb-1" style={{ color: readableInk(color) }}>
           {value}%
         </p>
         {descriptionStyle === 'gentle' && (
-          <p className="text-[13px]" style={{ color }}>
+          <p className="text-[13px]" style={{ color: readableInk(color) }}>
             {gentleHint}
           </p>
         )}

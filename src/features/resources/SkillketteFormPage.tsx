@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { readableInk } from '../../services/contrast';
 import { goBack } from '../../services/navigation';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowDown } from 'lucide-react';
@@ -118,7 +119,7 @@ export function SkillketteFormPage() {
           {stages.map((stage, i) => (
             <div key={stage.key}>
               <div className="rounded-[var(--radius-lg)] p-3.5 border-2" style={{ borderColor: stage.color, background: `${stage.color}14` }}>
-                <p className="text-[13px] font-semibold mb-0.5" style={{ color: stage.color }}>
+                <p className="text-[13px] font-semibold mb-0.5" style={{ color: readableInk(stage.color) }}>
                   {stage.icon} {stage.title}
                 </p>
                 <p className="text-[12px] text-[var(--color-text-faint)] mb-2">{t.resources.skillketteAnspannung}: {stage.range}</p>

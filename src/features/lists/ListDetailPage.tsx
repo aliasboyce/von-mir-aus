@@ -1,4 +1,5 @@
 import { DragList } from '../../components/shared/DragList';
+import { readableInk } from '../../services/contrast';
 import { DuplicateHint } from '../../components/shared/DuplicateHint';
 import { findSimilar } from '../../services/duplicates';
 import { useEffect, useRef, useState } from 'react';
@@ -196,7 +197,7 @@ export function ListDetailPage() {
               <div className="flex items-center">
                 {!list.hideDone && shown.length > 1 ? handle : <span className="w-3 shrink-0" />}
                 <button type="button" onClick={() => setItemId(i.id)} className="flex-1 min-w-0 text-left py-3 pr-3" data-testid="list-heading-open">
-                  <span className="block text-[13px] font-semibold uppercase tracking-wide break-words" style={{ color: list.color }}>{i.text}</span>
+                  <span className="block text-[13px] font-semibold uppercase tracking-wide break-words" style={{ color: readableInk(list.color) }}>{i.text}</span>
                 </button>
                 {plusBtn(i)}
                 <button type="button" onClick={() => setItemId(i.id)} className="w-10 h-12 shrink-0 flex items-center justify-center text-[var(--color-text-faint)]" aria-label={L('Überschrift bearbeiten', 'Edit heading')}><Pencil size={15} /></button>
@@ -212,7 +213,7 @@ export function ListDetailPage() {
                     <span className="w-[26px] h-[26px] rounded-lg border-2 flex items-center justify-center transition-colors" style={{ borderColor: i.done || i.skipped ? list.color : 'var(--color-border-strong)', background: i.done && !i.skipped ? list.color : 'transparent' }}>{i.skipped ? <X size={16} color={list.color} strokeWidth={3} /> : i.done && <Check size={16} color="#fff" strokeWidth={3} />}</span>
                   </button>
                 ) : (
-                  <span className="w-7 min-h-[48px] shrink-0 flex items-center justify-end pr-1 text-[22px] leading-none" style={{ color: list.color }} aria-hidden>•</span>
+                  <span className="w-7 min-h-[48px] shrink-0 flex items-center justify-end pr-1 text-[22px] leading-none" style={{ color: readableInk(list.color) }} aria-hidden>•</span>
                 )}
                 <button type="button" onClick={() => setItemId(i.id)} className="flex-1 min-w-0 text-left py-3 pr-1" data-testid="list-item-open">
                   <span className="block text-[15.5px] leading-snug break-words" style={{ color: i.done || i.skipped ? 'var(--color-text-faint)' : 'var(--color-text)', textDecoration: i.done || i.skipped ? 'line-through' : 'none' }}>{i.text}</span>
@@ -231,7 +232,7 @@ export function ListDetailPage() {
                         <button type="button" onClick={() => toggleSub(i, s.id)} className="w-11 h-11 shrink-0 flex items-center justify-center -ml-2" aria-label={s.done ? L('Wieder öffnen', 'Reopen') : L('Abhaken', 'Tick off')} aria-pressed={s.done} data-testid="list-sub-check">
                           <span className="w-[20px] h-[20px] rounded-md border-2 flex items-center justify-center" style={{ borderColor: s.done ? list.color : 'var(--color-border-strong)', background: s.done ? list.color : 'transparent' }}>{s.done && <Check size={13} color="#fff" strokeWidth={3} />}</span>
                         </button>
-                      ) : <span className="w-4 shrink-0" style={{ color: list.color }} aria-hidden>–</span>}
+                      ) : <span className="w-4 shrink-0" style={{ color: readableInk(list.color) }} aria-hidden>–</span>}
                       <span className="text-[14px] leading-snug py-1.5" style={{ color: s.done ? 'var(--color-text-faint)' : 'var(--color-text-muted)', textDecoration: s.done ? 'line-through' : 'none' }}>{s.text}</span>
                     </li>
                   ))}

@@ -79,8 +79,8 @@ export function BlockTimeline({ block, project, L, lang, onChange }: BlockProps<
                 onClick={() => patch(m.id, { done: !m.done })}
                 aria-pressed={m.done}
                 aria-label={L('Meilenstein geschafft', 'Milestone reached')}
-                className="absolute -left-[34px] top-2.5 w-6 h-6 rounded-full border-[3px] flex items-center justify-center text-[12px] text-white"
-                style={{ borderColor: 'var(--color-primary)', background: m.done ? 'var(--color-primary)' : 'var(--color-bg)' }}
+                className="absolute -left-[34px] top-2.5 w-6 h-6 rounded-full border-[3px] flex items-center justify-center text-[12px]"
+                style={{ borderColor: 'var(--color-primary)', background: m.done ? 'var(--color-primary)' : 'var(--color-bg)', color: m.done ? 'var(--color-on-primary)' : 'var(--color-text)' }}
                 data-testid={`ms-done-${m.id}`}
               >
                 {m.done ? '✓' : ''}

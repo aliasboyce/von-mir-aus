@@ -22,10 +22,12 @@
   --color-primary-strong: #24391F;
   --color-primary-soft: #E3EAD9;    /* pale green fill, chips/badges */
   --color-primary-soft-text: #33502E;
+  /* Schrift auf der Primärfarbe (Knöpfe, aktive Chips): hell auf dunklem Primär, dunkel auf hellem – wird von ThemeEffect fein nachgezogen */
+  --color-on-primary: #FFFFFF;
 
   --color-accent-sun: #E4A63B;      /* warm sun / warmth accents */
   --color-accent-sky: #6E9BB8;      /* sky / calm accents */
-  --color-accent-clay: #C17A56;     /* clay / grounding accents */
+  --color-accent-clay: #A8603D;     /* clay / grounding accents */
 
   /* "Briefkasten immer nur orange": mailbox / notices follow the chosen colour world */
   --color-notice: var(--color-primary);
@@ -104,6 +106,7 @@
   --color-primary-strong: #A9C79A;
   --color-primary-soft: #33422C;
   --color-primary-soft-text: #C3DDB4;
+  --color-on-primary: #1A1D17;
 
   --color-accent-sun: #E7BB6C;
   --color-accent-sky: #8FB6CE;

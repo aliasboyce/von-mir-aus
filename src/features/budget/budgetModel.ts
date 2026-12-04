@@ -351,10 +351,10 @@ export const DEFAULT_CATEGORIES: { id: string; de: string; en: string; emoji: st
 
 export const POT_COLORS = ['#e8a8b8', '#f2c46d', '#8fc1e3', '#9fd3a8', '#c9b3e6', '#f2a98a', '#7fc4c4', '#b8b8c8'];
 export const ACCENT = {
-  in: '#4f9d69',
-  out: '#d97762',
+  in: '#2f7d4b',
+  out: '#b5503c',
   open: '#e0a030',
-  free: '#3f8f9b',
+  free: '#2f7581',
   save: '#d98aa0',
 };
 

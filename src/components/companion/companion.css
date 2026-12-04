@@ -284,7 +284,7 @@
 /* kleiner rosa „nerv nich ♥“-Knopf: schickt das Wesen weg */
 .companion-tip__nerv {
   font-size: 11.5px;
-  color: #d4568b;
+  color: #b0366b;
   background: color-mix(in srgb, #f4a6c6 22%, transparent);
   border: 1px solid color-mix(in srgb, #d4568b 35%, transparent);
   border-radius: 999px;
@@ -296,7 +296,13 @@
 }
 .companion-menu__item[data-testid='companion-send-away'],
 .companion-menu__item[data-testid='companion-request-tip'] {
-  color: #d4568b;
+  color: #b0366b;
+}
+/* im dunklen Modus ein helleres Rosa, damit es auf dunklem Grund lesbar bleibt */
+[data-theme='dark'] .companion-tip__nerv,
+[data-theme='dark'] .companion-menu__item[data-testid='companion-send-away'],
+[data-theme='dark'] .companion-menu__item[data-testid='companion-request-tip'] {
+  color: #f7b6d0;
 }
 
 .companion-tip__close {

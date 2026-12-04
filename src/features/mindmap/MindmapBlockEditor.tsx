@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { readableInk } from '../../services/contrast';
 import { Modal } from '../../components/ui/Modal';
 import { createId } from '../../services/storage/repository';
 import { defaultGrid, type TodoItem } from './mindmapBlocks';
@@ -124,7 +125,7 @@ function ProsConsEdit({ node, onPatch, L }: { node: MMNode; onPatch: (p: Partial
     const set = (next: string[]) => onPatch({ [key]: next } as Partial<MMNode>);
     return (
       <div className="flex flex-col gap-1.5">
-        <p className="text-[13px] font-semibold" style={{ color }}>{label}</p>
+        <p className="text-[13px] font-semibold" style={{ color: readableInk(color) }}>{label}</p>
         {list.map((t, i) => (
           <div key={i} className="flex gap-1.5 items-center">
             <input value={t} onChange={(e) => set(list.map((x, j) => (j === i ? e.target.value : x)))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); set([...list.slice(0, i + 1), '', ...list.slice(i + 1)]); } }} className={inputCls} data-testid={`mm-${key}-${i}`} aria-label={`${label} ${i + 1}`} />

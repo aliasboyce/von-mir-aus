@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CurveLink } from '../polyvagal/CurveLink';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -633,7 +634,12 @@ function Player({ routine, energy }: { routine: Routine; energy?: EnergyLevel })
               </div>
             </div>
           )}
-          {tStage === 'saved' && <p className="text-[13px] text-[var(--color-primary)] mt-3" data-testid="routine-tension-saved">✓ {lang === 'en' ? `Saved: tension ${tVal}.` : `Eingetragen: Anspannung ${tVal}.`}</p>}
+          {tStage === 'saved' && (
+            <div className="mt-3 flex flex-col items-center gap-2">
+              <p className="text-[13px] text-[var(--color-primary)]" data-testid="routine-tension-saved">✓ {lang === 'en' ? `Saved: tension ${tVal}.` : `Eingetragen: Anspannung ${tVal}.`}</p>
+              <CurveLink />
+            </div>
+          )}
           <div className="mt-6 flex flex-col gap-2 w-full" style={{ maxWidth: 320 }}>
             <Button fullWidth onClick={() => goBack(navigate, '/entdecken/garten')} data-testid="routine-close-done">{rt.close}</Button>
             <HintCard hintId="after-routine" delayMs={1800} />

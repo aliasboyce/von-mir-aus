@@ -72,6 +72,7 @@ function valueTable(doc: PdfDoc, layout: ChartLayout, t: TranslationDictionary) 
     const extra = p.afterSkillTitle ? `  ·  ${t.reviewSummary.afterSkill}: ${p.afterSkillTitle}` : p.afterRoutineTitle ? `  ·  ${t.reviewSummary.afterSkill.startsWith('after') ? 'after routine' : 'nach Routine'}: ${p.afterRoutineTitle}` : '';
     doc.text(colZone + 10, doc.y, `${zoneLabel(p.zoneId, t)}${extra}`, { size: 9.5, color: [40, 40, 40] });
     doc.space(13.5);
+    if (p.note) doc.paragraph(`"${p.note}"`, { size: 9, italic: true, color: [85, 85, 85], indent: 60, gap: 3 });
   });
   doc.space(4);
 }
@@ -108,6 +109,10 @@ function dayBlock(doc: PdfDoc, d: ReviewDay, t: TranslationDictionary, locale: s
     }
   }
 
+  if (d.dailyNote) {
+    sectionTitle(doc, locale.startsWith('en') ? 'My note on the day' : 'Meine Notiz zum Tag');
+    doc.paragraph(d.dailyNote, { size: 10, italic: true, indent: 8, color: [60, 60, 60], gap: 3 });
+  }
   if (d.skillUses.length > 0) {
     sectionTitle(doc, t.reviewSummary.pdfSkillsTitle);
     d.skillUses.forEach((u) => {

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { readableInk } from '../../services/contrast';
 import { useNavigate } from 'react-router-dom';
 import { LichtCompanion } from '../../components/companion/LichtCompanion';
 import { animalAsBeing, getAnyLichtwesen } from '../../components/companion/customLichtwesen';
@@ -53,7 +54,7 @@ export function BeingsInvitePage() {
             <div style={{ transform: `scale(${b.animal ? 0.78 : 0.9})`, transformOrigin: 'top center' }}>
               <LichtCompanion size="small" beingOverride={b} />
             </div>
-            <span className="text-[11px] -mt-1" style={{ color: b.color, fontFamily: 'var(--font-companion)' }}>{b.name}</span>
+            <span className="text-[11px] -mt-1" style={{ color: readableInk(b.color), fontFamily: 'var(--font-companion)' }}>{b.name}</span>
           </div>
         ))}
       </div>

@@ -20,6 +20,7 @@ import { tensionRepo } from '../polyvagal/tensionRepo';
 import { MiniCurve } from '../polyvagal/MiniCurve';
 import { WeatherWheel } from './WeatherWheel';
 import { CheckInFollowUp } from './CheckInFollowUp';
+import { CurveLink } from '../polyvagal/CurveLink';
 import { HintCard } from '../../components/hints/HintCard';
 import { WeatherAnimation } from './WeatherAnimation';
 import { useSettings } from '../../state/SettingsContext';
@@ -279,7 +280,7 @@ export function InnerWeatherPage() {
           </div>
 
           <button
-            onClick={() => navigate('/entdecken/tageskurve/entwicklung')}
+            onClick={() => navigate('/entdecken/tageskurve?bereich=muster')}
             className="w-full text-left rounded-[var(--radius-lg)] border border-[var(--color-border)] px-4 py-3 mb-6"
           >
             <div className="flex items-center justify-between mb-1">
@@ -443,6 +444,7 @@ export function InnerWeatherPage() {
               {NEED_META[need].icon} {NEED_META[need].label(t)}
             </div>
           )}
+          <CurveLink />
           <CheckInFollowUp />
           <HintCard hintId="after-checkin" delayMs={2500} />
           <div className="w-full flex flex-col gap-3 mt-4">
