@@ -17,7 +17,7 @@ import { CompanionSpeechProvider } from './state/CompanionSpeechContext';
 import { HeroCompanionProvider } from './state/HeroCompanionContext';
 import { I18nProvider } from './i18n';
 import { AppShell } from './app/AppShell';
-import { HomePage } from './features/home/HomePage';
+import { HomeGuard } from './features/home/HomeGuard';
 import { CrisisModePage } from './features/home/CrisisModePage';
 import { HelperModePage } from './features/home/HelperModePage';
 import { NervousSystemReferencePage } from './features/accessBuildingBlocks/NervousSystemReferencePage';
@@ -109,7 +109,7 @@ function App() {
             <BrowserRouter>
               <Routes>
               <Route element={<AppShell />}>
-                <Route path="/" element={<HomePage />} />
+                <Route path="/" element={<HomeGuard />} />
                 <Route path="/suche" element={<SearchPage />} />
                 <Route path="/krisenmodus" element={<CrisisModePage />} />
                 <Route path="/parkbox" element={<ParkboxPage />} />
