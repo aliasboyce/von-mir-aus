@@ -8,6 +8,7 @@ import { ReviewMailBody, isReviewMail } from '../reviews/ReviewMailBody';
 import { OpenWishesBody, isOpenWishesMail } from '../calendar/OpenWishesBody';
 import { RecurringConfirmationPrompt } from '../mediLog/RecurringConfirmationPrompt';
 import { answerRecurring, usePendingRecurring } from '../mediLog/recurringPending';
+import { SafeBlock } from '../../components/SafeBlock';
 import { useRegularWithoutTime } from '../mediLog/regularWithoutTime';
 import { RegularNoTimeNotice } from '../mediLog/RegularNoTimeNotice';
 
@@ -95,7 +96,7 @@ export function PostfachPanel({ live }: { live: LiveEntry[] }) {
       {nothing && <p className="text-[13px] text-[var(--color-text-faint)]">{t.postfach.empty}</p>}
 
       {pendingMeds.length > 0 && <div className="-mb-2" data-testid="postfach-meds"><RecurringConfirmationPrompt pending={pendingMeds} onAnswer={answerRecurring} /></div>}
-      {regularNoTime.length > 0 && <RegularNoTimeNotice meds={regularNoTime} />}
+      {regularNoTime.length > 0 && <SafeBlock><RegularNoTimeNotice meds={regularNoTime} /></SafeBlock>}
 
       <div className="flex flex-col gap-2.5">
         {live.map((e) => {

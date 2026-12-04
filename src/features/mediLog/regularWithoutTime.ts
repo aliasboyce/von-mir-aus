@@ -12,11 +12,16 @@ function dismissed(): string[] {
 
 /** Regelmedikation, für die noch keine Uhrzeit eingestellt ist – ohne Uhrzeit kann die App nicht fragen. */
 export function regularWithoutTime(): SavedMedication[] {
-  const rec = recurringMedicationsRepo.getAll();
-  const hidden = dismissed();
-  return savedMedicationsRepo
-    .getAll()
-    .filter((m) => m.kind === 'regular' && !hidden.includes(m.id) && !rec.some((r) => r.medicationId === m.id || r.name.trim().toLowerCase() === m.name.trim().toLowerCase()));
+  try {
+    const rec = recurringMedicationsRepo.getAll();
+    const hidden = dismissed();
+    const norm = (x: unknown) => (typeof x === 'string' ? x.trim().toLowerCase() : '');
+    return savedMedicationsRepo
+      .getAll()
+      .filter((m) => m && m.kind === 'regular' && !hidden.includes(m.id) && !rec.some((r) => r && (r.medicationId === m.id || (norm(r.name) !== '' && norm(r.name) === norm(m.name)))));
+  } catch {
+    return [];
+  }
 }
 
 export function dismissRegularWithoutTime(id: string): void {

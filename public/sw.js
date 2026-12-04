@@ -5,7 +5,7 @@
  *  - /assets/* (Dateinamen mit Prüfsumme): gemerkt, ändern sich nie unter demselben Namen.
  *  - Alles von anderen Servern (Fotos, Schriften) und version.json: unberührt.
  */
-const CACHE = 'vma-shell-v1';
+const CACHE = 'vma-shell-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -65,11 +65,15 @@ self.addEventListener('fetch', (event) => {
         hit ||
         fetch(req)
           .then((res) => {
-            if (res.ok) {
+            // Nach einem Update liefert der Server für eine alte, nicht mehr vorhandene Datei die Startseite (HTML).
+            // So etwas darf nie als „Datei“ gemerkt werden – sonst bleibt die App kaputt, bis der Speicher geleert wird.
+            const type = res.headers.get('content-type') || '';
+            const wrongKind = /\.(js|css|woff2?|png|svg|jpg|webp)$/.test(url.pathname) && type.includes('text/html');
+            if (res.ok && !wrongKind) {
               const copy = res.clone();
               caches.open(CACHE).then((c) => c.put(req, copy));
             }
-            return res;
+            return wrongKind ? Response.error() : res;
           })
           .catch(() => Response.error()),
     ),

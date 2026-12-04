@@ -41,8 +41,8 @@ export function pendingRecurringInstances(
 
   for (const r of recurring) {
     if (!r.active) continue;
-    if (!r.days.includes(weekday)) continue;
-    for (const time of r.times) {
+    if (!(r.days ?? []).includes(weekday)) continue;
+    for (const time of r.times ?? []) {
       if (time > nowStr) continue;
       const alreadyHandled = entries.some(
         (e) =>

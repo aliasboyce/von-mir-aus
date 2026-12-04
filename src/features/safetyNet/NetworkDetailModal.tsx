@@ -16,6 +16,7 @@ import { getIcon } from '../../components/icons/networkIcons';
 import { NetworkEntryForm } from './NetworkEntryForm';
 import { resourcesRepo } from '../resources/resourcesRepo';
 import { NextAppointmentBlock } from '../calendar/NextAppointmentBlock';
+import { SafeBlock } from '../../components/SafeBlock';
 import { PersonAppointmentHistory } from '../calendar/PersonAppointmentHistory';
 import { childrenOf, descendantIds, validParentId } from './networkLayout';
 import { linkCategoriesRepo, linkMetaStore, resolveLink } from './networkLinks';
@@ -183,7 +184,7 @@ export function NetworkDetailModal({
           )}
 
           {active.category === 'person' && <NextAppointmentBlock personId={active.id} personName={active.name} />}
-          {active.category === 'person' && <PersonAppointmentHistory personId={active.id} personName={active.name} role={active.role} />}
+          {active.category === 'person' && <SafeBlock><PersonAppointmentHistory personId={active.id} personName={active.name} role={active.role} /></SafeBlock>}
 
           <AttachedLists kind="contact" refId={active.id} contextTitle={active.name} />
 

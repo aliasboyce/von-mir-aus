@@ -1,9 +1,10 @@
+import { SafeBlock } from '../../components/SafeBlock';
 import { useT } from '../../i18n';
 import { carryNotesFor, type Appointment } from './calendarRepo';
 
 /** Alles, was zu einem Termin notiert wurde – Notiz, Mitnehmen, Nachbesprechung, Notiz für den nächsten Termin.
  * Überall gleich: Tagesrückblick, Wochenrückblick, Verlauf bei der Person. */
-export function AppointmentDetails({ appointment: a, lang }: { appointment: Appointment; lang: 'de' | 'en' }) {
+function AppointmentDetailsInner({ appointment: a, lang }: { appointment: Appointment; lang: 'de' | 'en' }) {
   const t = useT();
   const en = lang === 'en';
   const take = a.takeAlong ?? [];
@@ -20,4 +21,9 @@ export function AppointmentDetails({ appointment: a, lang }: { appointment: Appo
       {a.noteForNext && <p className="text-[12px] text-[var(--color-text-muted)] whitespace-pre-line">→ {t.calendar.followUp2NoteLabel}: {a.noteForNext}</p>}
     </div>
   );
+}
+
+/** Fehler in den Zusatzdetails dürfen nie den Rückblick lahmlegen. */
+export function AppointmentDetails(props: { appointment: Appointment; lang: 'de' | 'en' }) {
+  return <SafeBlock><AppointmentDetailsInner {...props} /></SafeBlock>;
 }

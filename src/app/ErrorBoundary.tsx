@@ -6,6 +6,7 @@ interface ErrorBoundaryProps {
 
 interface ErrorBoundaryState {
   hasError: boolean;
+  message?: string;
 }
 
 /**
@@ -27,17 +28,36 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(): ErrorBoundaryState {
-    return { hasError: true };
+  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return { hasError: true, message: error instanceof Error ? error.message : String(error) };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    // Nach einem Update fehlt einer offenen/gemerkten Seite manchmal eine alte Datei. Dann hilft ein
+    // frischer Start – einmal automatisch, ohne dass jemand etwas tun muss (kein Dauer-Neuladen).
+    const msg = String(error?.message ?? '');
+    if (/dynamically imported module|Importing a module script|Unexpected token '<'|Load failed|Failed to fetch/i.test(msg)) {
+      try {
+        if (sessionStorage.getItem('vma-auto-reload') !== '1') {
+          sessionStorage.setItem('vma-auto-reload', '1');
+          void this.handleReload();
+        }
+      } catch { /* ignore */ }
+    }
     // eslint-disable-next-line no-console
     console.error('App render error caught by ErrorBoundary:', error, info.componentStack);
   }
 
-  handleReload = () => {
-    window.location.href = '/';
+  // „Zur Startseite“ muss auch dann etwas tun, wenn man schon auf „/“ ist: dort ändert ein bloßes
+  // location.href nichts (kein Neuladen). Darum: alte Offline-Hülle verwerfen und wirklich neu laden.
+  handleReload = async () => {
+    try {
+      const regs = await navigator.serviceWorker?.getRegistrations?.();
+      await Promise.all((regs ?? []).map((r) => r.unregister()));
+      const keys = await window.caches?.keys?.();
+      await Promise.all((keys ?? []).map((k) => window.caches.delete(k)));
+    } catch { /* ignore */ }
+    window.location.replace(`/?neu=${Date.now()}`);
   };
 
   render() {
@@ -76,6 +96,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           >
             Zur Startseite
           </button>
+          {this.state.message && (
+            <p style={{ fontSize: 11, color: '#a09a93', marginTop: 20, maxWidth: 320, wordBreak: 'break-word' }}>
+              {this.state.message.slice(0, 160)}
+            </p>
+          )}
         </div>
       );
     }

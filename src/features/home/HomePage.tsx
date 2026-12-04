@@ -44,6 +44,7 @@ import { SkyAmbiance } from '../../components/shared/SkyAmbiance';
 import { PostfachButton, PostfachPanel, type LiveEntry } from './PostfachPanel';
 import { RecurringConfirmationPrompt } from '../mediLog/RecurringConfirmationPrompt';
 import { answerRecurring, usePendingRecurring } from '../mediLog/recurringPending';
+import { SafeBlock } from '../../components/SafeBlock';
 import { useRegularWithoutTime } from '../mediLog/regularWithoutTime';
 import { RegularNoTimeNotice } from '../mediLog/RegularNoTimeNotice';
 import { useMailbox, markMailRead } from '../../services/mailbox';
@@ -420,7 +421,7 @@ export function HomePage() {
       {/* at most one notice at a time; the rest waits in the Postfach */}
       {!postfachOpen && shownNotices.length > 0 && (
         <div className="mb-5" data-testid="home-notices">
-          <div key={shownNotices[0].key}>{shownNotices[0].node}</div>
+          <div key={shownNotices[0].key}><SafeBlock>{shownNotices[0].node}</SafeBlock></div>
           {shownNotices.length > 1 && (
             <button type="button" onClick={() => setPostfachOpen(true)} className="block mx-auto mt-2 text-[12.5px] text-[var(--color-text-faint)] underline underline-offset-2 hit44" data-testid="home-more-notices">
               {isEn ? `${shownNotices.length - 1} more in the Postfach` : `${shownNotices.length - 1} weitere im Postfach`}
