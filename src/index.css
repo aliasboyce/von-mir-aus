@@ -384,8 +384,8 @@ button {
 /* ActivationWave.tsx — a soft pulsing ring around the selected state,
  * suggesting gentle, ongoing movement rather than a static point. */
 @keyframes wave-pulse {
-  0% { r: 9; opacity: 0.6; }
-  100% { r: 20; opacity: 0; }
+  0% { scale: 1; opacity: 0.6; }
+  100% { scale: 2.22; opacity: 0; }
 }
 
 .page-transition {
@@ -645,7 +645,6 @@ button {
 }
 [data-reduce-motion='true'] .pulse-glow {
   animation: none !important;
-  box-shadow: 0 0 12px 2px color-mix(in srgb, var(--color-notice) 45%, transparent);
 }
 
 
@@ -673,16 +672,17 @@ button {
   86% { transform: translateY(-2px); }
   100% { transform: translateY(6px); }
 }
-.ladder-curve-line {
+.ladder-curve-wrap {
   animation: ladder-curve-drift 9s ease-in-out infinite;
 }
+/* der Radius (r) wurde früher selbst animiert und das Schwingen lief auf den SVG-Teilen – beides
+   zwingt den Browser zu Dauer-Arbeit; jetzt schwingt ein HTML-Rahmen und der Punkt skaliert nur */
 @keyframes ladder-curve-pulse {
-  0%, 100% { r: 4.5; opacity: 1; }
-  50% { r: 6; opacity: 0.7; }
+  0%, 100% { scale: 1; opacity: 1; }
+  50% { scale: 1.33; opacity: 0.7; }
 }
 .ladder-curve-dot {
-  animation: ladder-curve-pulse 2s ease-in-out infinite, ladder-curve-drift 9s ease-in-out infinite;
-  transform-origin: center;
+  animation: ladder-curve-pulse 2s ease-in-out infinite;
 }
 
 /* "Aufleuchten und groesser werden bei Maus drueber"-Auftrag — the
@@ -834,7 +834,6 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .pulse-glow {
     animation: none;
-    box-shadow: 0 0 12px 2px color-mix(in srgb, var(--color-notice) 45%, transparent);
   }
 }
 
@@ -1156,3 +1155,69 @@ html.crisis-open, html.crisis-open body, html.crisis-open #root, html.crisis-ope
 .bg-\[var\(--color-primary\)\].text-white {
   color: var(--color-on-primary) !important;
 }
+
+/* ------------------------------------------------------------------
+   Leiser Leerlauf: Leucht-Animationen laufen auf dem Compositor.
+   Vorher wurde box-shadow selbst animiert – das zwingt den Browser, jedes
+   Bild neu zu malen (auf dem Handy: spürbare Wärme, Akku, leichtes Ruckeln,
+   auch wenn man nur dasteht). Jetzt hat ein unsichtbarer Rahmen den fertigen
+   Schatten, und nur dessen Deckkraft (bzw. Skalierung) wird animiert.
+   Aussehen bleibt gleich. Rückgängig: diesen Block entfernen.
+   ------------------------------------------------------------------ */
+@keyframes glow-fade-notice { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes glow-fade-soft { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes glow-fade-ring { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.06); } }
+
+.pulse-glow:not(.absolute):not(.fixed):not(.sticky),
+.checkin-pulse:not(.absolute):not(.fixed):not(.sticky),
+.proj-glow:not(.absolute):not(.fixed):not(.sticky),
+.rt-pulse:not(.absolute):not(.fixed):not(.sticky) { position: relative; animation: none; }
+.rt-pulse:not(.absolute):not(.fixed):not(.sticky) { animation: rt-pulse-scale 1.6s ease-in-out infinite; }
+@keyframes rt-pulse-scale { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+.pulse-glow:not(.absolute):not(.fixed):not(.sticky)::before,
+.checkin-pulse:not(.absolute):not(.fixed):not(.sticky)::before,
+.proj-glow:not(.absolute):not(.fixed):not(.sticky)::before,
+.rt-pulse:not(.absolute):not(.fixed):not(.sticky)::before,
+.map-pulse::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  will-change: opacity;
+}
+.pulse-glow:not(.absolute):not(.fixed):not(.sticky)::before {
+  box-shadow: 0 0 20px 5px color-mix(in srgb, var(--color-notice) 60%, transparent);
+  animation: glow-fade-notice 2.4s ease-in-out infinite;
+}
+.checkin-pulse:not(.absolute):not(.fixed):not(.sticky)::before {
+  box-shadow: 0 0 0 6px var(--color-primary-soft);
+  animation: glow-fade-soft 2.6s ease-in-out infinite;
+}
+.proj-glow:not(.absolute):not(.fixed):not(.sticky)::before {
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--tile-c) 22%, transparent), 0 0 26px 6px color-mix(in srgb, var(--tile-c) 45%, transparent);
+  animation: glow-fade-soft 2.6s ease-in-out infinite;
+}
+.rt-pulse:not(.absolute):not(.fixed):not(.sticky)::before {
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-primary) 40%, transparent);
+  animation: glow-fade-ring 1.6s ease-out infinite;
+}
+.map-pulse { animation: map-pulse-scale 3.6s ease-in-out infinite; }
+@keyframes map-pulse-scale { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.map-pulse::before {
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-primary) 9%, transparent), 0 0 30px 6px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  animation: glow-fade-soft 3.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-glow::before, .checkin-pulse::before, .proj-glow::before, .rt-pulse::before, .map-pulse::before { animation: none !important; }
+  .map-pulse { animation: none !important; }
+  .pulse-glow:not(.absolute):not(.fixed):not(.sticky)::before { opacity: 0.7; }
+}
+[data-reduce-motion='true'] .pulse-glow::before,
+[data-reduce-motion='true'] .checkin-pulse::before,
+[data-reduce-motion='true'] .proj-glow::before,
+[data-reduce-motion='true'] .rt-pulse::before,
+[data-reduce-motion='true'] .map-pulse::before { animation: none !important; }
+[data-reduce-motion='true'] .pulse-glow:not(.absolute):not(.fixed):not(.sticky)::before { opacity: 0.7; }
+[data-reduce-motion='true'] .map-pulse { animation: none !important; }

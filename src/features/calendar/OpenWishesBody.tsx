@@ -9,7 +9,7 @@ import { notifySlipsChanged } from '../parkbox/slipDelivery';
 
 /** Wishes ("Ich will …") that stayed open on earlier days — offered gently the next morning. */
 export function isOpenWishesMail(m: MailItem): boolean {
-  return m.kind === 'reminder' && !!m.payload?.wishDays;
+  return m.kind === 'reminder' && (!!m.payload?.wishDays || !!m.payload?.wishIds);
 }
 
 /** Open wishes of the given days: not ticked, and not the ones the person marked "mag ich nicht / kann ich nicht". */
@@ -30,8 +30,11 @@ type Handled = { label: string; undo: () => void };
 export function OpenWishesBody({ mail }: { mail: MailItem }) {
   const { L, lang } = useL();
   const days = (mail.payload?.wishDays ?? '').split(',').filter(Boolean);
+  const wishIds = (mail.payload?.wishIds ?? '').split(',').filter(Boolean);
   // wishes that were open when the message was read; handled ones stay visible with an "undo"
-  const [ids] = useState(() => openWishesOn(days).map((w) => w.id));
+  const [ids] = useState(() => (wishIds.length > 0
+    ? wishIds.map((id) => wishesRepo.getById(id)).filter((w): w is Wish => !!w && !w.done).map((w) => w.id)
+    : openWishesOn(days).map((w) => w.id)));
   const [handled, setHandled] = useState<Record<string, Handled>>({});
   const [moving, setMoving] = useState<string | null>(null);
   const [date, setDate] = useState('');
@@ -53,7 +56,7 @@ export function OpenWishesBody({ mail }: { mail: MailItem }) {
   }
   function moveTo(w: Wish, d: string) {
     if (!d) return;
-    wishesRepo.save({ ...w, day: d });
+    wishesRepo.save({ ...w, day: d, carryCount: 0 });
     setMoving(null);
     mark(w.id, { label: L(`Neuer Tag: ${fmt(d)}`, `New day: ${fmt(d)}`), undo: () => { wishesRepo.save(w); unmark(w.id); } });
   }
@@ -86,7 +89,11 @@ export function OpenWishesBody({ mail }: { mail: MailItem }) {
         if (!w) return null;
         return (
           <div key={id} className="rounded-[var(--radius-md)] p-3" style={{ background: 'var(--color-surface)' }} data-testid="open-wish">
-            <p className="text-[11px] text-[var(--color-text-faint)]">{w.day === dayKey(new Date(Date.now() - 24 * 3600 * 1000)) ? L('gestern', 'yesterday') : fmt(w.day)}</p>
+            <p className="text-[11px] text-[var(--color-text-faint)]">{(() => {
+              const from = w.carriedFrom ?? w.day;
+              if (from === today) return L('heute', 'today');
+              return from === dayKey(new Date(Date.now() - 24 * 3600 * 1000)) ? L('seit gestern', 'since yesterday') : `${L('seit', 'since')} ${fmt(from)}`;
+            })()}</p>
             <p className="text-[14px] text-[var(--color-text)] leading-snug mb-2">{w.text}</p>
             <div className="flex flex-wrap gap-1.5">
               <button type="button" onClick={() => done(w)} className={pill} data-testid="open-wish-done"><Check size={13} />{L('Hab ich erledigt', 'Done already')}</button>

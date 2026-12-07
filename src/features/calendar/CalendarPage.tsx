@@ -131,6 +131,9 @@ export function CalendarPage() {
                   </button>
                   <span className="flex-1 text-[15px]" style={{ color: w.done ? 'var(--color-text-faint)' : 'var(--color-text)', opacity: w.done ? 0.75 : 1, textDecoration: w.done ? 'line-through' : 'none' }}>
                     {w.text}
+                    {!w.done && w.carriedFrom && w.carriedFrom < w.day && (
+                      <span className="block text-[11.5px] text-[var(--color-text-muted)] mt-0.5" data-testid="wish-carried">{L('mitgenommen von', 'carried over from')} {new Date(`${w.carriedFrom}T12:00:00`).toLocaleDateString(lang === 'en' ? 'en-US' : 'de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })}</span>
+                    )}
                   </span>
                   <button onClick={() => removeWish(w.id)} aria-label={t.calendar.wishDelete} className="p-1 text-[var(--color-text-faint)] hit44">
                     <X size={14} />

@@ -157,7 +157,7 @@ export function BridgesPage() {
           )}
           <h1 className="text-[24px]">{t.bridges.title}</h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-0.5 min-[360px]:gap-3">
           <SearchButton />
           <PageStar />
           <HelpButton helpKey="bruecken" />

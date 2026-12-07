@@ -128,6 +128,7 @@ export function DayFullView({ day, todayKey, onClose, onEditAppt, onEditSched }:
                 <span className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={w.done ? { background: 'var(--color-text-faint)', color: '#fff' } : { border: '1.5px solid var(--color-primary)' }}>{w.done && <Check size={15} />}</span>
                 <span className="flex flex-col gap-1.5 py-1.5">
                   <span className="text-[17px]" style={{ textDecoration: w.done ? 'line-through' : 'none', opacity: w.done ? 0.7 : 1 }}>{w.text}</span>
+                  {!w.done && w.carriedFrom && w.carriedFrom < w.day && <span className="text-[12px] text-[var(--color-text-muted)]">{L('mitgenommen von', 'carried over from')} {new Date(`${w.carriedFrom}T12:00:00`).toLocaleDateString(lang === 'en' ? 'en-US' : 'de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })}</span>}
                   <IntentBadges wish={w} lang={lang} size={13} />
                 </span>
               </button>

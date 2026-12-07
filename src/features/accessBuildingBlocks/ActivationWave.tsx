@@ -60,7 +60,8 @@ export function ActivationWave() {
           </button>
         ))}
       </div>
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width="100%" role="img" aria-hidden="true" style={{ maxWidth: 360, aspectRatio: `${WIDTH} / ${HEIGHT}`, display: 'block', margin: '0 auto' }}>
+      <div className="relative" style={{ maxWidth: 360, margin: '0 auto' }}>
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width="100%" role="img" aria-hidden="true" style={{ aspectRatio: `${WIDTH} / ${HEIGHT}`, display: 'block' }}>
         {/* "mit den jeweiligen Farben im Hintergrund"-Ergaenzung — three
          * horizontal bands, one per zone, using the same
          * POLYVAGAL_ZONE_META colors used everywhere else on this page,
@@ -88,12 +89,23 @@ export function ActivationWave() {
             onClick={() => setActive(p.state as CoreSurvivalState)}
           />
         ))}
-        <circle
-          cx={activePoint.x} cy={activePoint.y} r="14"
-          fill="none" stroke="var(--color-primary)" strokeWidth="1.5" opacity="0.5"
-          style={settings.reduceMotion ? undefined : { animation: 'wave-pulse 1.6s ease-out infinite' }}
-        />
       </svg>
+      {/* der pulsierende Ring ist ein HTML-Element (läuft billig auf der Grafikkarte), kein Teil der Zeichnung */}
+      <span
+        aria-hidden="true"
+        className="absolute rounded-full pointer-events-none"
+        style={{
+          left: `${(activePoint.x / WIDTH) * 100}%`,
+          top: `${(activePoint.y / HEIGHT) * 100}%`,
+          width: `${((settings.reduceMotion ? 28 : 18) / WIDTH) * 100}%`,
+          aspectRatio: '1',
+          transform: 'translate(-50%, -50%)',
+          border: '1.5px solid var(--color-primary)',
+          opacity: 0.5,
+          animation: settings.reduceMotion ? undefined : 'wave-pulse 1.6s ease-out infinite',
+        }}
+      />
+      </div>
       <div className="text-center mt-1">
         <span className="text-[20px] mr-1.5">{SURVIVAL_STATE_META[active].emoji}</span>
         <span className="text-[14px] text-[var(--color-text)]">{SURVIVAL_STATE_META[active].label}</span>

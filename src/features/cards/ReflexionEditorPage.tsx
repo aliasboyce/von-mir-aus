@@ -183,9 +183,9 @@ export function ReflexionEditorPage() {
         </div>
 
         <label className="block text-[13px] font-medium mb-1">{L('Titel', 'Title')}</label>
-        <input className="input mb-3" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={50} data-testid="reflexion-title" />
+        <input className="input mb-3" aria-label={L('Titel', 'Title')} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={50} data-testid="reflexion-title" />
         <label className="block text-[13px] font-medium mb-1">{L('Tag', 'Day')}</label>
-        <input type="date" className="input mb-2" value={date} onChange={(e) => setDate(e.target.value)} />
+        <input type="date" className="input mb-2" aria-label={L('Tag', 'Day')} value={date} onChange={(e) => setDate(e.target.value)} />
         <DateEditor formatOnly date={date} format={dateFormat} onDate={() => undefined} onFormat={setDateFormat} />
         <div className="mb-4" />
 
@@ -215,7 +215,7 @@ export function ReflexionEditorPage() {
         <PickMax label={L('Werte', 'Values')} options={CONNECTION_ITEMS_DE} selected={values} max={3} onChange={setValues} />
 
         <label className="block text-[13px] font-medium mb-1">{L('Heute geschafft (eine Zeile pro Sache)', 'Managed today (one line each)')}</label>
-        <textarea className="input mb-4" rows={3} value={achieved} onChange={(e) => setAchieved(e.target.value)} />
+        <textarea className="input mb-4" aria-label={L('Heute geschafft', 'Managed today')} rows={3} value={achieved} onChange={(e) => setAchieved(e.target.value)} />
 
         <details className="mb-4">
           <summary className="text-[13.5px] text-[var(--color-primary)] cursor-pointer">{L('Mehr (freiwillig)', 'More (optional)')}</summary>

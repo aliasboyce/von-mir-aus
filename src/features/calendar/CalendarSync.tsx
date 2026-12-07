@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { useT } from '../../i18n';
 import { useSettings } from '../../state/SettingsContext';
-import { addMail } from '../../services/mailbox';
+import { addMail, mailboxRepo, markMailRead } from '../../services/mailbox';
 import { notifyHint } from '../../services/hintFeedback';
 import { networkRepo } from '../safetyNet/networkRepo';
-import { appointmentsRepo, calendarBookmarksRepo, calendarPeriodsRepo, carryNotesFor, dayKey, getReminderRules, personLabelOf, reminderOffsets, startOf, wishesOnDay, wishIntentsOf, type Appointment } from './calendarRepo';
+import { carryOverOpenWishes, appointmentsRepo, calendarBookmarksRepo, calendarPeriodsRepo, carryNotesFor, dayKey, getReminderRules, personLabelOf, reminderOffsets, startOf, wishesOnDay, wishIntentsOf, type Appointment } from './calendarRepo';
 import { waitItemsRepo } from '../parkbox/parkboxRepo';
 import { openWishesOn } from './OpenWishesBody';
 
@@ -118,6 +118,44 @@ export function CalendarSync() {
 
       const en = settings.language === 'en';
 
+      // --- offene „Ich will“-Punkte: wandern von allein auf heute, EINE leise Nachricht im Postfach ---
+      const carryOn = getReminderRules().wishes.carryOver !== false;
+      if (carryOn) {
+        const { moved, stale } = carryOverOpenWishes(todayKey);
+        if (moved.length > 0) {
+          const mailId = `wishes-open-${todayKey}`;
+          const existing = mailboxRepo.getById(mailId);
+          const ids = [...new Set([...(existing?.payload?.wishIds ?? '').split(',').filter(Boolean), ...moved.map((w) => w.id)])];
+          if (existing) {
+            if (ids.length !== (existing.payload?.wishIds ?? '').split(',').filter(Boolean).length) mailboxRepo.save({ ...existing, payload: { ...existing.payload, wishIds: ids.join(',') } });
+          } else {
+            // ältere, noch ungelesene Wunsch-Nachrichten sind damit überholt (dieselben Punkte stehen jetzt in der neuen)
+            mailboxRepo.getAll().filter((m) => !m.readAt && (m.payload?.wishDays || m.payload?.wishIds)).forEach((m) => markMailRead(m.id));
+            addMail({
+              id: mailId,
+              kind: 'reminder',
+              title: en ? "I don't have to do anything, but I wanted to …" : 'Ich muss gar nichts, aber ich wollte …',
+              text: en
+                ? 'These stayed open and have moved along to today. Nothing has to happen. If you like, say what should become of them – or just leave them.'
+                : 'Das ist offen geblieben und steht jetzt bei heute. Nichts muss. Wenn du magst, sag, was daraus werden soll – oder lass es einfach so.',
+              payload: { wishIds: ids.join(',') },
+            });
+          }
+        }
+        // was schon lange liegt: einmal ganz sanft fragen, danach in Ruhe lassen
+        stale.forEach((w) => {
+          addMail({
+            id: `wishes-stale-${w.id}`,
+            kind: 'reminder',
+            title: en ? 'This has been waiting a while' : 'Das wartet schon eine Weile',
+            text: en
+              ? 'No pressure. Maybe it fits better in the Parkbox, or it is done, or it can go.'
+              : 'Kein Druck. Vielleicht passt es besser in die Parkbox, ist schon erledigt – oder darf gehen.',
+            payload: { wishIds: w.id },
+          });
+        });
+      }
+
       // --- „Ich will“-Erinnerung (Regel der Person): ein leiser Hinweis am Tag selbst / am Tag davor ---
       const wr = getReminderRules().wishes;
       if (wr.enabled) {
@@ -142,8 +180,8 @@ export function CalendarSync() {
         }
       }
 
-      // --- offene „Ich will“-Punkte der letzten Tage: am nächsten Tag ganz leise im Postfach ---
-      {
+      // --- (nur wenn das automatische Mitnehmen aus ist) offene Punkte der letzten Tage: am nächsten Tag ganz leise im Postfach ---
+      if (!carryOn) {
         const back = [1, 2, 3].map((n) => dayKey(new Date(now - n * 24 * 60 * MIN)));
         const open = openWishesOn(back);
         if (open.length > 0) {

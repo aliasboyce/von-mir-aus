@@ -453,10 +453,15 @@ export function NervousSystemLadderSlider({ onSelect, onNone, noneSelected, sele
                   <span className="font-medium">{bZoneT.label}</span>
                 </span>
                 {isActive && (
-                  <svg viewBox="0 0 300 40" preserveAspectRatio="none" className="absolute left-0 right-0" style={{ top: '50%', height: 40, transform: 'translateY(-50%)' }}>
-                    <path d="M 20 20 Q 80 12, 140 20 T 260 17" fill="none" stroke={b.color} strokeWidth="2.5" strokeLinecap="round" className="ladder-curve-line" />
-                    <circle cx="270" cy="18" r="4.5" fill={b.color} className="ladder-curve-dot" />
-                  </svg>
+                  <div className="absolute left-0 right-0 pointer-events-none" style={{ top: '50%', height: 40, marginTop: -20 }} aria-hidden="true">
+                    {/* das Schwingen läuft auf dem HTML-Rahmen (billig), nicht auf den SVG-Teilen */}
+                    <div className="ladder-curve-wrap relative w-full h-full">
+                      <svg viewBox="0 0 300 40" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
+                        <path d="M 20 20 Q 80 12, 140 20 T 260 17" fill="none" stroke={b.color} strokeWidth="2.5" strokeLinecap="round" className="ladder-curve-line" />
+                      </svg>
+                      <span className="ladder-curve-dot absolute rounded-full" style={{ left: '90%', top: '45%', width: 10, height: 10, marginLeft: -5, marginTop: -5, background: b.color }} />
+                    </div>
+                  </div>
                 )}
               </div>
             );

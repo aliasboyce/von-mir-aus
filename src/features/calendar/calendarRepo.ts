@@ -68,6 +68,10 @@ export interface Wish {
   /** Mehrere Einordnungen möglich (will ich / kann ich / soll ich / …). Hat Vorrang vor `intent`. */
   intents?: WishIntent[];
   createdAt: string;
+  /** Der Tag, an dem der Punkt ursprünglich stand – wenn er offen geblieben und automatisch auf einen späteren Tag mitgenommen wurde. */
+  carriedFrom?: string;
+  /** Wie oft er schon automatisch mitgenommen wurde (nach {@link MAX_WISH_CARRIES} Mal bleibt er liegen und wird nur noch einmal sanft angeboten). */
+  carryCount?: number;
 }
 
 /** Reihenfolge = Reihenfolge der Wichtigkeit, wie von der Person gewünscht. */
@@ -129,13 +133,13 @@ export interface ReminderRule { enabled: boolean; offsets: number[] }
 export interface ReminderRules {
   appointments: ReminderRule;
   /** To-dos / „Ich will“: eine Erinnerung am Tag selbst (Uhrzeit) und/oder am Tag davor */
-  wishes: { enabled: boolean; time: string; dayBefore: boolean };
+  wishes: { enabled: boolean; time: string; dayBefore: boolean; /** offene Punkte automatisch auf heute mitnehmen (Standard: an) */ carryOver?: boolean };
   periods: { remindStart: boolean; offerPdfAtEnd: boolean };
   bookmarks: ReminderRule;
 }
 export const DEFAULT_REMINDER_RULES: ReminderRules = {
   appointments: { enabled: true, offsets: [15] },
-  wishes: { enabled: false, time: '09:00', dayBefore: false },
+  wishes: { enabled: false, time: '09:00', dayBefore: false, carryOver: true },
   periods: { remindStart: true, offerPdfAtEnd: true },
   bookmarks: { enabled: true, offsets: [0] },
 };
@@ -233,6 +237,35 @@ export function appointmentsOnDay(key: string): Appointment[] {
     .getAll()
     .filter((a) => a.date === key)
     .sort((a, b) => a.time.localeCompare(b.time));
+}
+
+/** Nicht abgehakt und nicht von der Person als „mag ich nicht / kann ich nicht“ markiert – nur solche werden mitgenommen und angeboten. */
+export function isOpenCarryableWish(w: Wish): boolean {
+  return !w.done && !wishIntentsOf(w).some((k) => k === 'machnicht' || k === 'kannnicht');
+}
+
+export const MAX_WISH_CARRIES = 7;
+
+/**
+ * Offene „Ich will“-Punkte vergangener Tage wandern von allein auf heute (max. {@link MAX_WISH_CARRIES} Mal),
+ * damit sie dort stehen, wo man gerade hinschaut – ohne dass man sie jeden Tag selbst verschieben muss.
+ * Liefert die Punkte, die jetzt mitgenommen wurden, und die, die schon lange liegen (werden nicht mehr verschoben).
+ */
+export function carryOverOpenWishes(todayKey: string): { moved: Wish[]; stale: Wish[] } {
+  const moved: Wish[] = [];
+  const stale: Wish[] = [];
+  // sehr alte offene Punkte (z. B. aus der Zeit vor dieser Funktion) bleiben still auf ihrem Tag liegen –
+  // sonst würde beim ersten Mal ein ganzer Stapel auf „heute“ landen
+  const cutoff = dayKey(new Date(new Date(`${todayKey}T12:00:00`).getTime() - 14 * 24 * 3600 * 1000));
+  wishesRepo.getAll().forEach((w) => {
+    if (w.day >= todayKey || !isOpenCarryableWish(w)) return;
+    if ((w.carriedFrom ?? w.day) < cutoff) return;
+    if ((w.carryCount ?? 0) >= MAX_WISH_CARRIES) { stale.push(w); return; }
+    const next: Wish = { ...w, day: todayKey, carriedFrom: w.carriedFrom ?? w.day, carryCount: (w.carryCount ?? 0) + 1 };
+    wishesRepo.save(next);
+    moved.push(next);
+  });
+  return { moved, stale };
 }
 
 export function wishesOnDay(key: string): Wish[] {

@@ -24,6 +24,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Nach jedem Check-in gibt es einen kleinen Knopf „Meine Kurve ansehen“.',
       'Lesbarkeit: Schrift in Zonen-Farben ist jetzt in allen Farbwelten gut lesbar, der Streifen in anderer Farbe am oberen Rand ist weg, und der Krisenmodus ist auch im Dunkelmodus (und bei abweichendem App-Schema) lesbar.',
       'Die Fragen in der Lupe (FAQ) sind überarbeitet und um neue Antworten ergänzt.',
+      '„Ich will“-Punkte, die offen geblieben sind, wandern jetzt von allein auf heute (mit „mitgenommen von …“). Im Postfach gibt es dazu nur EINE leise Nachricht pro Tag; nach 7 Tagen wird einmal sanft gefragt. In den Erinnerungs-Einstellungen lässt es sich abschalten.',
     ],
     itemsEn: [
       'Daily curve and “My development” are now one page: the curve on top, below it all exact values with time and note (also as PDF), the recognised patterns and “Day by day”.',
@@ -31,6 +32,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'After every check-in there is a small “See my curve” button.',
       'Legibility: text in zone colours is now easy to read in every colour world, the strip in a different colour at the top edge is gone, and crisis mode is readable in dark mode too (and when it differs from the app’s scheme).',
       'The FAQ in the magnifier has been reworked and extended with new answers.',
+      'Open “I’d like to” items now move on to today by themselves (marked “carried over from …”). The mailbox gets just ONE quiet message per day; after 7 days it asks once, gently. You can switch this off in the reminder settings.',
     ],
   },
   {

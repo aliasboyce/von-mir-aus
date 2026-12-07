@@ -151,7 +151,7 @@ export function RoutinesGardenPage() {
                       {runs[0] && <p className="text-[12px] text-[var(--color-text-faint)]">{rt.last}: {formatDuration(runs[0].durationSec, lang)}</p>}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 mt-3">
+                  <div className="flex flex-wrap items-center gap-x-1 gap-y-2 mt-3">
                     <Button size="sm" icon={<Play size={14} />} onClick={() => navigate(`/entdecken/routinen/${r.id}/start`)} data-testid={`routine-start-${r.id}`}>{rt.start}</Button>
                     <div className="flex-1" />
                     <FavStar kind="routine" id={r.id} size={17} className="!w-9 !h-9" testId={`routine-fav-${r.id}`} />

@@ -322,8 +322,9 @@ export function CompanionContentPage() {
                   <button
                     role="switch"
                     aria-checked={active}
+                    aria-label={en ? (line.textEn || line.text) : line.text}
                     onClick={() => toggleActive(line.id)}
-                    className="w-9 h-5 rounded-full relative flex-shrink-0 mt-0.5"
+                    className="w-9 h-5 rounded-full relative flex-shrink-0 mt-0.5 hit44"
                     style={{ background: active ? 'var(--color-primary)' : 'var(--color-border)' }}
                   >
                     <span className="absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all" style={{ left: active ? 16 : 2 }} />
@@ -596,11 +597,12 @@ function AblenkenTab() {
                   <button
                     role="switch"
                     aria-checked={active}
+                    aria-label={item.text}
                     onClick={() => {
                       setDistractionActive(item.text, !active);
                       bump();
                     }}
-                    className="w-9 h-5 rounded-full relative flex-shrink-0 mt-0.5"
+                    className="w-9 h-5 rounded-full relative flex-shrink-0 mt-0.5 hit44"
                     style={{ background: active ? 'var(--color-primary)' : 'var(--color-border)' }}
                   >
                     <span className="absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all" style={{ left: active ? 16 : 2 }} />
@@ -697,11 +699,12 @@ function OrientierungTab() {
               <button
                 role="switch"
                 aria-checked={active}
+                aria-label={step.text ?? String(step.id)}
                 onClick={() => {
                   setGroundingStepActive(step.id, !active);
                   bump();
                 }}
-                className="w-9 h-5 rounded-full relative flex-shrink-0"
+                className="w-9 h-5 rounded-full relative flex-shrink-0 hit44"
                 style={{ background: active ? 'var(--color-primary)' : 'var(--color-border)' }}
               >
                 <span className="absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all" style={{ left: active ? 16 : 2 }} />

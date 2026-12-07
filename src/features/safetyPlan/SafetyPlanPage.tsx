@@ -440,6 +440,7 @@ export function SafetyPlanPage() {
                 />
                 <button
                   onClick={() => addWarning(tier, warnKey)}
+                  aria-label={t.common.add}
                   className="p-2 rounded-full flex-shrink-0 hit44"
                   style={{ background: tierColor.soft, color: tierColor.color }}
                 >
@@ -472,6 +473,7 @@ export function SafetyPlanPage() {
                 />
                 <button
                   onClick={() => addHelp(tier, helpKey)}
+                  aria-label={t.common.add}
                   className="p-2 rounded-full flex-shrink-0 hit44"
                   style={{ background: tierColor.soft, color: tierColor.color }}
                 >
@@ -560,6 +562,7 @@ export function SafetyPlanPage() {
                   />
                   <button
                     onClick={() => addSectionItem(key)}
+                    aria-label={t.common.add}
                     className="p-2.5 rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex-shrink-0 hit44"
                   >
                     <Plus size={16} />
