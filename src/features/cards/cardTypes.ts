@@ -90,6 +90,8 @@ export interface CardModel {
   own?: boolean;
   /** wohin „Zur Quelle“ führt (nur automatische Karten) */
   route?: string;
+  /** Folgekarte beim Drucken: der Text war für eine Karte zu lang, hier steht der Rest (kein Bildfenster) */
+  continued?: { part: number; of: number };
 }
 
 export interface OwnCard {

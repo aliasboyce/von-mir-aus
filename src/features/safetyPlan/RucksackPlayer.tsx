@@ -12,15 +12,15 @@ import { RucksackNotify } from './RucksackNotify';
  * „Durchgehen“: ein Punkt nach dem anderen, groß. Ein Klick = eingepackt (Haken), ein Klick = nicht dabei (durchgestrichen),
  * oder „Später“. Alles wird sofort gespeichert; „Fertig gepackt“ übernimmt den Stand ins PDF und setzt die Liste zurück.
  */
-export function RucksackPlayer({ onClose, onFinished }: { onClose: () => void; onFinished?: () => void }) {
+export function RucksackPlayer({ onClose, onFinished, listId }: { onClose: () => void; onFinished?: () => void; listId?: string }) {
   const { L } = useL();
-  const [list, setList] = useState<UserList | undefined>(() => getRucksackList());
+  const [list, setList] = useState<UserList | undefined>(() => getRucksackList(listId));
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState(false);
   const [notifyOpen, setNotifyOpen] = useState(false);
 
   useEffect(() => {
-    const f = () => setList(getRucksackList());
+    const f = () => setList(getRucksackList(listId));
     window.addEventListener(LISTS_CHANGED, f);
     return () => window.removeEventListener(LISTS_CHANGED, f);
   }, []);
@@ -42,13 +42,13 @@ export function RucksackPlayer({ onClose, onFinished }: { onClose: () => void; o
   const answer = (state: 'packed' | 'skipped') => { setState(state); advance(); };
 
   const finish = () => {
-    finishPacking();
+    finishPacking(listId);
     onFinished?.();
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-[80] flex flex-col" style={{ background: 'var(--color-bg)' }} role="dialog" aria-modal="true" aria-label={L('Notfallrucksack packen', 'Pack the emergency backpack')} data-testid="rucksack-player">
+    <div className="fixed inset-0 z-[80] flex flex-col" style={{ background: 'var(--color-bg)' }} role="dialog" aria-modal="true" aria-label={listId && list ? L(`${list.title} packen`, `Pack ${list.title}`) : L('Notfallrucksack packen', 'Pack the emergency backpack')} data-testid="rucksack-player">
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
         <button type="button" onClick={() => (done || idx === 0 ? onClose() : setIdx(idx - 1))} className="flex items-center gap-1 text-[14px] text-[var(--color-text-muted)] py-2" aria-label={L('Zurück', 'Back')} data-testid="rucksack-back">
           <ChevronLeft size={18} />{done || idx === 0 ? L('Schließen', 'Close') : L('Zurück', 'Back')}

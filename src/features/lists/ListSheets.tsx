@@ -15,7 +15,7 @@ const STARTERS: { de: string; en: string; emoji: string; kind: ListKind }[] = [
 ];
 
 /** Neue Liste / Liste ändern: Titel, Art, Symbol, Farbe, Foto, Notiz */
-export function ListEditSheet({ initial, onClose, onSave, onDelete }: { initial?: UserList; onClose: () => void; onSave: (l: UserList) => void; onDelete?: () => void }) {
+export function ListEditSheet({ initial, onClose, onSave, onDelete, lockedNote }: { initial?: UserList; onClose: () => void; onSave: (l: UserList) => void; onDelete?: () => void; /** statt „Liste löschen“: warum sich diese Liste nicht löschen lässt */ lockedNote?: string }) {
   const { L } = useL();
   const [title, setTitle] = useState(initial?.title ?? '');
   const [kind, setKind] = useState<ListKind>(initial?.kind ?? 'check');
@@ -93,6 +93,7 @@ export function ListEditSheet({ initial, onClose, onSave, onDelete }: { initial?
         <div className="flex gap-2 flex-wrap items-center">
           <button type="button" onClick={save} disabled={!title.trim()} className={primaryBtn} style={{ background: 'var(--color-primary)' }} data-testid="list-save">{L('Speichern', 'Save')}</button>
           {initial && onDelete && <DeleteButton onDelete={onDelete} L={L} label={L('Liste löschen', 'Delete list')} testId="list-delete" />}
+          {initial && !onDelete && lockedNote && <p className="text-[12.5px] text-[var(--color-text-muted)] leading-relaxed" data-testid="list-locked-note">{lockedNote}</p>}
         </div>
       </div>
     </Modal>

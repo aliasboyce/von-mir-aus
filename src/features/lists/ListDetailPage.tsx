@@ -21,7 +21,7 @@ import { ListPhoto } from './ListPhoto';
 import { Link } from 'react-router-dom';
 import { RucksackIcon } from '../safetyPlan/RucksackIcon';
 import { RucksackPlayButton, RucksackPlayer } from '../safetyPlan/RucksackPlayer';
-import { finishPacking, rucksackStore } from '../safetyPlan/rucksackStore';
+import { finishPacking, forgetExtraRucksack, isMainRucksack, lastPackedOf } from '../safetyPlan/rucksackStore';
 import { LINK_KIND_LABEL, LISTS_CHANGED, copyItemTo, listCategoriesStore, linksOfList, listsRepo, newHeading, newItem, newList, progress, removeList, saveList, type ListItem, type UserList } from './listsModel';
 
 export function ListDetailPage() {
@@ -94,6 +94,8 @@ export function ListDetailPage() {
     </form>
   ) : null;
   const isRucksack = list.role === 'rucksack';
+  const isMain = isRucksack && isMainRucksack(list.id);
+  const packedLast = isRucksack ? lastPackedOf(list.id) : undefined;
   // Rucksack: offen → eingepackt → durchgestrichen → offen
   const toggle = (i: ListItem) => patch(i.id, (x) => (isRucksack ? (x.done && !x.skipped ? { ...x, done: false, skipped: true } : x.skipped ? { ...x, done: false, skipped: false } : { ...x, done: true, skipped: false }) : { ...x, done: !x.done }));
   const toggleSub = (i: ListItem, sid: string) => patch(i.id, (x) => ({ ...x, sub: x.sub.map((s) => (s.id === sid ? { ...s, done: !s.done } : s)) }));
@@ -159,13 +161,13 @@ export function ListDetailPage() {
 
         {isRucksack && (
           <div className="rounded-2xl border p-3 my-3 flex flex-col gap-2" style={{ borderColor: list.color, background: `${list.color}14` }} data-testid="rucksack-bar">
-            <p className="text-[13px] text-[var(--color-text-muted)] leading-relaxed">{L('Notfallrucksack beim Sicherheitsplan. Ein Tipp auf den Haken: eingepackt → durchgestrichen (nicht dabei) → offen.', 'Emergency backpack in the safety plan. Tap the box: packed → crossed out (not with me) → open.')}</p>
+            <p className="text-[13px] text-[var(--color-text-muted)] leading-relaxed">{isMain ? L('Notfallrucksack beim Sicherheitsplan. Ein Tipp auf den Haken: eingepackt → durchgestrichen (nicht dabei) → offen.', 'Emergency backpack in the safety plan. Tap the box: packed → crossed out (not with me) → open.') : L('Rucksack beim Sicherheitsplan. Ein Tipp auf den Haken: eingepackt → durchgestrichen (nicht dabei) → offen.', 'Backpack in the safety plan. Tap the box: packed → crossed out (not with me) → open.')}</p>
             <div className="flex flex-wrap gap-2 items-center">
               <RucksackPlayButton onClick={() => setPlaying(true)} />
-              <button type="button" onClick={() => { finishPacking(); say(L('Gepackt – der Stand steht jetzt im PDF, die Liste ist wieder frei.', 'Packed – the state is now in the PDF, the list is clear again.')); }} className="h-12 px-5 rounded-full border text-[14.5px]" style={{ borderColor: list.color }} data-testid="rucksack-finish-bar">{L('Fertig gepackt', 'Finished packing')}</button>
+              <button type="button" onClick={() => { finishPacking(list.id); say(L('Gepackt – der Stand steht jetzt im PDF, die Liste ist wieder frei.', 'Packed – the state is now in the PDF, the list is clear again.')); }} className="h-12 px-5 rounded-full border text-[14.5px]" style={{ borderColor: list.color }} data-testid="rucksack-finish-bar">{L('Fertig gepackt', 'Finished packing')}</button>
               <Link to="/sicherheit/plan" className="text-[13.5px] text-[var(--color-primary)] underline underline-offset-2 py-2" data-testid="rucksack-to-plan">{L('Zum Sicherheitsplan', 'To the safety plan')}</Link>
             </div>
-            {rucksackStore.get().lastPacked && <p className="text-[12px] text-[var(--color-text-faint)]">{L('Zuletzt gepackt: ', 'Last packed: ')}{new Date(rucksackStore.get().lastPacked!.at).toLocaleDateString('de-DE')}</p>}
+            {packedLast && <p className="text-[12px] text-[var(--color-text-faint)]">{L('Zuletzt gepackt: ', 'Last packed: ')}{new Date(packedLast.at).toLocaleDateString('de-DE')}</p>}
           </div>
         )}
 
@@ -255,7 +257,8 @@ export function ListDetailPage() {
           initial={list}
           onClose={() => setEdit(false)}
           onSave={(l) => { if (list.photo && list.photo !== l.photo) void deleteOwnMedia(list.photo); put(l); setEdit(false); }}
-          onDelete={() => { if (list.photo) void deleteOwnMedia(list.photo); removeList(list); navigate('/listen', { replace: true }); }}
+          onDelete={isMain ? undefined : () => { if (list.photo) void deleteOwnMedia(list.photo); removeList(list); forgetExtraRucksack(list.id); navigate('/listen', { replace: true }); }}
+          lockedNote={isMain ? L('Der Notfallrucksack lässt sich nicht löschen – er gehört zum Sicherheitsplan. Weitere Rucksäcke kannst du löschen.', 'The emergency backpack cannot be deleted – it belongs to the safety plan. Other backpacks can be deleted.') : undefined}
         />
       )}
       {itemOpen && (
@@ -288,7 +291,7 @@ export function ListDetailPage() {
           onNew={(title, move) => { const t = saveList(newList({ title, kind: list.kind, color: list.color })); doCopy(t, move, itemCopy); }}
         />
       )}
-      {playing && <RucksackPlayer onClose={() => setPlaying(false)} />}
+      {playing && <RucksackPlayer listId={list.id} onClose={() => setPlaying(false)} />}
       {toast}
     </div>
   );

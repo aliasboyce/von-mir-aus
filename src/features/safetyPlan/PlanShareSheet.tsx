@@ -7,7 +7,7 @@ import { useT } from '../../i18n';
 import { SafetyPlanPrintView } from './SafetyPlanPrintView';
 import { SharePlanModal, type PdfParts } from './SharePlanModal';
 import { personalInfoStore, clinicWishesStore, personalHasContent, clinicHasContent, DEFAULT_PDF_PARTS } from './personalInfoStore';
-import { getRucksackList, rucksackGroups, rucksackStore } from './rucksackStore';
+import { extraRucksackLists, getRucksackList, lastPackedOf, rucksackGroups } from './rucksackStore';
 import { realItems } from '../lists/listsModel';
 import { safetyPlansRepo, WARNING_TIER_ORDER } from './safetyPlansRepo';
 import { TIER_LABELS } from './tierMeta';
@@ -26,7 +26,8 @@ export function buildPlanText(plan: SafetyPlan, parts: PdfParts, lang: 'de' | 'e
   const P = personalInfoStore.get();
   const C = clinicWishesStore.get();
   const list = getRucksackList();
-  const rucksackData = list ? { items: realItems(list).map((i) => i.text), groups: rucksackGroups(list), lastPacked: rucksackStore.get().lastPacked } : null;
+  const extraData = extraRucksackLists().map((l) => ({ id: l.id, title: l.title, items: realItems(l).map((i) => i.text), groups: rucksackGroups(l), lastPacked: lastPackedOf(l.id) }));
+  const rucksackData = list ? { items: realItems(list).map((i) => i.text), groups: rucksackGroups(list), lastPacked: lastPackedOf() } : null;
   const med = (m: { name: string; dose?: string; when?: string }) => `- ${[m.name, m.dose, m.when].filter((x) => x && x.trim()).join(' · ')}`;
   if (parts.personal && personalHasContent(P)) {
     out.push(T.personalTitle.replace(/ \(.*\)$/, '') + ':');
@@ -70,6 +71,15 @@ export function buildPlanText(plan: SafetyPlan, parts: PdfParts, lang: 'de' | 'e
     });
     if (lp) out.push('', `${T.rucksackPackedOn} ${new Date(lp.at).toLocaleDateString(lang === 'en' ? 'en-US' : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}: ${lp.packed.length} ${T.rucksackLastSummary}${lp.notPacked.length ? ` · ${T.rucksackNot}: ${lp.notPacked.join(', ')}` : ''}`);
   }
+  extraData.filter((x) => parts.extras?.[x.id] && (x.items.length > 0 || x.lastPacked)).forEach((x) => {
+    out.push('', `${x.title}:`);
+    x.groups.forEach((g) => {
+      if (g.heading) out.push(`${g.heading}:`);
+      out.push(...g.items.map((i) => `[ ] ${i}`));
+    });
+    const lp = x.lastPacked;
+    if (lp) out.push('', `${T.rucksackPackedOn} ${new Date(lp.at).toLocaleDateString(lang === 'en' ? 'en-US' : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}: ${lp.packed.length} ${T.rucksackLastSummary}${lp.notPacked.length ? ` · ${T.rucksackNot}: ${lp.notPacked.join(', ')}` : ''}`);
+  });
   return out.join('\n').trim();
 }
 
@@ -96,7 +106,8 @@ export function PlanShareSheet({ plan: planProp, open, onClose, onPlanChange }: 
   const personal = personalInfoStore.get();
   const clinic = clinicWishesStore.get();
   const list = getRucksackList();
-  const rucksack = list ? { title: list.title, items: realItems(list).map((i) => i.text), groups: rucksackGroups(list), lastPacked: rucksackStore.get().lastPacked } : null;
+  const rucksack = list ? { title: list.title, items: realItems(list).map((i) => i.text), groups: rucksackGroups(list), lastPacked: lastPackedOf() } : null;
+  const extraRucksacks = extraRucksackLists().map((l) => ({ id: l.id, title: l.title, items: realItems(l).map((i) => i.text), groups: rucksackGroups(l), lastPacked: lastPackedOf(l.id) })).filter((x) => x.items.length > 0 || !!x.lastPacked);
   const tierColors = tierColorsStore.getAll();
   // the safety net as a real picture in the PDF (made when the sheet opens, so the PDF has it for sure)
   const hasNetwork = hasOwnNetwork();
@@ -149,6 +160,7 @@ export function PlanShareSheet({ plan: planProp, open, onClose, onPlanChange }: 
         personal={personal}
         clinic={clinic}
         rucksack={rucksack}
+        extraRucksacks={extraRucksacks.filter((x) => parts.extras?.[x.id])}
         netImage={parts.network !== false ? netImage : undefined}
         attachments={attachmentsForPdf}
         lang={lang}
@@ -162,6 +174,7 @@ export function PlanShareSheet({ plan: planProp, open, onClose, onPlanChange }: 
         hasPersonal={personalHasContent(personal)}
         hasClinic={clinicHasContent(clinic)}
         hasRucksack={!!rucksack && (rucksack.items.length > 0 || !!rucksack.lastPacked)}
+        extraRucksacks={extraRucksacks.map((x) => ({ id: x.id, title: x.title }))}
         hasNetwork={hasNetwork}
         attachments={atts.map((a) => ({ id: a.id, title: a.title, inPdf: a.inPdf }))}
         onAttachmentToggle={(id, on) => setPlanAttachments(getPlanAttachments().map((a) => (a.id === id ? { ...a, inPdf: on } : a)))}

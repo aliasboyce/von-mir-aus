@@ -38,11 +38,6 @@ function emojiFromSymbolImage(src: string | undefined): string | undefined {
   }
 }
 
-const clip = (s: string | undefined, n = 150) => {
-  const x = richToPlain(s ?? '').replace(/\s+/g, ' ').trim();
-  return x.length > n ? `${x.slice(0, n - 1).trimEnd()}…` : x;
-};
-
 /** „12. November 2026“ – das Datum ausgeschrieben (oder im gewählten Format). */
 export function spelledDate(day: string, lang: 'de' | 'en', format?: string): string {
   return formatCardDate(day, lang, format);
@@ -78,7 +73,7 @@ export function buildAutoDrafts(ctx: BuildCtx): Draft[] {
       kind: 'person',
       title: e.name,
       subtitle: e.role,
-      text: clip(e.whatHelps ? `${L('Hilft mir:', 'Helps me:')} ${e.whatHelps}` : e.description),
+      text: full(e.whatHelps ? `${L('Hilft mir:', 'Helps me:')} ${e.whatHelps}` : e.description),
       details: [
         ...dt('', e.description),
         ...dt(L('Hilft mir', 'Helps me'), e.whatHelps),
@@ -138,7 +133,7 @@ export function buildAutoDrafts(ctx: BuildCtx): Draft[] {
       kind,
       title: r.title,
       subtitle: resourceCategoryLabel(t, r.category),
-      text: clip(r.description),
+      text: full(r.description),
       details,
       stats,
       image: r.image && !isSymbolImage(r.image) ? r.image : undefined,
@@ -188,7 +183,7 @@ export function buildAutoDrafts(ctx: BuildCtx): Draft[] {
       kind: 'wissen',
       title: b.title,
       subtitle: host,
-      text: clip(b.note),
+      text: full(b.note),
       details: [...dt('', b.note), ...dt(L('Adresse', 'Address'), b.url)],
       emoji: '📖',
       createdAt: b.createdAt,
@@ -203,7 +198,7 @@ export function buildAutoDrafts(ctx: BuildCtx): Draft[] {
       kind: 'ereignis',
       title: a.title,
       subtitle: a.time ? `${a.time} ${L('Uhr', '')}`.trim() : undefined,
-      text: clip(a.note),
+      text: full(a.note),
       dateText: spelledDate(a.date, lang),
       details: [...dt('', a.note), ...dt(L('Uhrzeit', 'Time'), [a.time, a.endTime].filter(Boolean).join(' – ')), ...dt(L('Wie war es?', 'How was it?'), a.reflection)],
       emoji: '📅',
@@ -259,7 +254,7 @@ export function buildAutoDrafts(ctx: BuildCtx): Draft[] {
     out.push({
       key: `komm:${c.id}`,
       kind: 'kommunikation',
-      title: clip(c.text, 70),
+      title: full(c.text),
       subtitle: L('Zum Zeigen, wenn Sprechen nicht geht', 'To show when speaking is not possible'),
       text: full(c.text),
       details: [...dt(L('Der Satz', 'The sentence'), c.text), ...dt('', c.isExample ? L('Beispielkarte – du kannst sie ändern oder löschen.', 'Example card – you can change or delete it.') : L('Von mir gemacht.', 'Made by me.'))],

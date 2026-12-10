@@ -616,7 +616,7 @@ export interface SafetyPlan {
   linkedByTier: Record<WarningTier, TierLinkedItems>;
   sections: SafetyPlanSection[];
   /** Welche Teile in PDF / Teilen-Text dieses Plans kommen (pro Plan neu entscheidbar). */
-  pdfParts?: { personal: boolean; plan: boolean; clinic: boolean };
+  pdfParts?: { personal: boolean; plan: boolean; clinic: boolean; rucksack?: boolean; network?: boolean; extras?: Record<string, boolean> };
   /** 1 = Beispiele wurden im allgemeinen Plan ergänzt. */
   examplesVersion?: number;
   updatedAt: string;

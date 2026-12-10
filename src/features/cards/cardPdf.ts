@@ -1,6 +1,6 @@
 import { PdfDoc } from '../../services/pdf/pdfBuilder';
 import { deliverPdf, safeFilename } from '../../services/pdf/pdfShare';
-import { CARD_H, CARD_MM_H, CARD_MM_W, CARD_W, renderCardCanvas } from './cardRender';
+import { CARD_H, CARD_MM_H, CARD_MM_W, CARD_W, renderCardCanvas, splitForPrint } from './cardRender';
 import { getPrefs } from './cardStore';
 import type { CardModel } from './cardTypes';
 
@@ -28,7 +28,9 @@ async function jpegOf(card: CardModel, side: 'front' | 'back', lang: 'de' | 'en'
 }
 
 /** So viele Karten wie auf eine A4-Seite passen (3 × 3), in Druckgröße 63,5 × 88 mm, mit kleinen Schneidemarken. */
-export async function buildCardsPdf(cards: CardModel[], lang: 'de' | 'en'): Promise<Uint8Array> {
+export async function buildCardsPdf(cardsIn: CardModel[], lang: 'de' | 'en'): Promise<Uint8Array> {
+  // zu langer Text → Folgekarten, damit alles auf Papier steht
+  const cards = cardsIn.flatMap((c) => splitForPrint(c, lang));
   const doc = new PdfDoc('');
   const left = (doc.width - COLS * CW) / 2;
   const top = (doc.height - ROWS * CH) / 2;

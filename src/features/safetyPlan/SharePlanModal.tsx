@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/Button';
 import { useSettings } from '../../state/SettingsContext';
 import { planTexts } from './planTexts';
 
-export type PdfParts = { personal: boolean; plan: boolean; clinic: boolean; /** Notfallrucksack; fehlt = mit drauf, sobald es einen gibt */ rucksack?: boolean; /** Sicherheitsnetz als Bild; fehlt = mit drauf, sobald es eigene Elemente gibt */ network?: boolean };
+export type PdfParts = { personal: boolean; plan: boolean; clinic: boolean; /** Notfallrucksack; fehlt = mit drauf, sobald es einen gibt */ rucksack?: boolean; /** Sicherheitsnetz als Bild; fehlt = mit drauf, sobald es eigene Elemente gibt */ network?: boolean; /** weitere Rucksäcke (Liste-ID → mit ins PDF); fehlt = nicht dabei */ extras?: Record<string, boolean> };
 
 interface SharePlanModalProps {
   open: boolean;
@@ -16,6 +16,8 @@ interface SharePlanModalProps {
   hasPersonal: boolean;
   hasClinic: boolean;
   hasRucksack?: boolean;
+  /** weitere Rucksäcke mit Inhalt – je ein Häkchen */
+  extraRucksacks?: { id: string; title: string }[];
   hasNetwork?: boolean;
   /** Dokumente & Fotos – je Anhang ein Häkchen */
   attachments?: { id: string; title: string; inPdf: boolean }[];
@@ -30,12 +32,12 @@ interface SharePlanModalProps {
  * jedem Sicherheitsplan individuell neu entscheidbar." Auch ein Plan ohne
  * die persönlichen Angaben und ohne den Klinik-Teil ist als PDF möglich.
  */
-export function SharePlanModal({ open, onClose, planName, parts, onPartsChange, hasPersonal, hasClinic, hasRucksack = false, hasNetwork = false, attachments = [], onAttachmentToggle, onPdf, onPrint, onText }: SharePlanModalProps) {
+export function SharePlanModal({ open, onClose, planName, parts, onPartsChange, hasPersonal, hasClinic, hasRucksack = false, extraRucksacks = [], hasNetwork = false, attachments = [], onAttachmentToggle, onPdf, onPrint, onText }: SharePlanModalProps) {
   const { settings } = useSettings();
   const T = planTexts(settings.language);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const none = !parts.personal && !parts.plan && !parts.clinic && !(hasRucksack && parts.rucksack !== false) && !(hasNetwork && parts.network !== false) && !attachments.some((a) => a.inPdf);
+  const none = !parts.personal && !parts.plan && !parts.clinic && !(hasRucksack && parts.rucksack !== false) && !(hasNetwork && parts.network !== false) && !extraRucksacks.some((x) => parts.extras?.[x.id]) && !attachments.some((a) => a.inPdf);
 
   const rows: { key: keyof PdfParts; label: string; empty: boolean }[] = [
     { key: 'plan', label: T.partPlan, empty: false },
@@ -78,6 +80,16 @@ export function SharePlanModal({ open, onClose, planName, parts, onPartsChange, 
             </label>
           ))}
         </div>
+        {extraRucksacks.length > 0 && (
+          <div className="flex flex-col gap-2" data-testid="share-extra-rucksacks">
+            {extraRucksacks.map((x) => (
+              <label key={x.id} className="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3.5 py-3 cursor-pointer">
+                <input type="checkbox" className="w-5 h-5 flex-shrink-0" checked={!!parts.extras?.[x.id]} onChange={(e) => onPartsChange({ ...parts, extras: { ...(parts.extras ?? {}), [x.id]: e.target.checked } })} data-testid={`part-rucksack-${x.id}`} />
+                <span className="flex-1 text-[14px] text-[var(--color-text)] break-words">🎒 {x.title}</span>
+              </label>
+            ))}
+          </div>
+        )}
         {attachments.length > 0 && (
           <div className="flex flex-col gap-2" data-testid="share-attachments">
             <p className="text-[12.5px] text-[var(--color-text-muted)]">📎 {T.partAttachments}</p>

@@ -8,6 +8,7 @@ import { useL } from '../projects/useL';
 import { CategoryManagerSheet, ListEditSheet } from './ListSheets';
 import { ListPhoto } from './ListPhoto';
 import { RucksackIcon } from '../safetyPlan/RucksackIcon';
+import { createExtraRucksack, isMainRucksack } from '../safetyPlan/rucksackStore';
 import { LISTS_CHANGED, byPinThenNewest, listCategoriesStore, listsRepo, progress, saveList, type ListCategory, type UserList } from './listsModel';
 
 export function ListsPage() {
@@ -19,6 +20,8 @@ export function ListsPage() {
   const [cats, setCats] = useState<ListCategory[]>(() => listCategoriesStore.get());
   const [catFilter, setCatFilter] = useState<string>('all');
   const [manage, setManage] = useState(false);
+  const [addingBag, setAddingBag] = useState(false);
+  const [bagName, setBagName] = useState('');
   useEffect(() => {
     const f = () => { setLists(listsRepo.getAll()); setCats(listCategoriesStore.get()); };
     window.addEventListener(LISTS_CHANGED, f);
@@ -27,7 +30,10 @@ export function ListsPage() {
 
   const activeFilter = catFilter === 'all' || catFilter === 'none' || cats.some((c) => c.id === catFilter) ? catFilter : 'all';
   const matches = (l: UserList) => activeFilter === 'all' || (activeFilter === 'none' ? !l.categoryId || !cats.some((c) => c.id === l.categoryId) : l.categoryId === activeFilter);
-  const live = lists.filter((l) => !l.archived && matches(l)).sort(byPinThenNewest);
+  // Rucksäcke (Notfallrucksack + weitere) stehen zusammen in einem eigenen Abschnitt – nicht doppelt in den Listen darunter
+  const bags = lists.filter((l) => l.role === 'rucksack' && !l.archived).sort((a, b) => Number(isMainRucksack(b.id)) - Number(isMainRucksack(a.id)) || a.createdAt.localeCompare(b.createdAt));
+  const mainBag = bags.some((l) => isMainRucksack(l.id));
+  const live = lists.filter((l) => !l.archived && l.role !== 'rucksack' && matches(l)).sort(byPinThenNewest);
   const pinned = live.filter((l) => l.pinned);
   const rest = live.filter((l) => !l.pinned);
   const archived = lists.filter((l) => l.archived).sort(byPinThenNewest);
@@ -53,9 +59,11 @@ export function ListsPage() {
             )}
           </span>
         </button>
-        <button type="button" onClick={() => saveList({ ...l, pinned: !l.pinned })} aria-label={l.pinned ? L('Nicht mehr oben anheften', 'Unpin') : L('Oben anheften', 'Pin to top')} aria-pressed={!!l.pinned} className="w-12 shrink-0 flex items-center justify-center text-[var(--color-text-muted)]" data-testid={`list-pin-${l.id}`}>
-          {l.pinned ? <Pin size={18} fill="currentColor" /> : <PinOff size={18} />}
-        </button>
+        {l.role !== 'rucksack' && (
+          <button type="button" onClick={() => saveList({ ...l, pinned: !l.pinned })} aria-label={l.pinned ? L('Nicht mehr oben anheften', 'Unpin') : L('Oben anheften', 'Pin to top')} aria-pressed={!!l.pinned} className="w-12 shrink-0 flex items-center justify-center text-[var(--color-text-muted)]" data-testid={`list-pin-${l.id}`}>
+            {l.pinned ? <Pin size={18} fill="currentColor" /> : <PinOff size={18} />}
+          </button>
+        )}
       </li>
     );
   };
@@ -90,7 +98,22 @@ export function ListsPage() {
           <button type="button" onClick={() => setManage(true)} className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[13px] text-[var(--color-primary)] hit44" data-testid="lists-manage-cats"><FolderCog size={15} />{cats.length === 0 ? L('Kategorien anlegen', 'Add categories') : L('Kategorien', 'Categories')}</button>
         </div>
 
-        {live.length === 0 && (
+        {bags.length > 0 && (
+          <section className="mb-4" data-testid="lists-rucksacks">
+            <h2 className="text-[13px] text-[var(--color-text-muted)] mb-2">{L('Rucksäcke', 'Backpacks')}</h2>
+            <ul className="flex flex-col gap-2.5">{bags.map(card)}</ul>
+            {mainBag && (addingBag ? (
+              <form className="flex gap-2 mt-2.5" onSubmit={(e) => { e.preventDefault(); if (bagName.trim()) { const l = createExtraRucksack(bagName); setBagName(''); setAddingBag(false); navigate(`/listen/${l.id}`); } }}>
+                <input className="input flex-1" value={bagName} onChange={(e) => setBagName(e.target.value)} autoFocus placeholder={L('Name, z. B. Kliniktasche …', 'Name, e.g. hospital bag …')} aria-label={L('Name des neuen Rucksacks', 'Name of the new backpack')} data-testid="lists-bag-input" />
+                <button type="submit" disabled={!bagName.trim()} className="h-12 px-5 shrink-0 rounded-full text-white disabled:opacity-40" style={{ background: 'var(--color-primary)' }} data-testid="lists-bag-create">{L('Anlegen', 'Create')}</button>
+                <button type="button" onClick={() => { setAddingBag(false); setBagName(''); }} className="h-12 px-3 shrink-0 text-[14px] text-[var(--color-text-muted)] underline underline-offset-2">{L('Abbrechen', 'Cancel')}</button>
+              </form>
+            ) : (
+              <button type="button" onClick={() => setAddingBag(true)} className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] text-[var(--color-primary)] underline underline-offset-2 hit44" data-testid="lists-bag-add"><Plus size={14} />{L('Anderen Rucksack hinzufügen', 'Add another backpack')}</button>
+            ))}
+          </section>
+        )}
+        {live.length === 0 && bags.length === 0 && (
           <div className="text-center text-[14px] text-[var(--color-text-muted)] py-8" data-testid="lists-empty">
             <ListChecks size={34} className="mx-auto mb-2 opacity-60" />
             <p>{L('Noch keine Liste. Eine einzige reicht zum Anfangen.', 'No list yet. A single one is enough to begin.')}</p>

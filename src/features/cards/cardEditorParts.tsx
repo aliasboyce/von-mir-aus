@@ -105,8 +105,8 @@ export function FitHint({ card }: { card: CardModel }) {
   return (
     <p className="text-[12.5px] leading-snug mt-2 p-2.5 rounded-[var(--radius-md)]" style={{ background: 'var(--color-primary-soft)', color: 'var(--color-text)' }} role="status" data-testid="card-fit-hint">
       {L(
-        `Auf der Karte ist nicht für alles Platz – gedruckt und im Kartenbild siehst du etwa die ersten ${fit.shownChars} von ${fit.totalChars} Zeichen (${pct} %). In der App kannst du die Karte öffnen und alles ausklappen und lesen.`,
-        `The card has no room for everything – printed and in the card picture you see about the first ${fit.shownChars} of ${fit.totalChars} characters (${pct} %). In the app you can open the card and expand to read everything.`,
+        `Auf einer Karte ist nicht für alles Platz – im Kartenbild siehst du etwa die ersten ${fit.shownChars} von ${fit.totalChars} Zeichen (${pct} %). Beim Drucken kommt der Rest automatisch auf Folgekarten („Fortsetzung“), so steht alles auf Papier. In der App kannst du die Karte öffnen und alles ausklappen und lesen.`,
+        `One card has no room for everything – in the card picture you see about the first ${fit.shownChars} of ${fit.totalChars} characters (${pct} %). When printing, the rest goes onto follow-up cards (“Continued”) automatically, so everything is on paper. In the app you can open the card and expand to read everything.`,
       )}
     </p>
   );

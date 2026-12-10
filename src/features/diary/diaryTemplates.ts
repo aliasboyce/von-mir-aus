@@ -382,6 +382,26 @@ export const BUILTIN_DIARY_TEMPLATES: DiaryTemplate[] = [
     ],
     isBuiltin: true,
   },
+  {
+    // „Der Faden der Sicherheit“: was dem Nervensystem tatsächlich Sicherheit gibt – Muster über die Tage sichtbar machen.
+    id: 'builtin-faden-der-sicherheit',
+    phase: 'rueckblickend',
+    name: 'Der Faden der Sicherheit',
+    nameEn: 'The thread of safety',
+    intro: 'Was gibt meinem Nervensystem tatsächlich Sicherheit?',
+    introEn: 'What actually gives my nervous system safety?',
+    questions: [
+      'Was hat heute Sicherheit wachsen lassen? Ein Mensch, ein Ort oder etwas in mir?',
+      'Welche Bedingungen waren vorher da?',
+      'Welche Muster entstehen?',
+    ],
+    questionsEn: [
+      'What let safety grow today? A person, a place, or something in me?',
+      'Which conditions were there beforehand?',
+      'Which patterns are emerging?',
+    ],
+    isBuiltin: true,
+  },
 ];
 
 export const customDiaryTemplatesRepo = createRepository<DiaryTemplate>('diary-templates');

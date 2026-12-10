@@ -16,6 +16,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-rucksaecke-faden-karten',
+    date: '2026',
+    items: [
+      'Mehrere Rucksäcke: Beim Notfallrucksack gibt es den kleinen Knopf „Anderen Rucksack hinzufügen“ (z. B. „Kliniktasche“). Jeder Rucksack lässt sich benennen, durchgehen, als PDF und im Plan mit ankreuzen. Auch unter „Meine Listen“ stehen alle Rucksäcke zusammen; dort kannst du sie öffnen, bearbeiten und löschen – nur der Notfallrucksack bleibt immer.',
+      'Neue Tagebuchvorlage „Der Faden der Sicherheit“: Was gibt meinem Nervensystem tatsächlich Sicherheit?',
+      'Sammelkarten zum Ausdrucken: Nummer, Bezeichnung, Untertitel, Texte und Notizen stehen jetzt vollständig auf der Karte. Ist ein Text zu lang für eine Karte, kommt der Rest beim Drucken auf eine Folgekarte („Fortsetzung 2/3“).',
+    ],
+    itemsEn: [
+      'Several backpacks: next to the emergency backpack there is a small “Add another backpack” button (e.g. “Hospital bag”). Every backpack can be named, gone through, tick-marked for the PDF and the plan. Under “My lists” all backpacks are shown together too, where you can open, edit and delete them – only the emergency backpack always stays.',
+      'New diary template “The thread of safety”: What actually gives my nervous system safety?',
+      'Collection cards for printing: number, name, subtitle, texts and notes now appear completely on the card. If a text is too long for one card, the rest goes onto a follow-up card when printing (“Continued 2/3”).',
+    ],
+  },
+  {
     id: '2026-12-kurve-entwicklung-lesbar',
     date: '2026',
     items: [

@@ -89,23 +89,20 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string
       }
       if (line) out.push(line);
       if (ctx.measureText(w).width > maxW) {
-        let cut = w;
-        while (cut.length > 1 && ctx.measureText(`${cut}…`).width > maxW) cut = cut.slice(0, -1);
-        out.push(cut.length < w.length ? `${cut}…` : cut);
-        line = '';
+        // zu langes Wort (Adresse, Link …): in Stücke brechen statt zu kürzen – es soll alles auf der Karte stehen
+        let rest = w;
+        while (rest.length > 1 && ctx.measureText(rest).width > maxW) {
+          let n = rest.length - 1;
+          while (n > 1 && ctx.measureText(rest.slice(0, n)).width > maxW) n -= 1;
+          out.push(rest.slice(0, n));
+          rest = rest.slice(n);
+        }
+        line = rest;
       } else line = w;
     });
     if (line) out.push(line);
   });
   return out;
-}
-function clampLines(ctx: CanvasRenderingContext2D, lines: string[], max: number, maxW: number): string[] {
-  if (lines.length <= max) return lines;
-  const cut = lines.slice(0, max);
-  let last = cut[max - 1];
-  while (last.length > 1 && ctx.measureText(`${last}…`).width > maxW) last = last.slice(0, -1);
-  cut[max - 1] = `${last}…`;
-  return cut;
 }
 
 // ---------- Bilder ----------
@@ -428,6 +425,7 @@ function drawFooter(ctx: CanvasRenderingContext2D, ink: string, y: number, lang:
 
 /** Höhe des Bildfensters: bei viel Text wird das Bild kleiner, damit mehr Text auf die Karte passt. */
 function artHeightFor(card: CardModel): number {
+  if (card.continued) return 0;
   if (card.kind === 'reflexion') return 190;
   const hasDate = !!card.dateText;
   const base = hasDate ? 330 : 360;
@@ -436,6 +434,45 @@ function artHeightFor(card: CardModel): number {
   if (len > 320) return hasDate ? 190 : 200;
   if (len > 150) return hasDate ? 250 : 270;
   return base;
+}
+
+/** Kopfzeile unter dem Bild: Art-Schild + Untertitel – die Schrift schrumpft, nichts wird abgeschnitten. */
+function headLayout(ctx: CanvasRenderingContext2D, card: CardModel, kindLabel: string, family: string) {
+  let cf = kindLabel.length > 18 ? 19 : 23;
+  ctx.font = `800 ${cf}px ${family}`;
+  while (cf > 12 && ctx.measureText(kindLabel).width + 34 > 330) {
+    cf -= 1;
+    ctx.font = `800 ${cf}px ${family}`;
+  }
+  const kw = ctx.measureText(kindLabel).width + 34;
+  let sub: string[] = [];
+  let sf = 24;
+  let below = false;
+  let extra = 0;
+  if (card.subtitle && (card.kind !== 'reflexion' || card.continued)) {
+    const maxW = CARD_W - 64 - (64 + kw + 14) - 48;
+    for (sf = 24; sf >= 15; sf -= 1) {
+      ctx.font = `600 ${sf}px ${family}`;
+      if (ctx.measureText(card.subtitle).width <= maxW) {
+        sub = [card.subtitle];
+        break;
+      }
+    }
+    if (!sub.length) {
+      // passt neben dem Schild nicht: eigene Zeile(n) darunter
+      below = true;
+      sf = 22;
+      ctx.font = `600 ${sf}px ${family}`;
+      sub = wrap(ctx, card.subtitle, CARD_W - 128);
+      while (sub.length > 3 && sf > 13) {
+        sf -= 1;
+        ctx.font = `600 ${sf}px ${family}`;
+        sub = wrap(ctx, card.subtitle, CARD_W - 128);
+      }
+      extra = Math.round(sub.length * sf * 1.25) + 6;
+    }
+  }
+  return { cf, kw, sub, sf, below, extra };
 }
 
 /** Kleinste Schriftgröße auf der Karte (≈ 6 pt im Druck) – darunter wird gekürzt. */
@@ -573,13 +610,16 @@ function drawBody(ctx: CanvasRenderingContext2D, card: CardModel, x: number, y: 
  * Wie viel vom Text passt auf die Karte? (gleiches Layout wie beim Zeichnen)
  * Auf der Karte – auch im Druck – ist nur dieser Teil sichtbar; in der App lässt sich alles ausklappen.
  */
-export function bodyFit(card: CardModel): { truncated: boolean; shownChars: number; totalChars: number } {
+export function bodyFit(card: CardModel, lang: 'de' | 'en' = 'de'): { truncated: boolean; shownChars: number; totalChars: number } {
   const c = document.createElement('canvas').getContext('2d');
   if (!c) return { truncated: false, shownChars: 0, totalChars: 0 };
   const hasDate = !!card.dateText;
   const isRefl = card.kind === 'reflexion';
   const artH = artHeightFor(card);
-  let y = 156 + artH + ((card.frame ?? 'standard') === 'polaroid' ? 40 : 22) + 56;
+  const bfFamily = familyOf(card.font);
+  const bfKind = (card.categoryLabel ?? kindLabelFull(card.kind, lang)).toUpperCase();
+  const bfHead = headLayout(c, card, bfKind, bfFamily);
+  let y = 156 + artH + (card.continued ? 0 : (card.frame ?? 'standard') === 'polaroid' ? 40 : 22) + 56 + bfHead.extra;
   if (hasDate) y += isRefl ? 50 : 54;
   const ratingH = ratingsOf(card).length ? 58 : 0;
   const h = 786 - y - ratingH;
@@ -657,21 +697,26 @@ function drawFront(ctx: CanvasRenderingContext2D, card: CardModel, img: HTMLImag
   ctx.fillText(KIND_META[card.kind].emoji, CARD_W - 104, 98);
   ctx.restore();
 
-  // Titel (bis zu 2 Zeilen, passt sich an)
+  // Titel: so groß wie möglich, die Schrift schrumpft bis alles in den Kopf passt (nichts wird abgeschnitten)
   ctx.fillStyle = ink;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   let ts = 50;
   let tl: string[] = [];
   const maxTitleW = 330;
-  while (ts > 26) {
+  const titleH = 88;
+  while (ts >= 12) {
     ctx.font = `800 ${ts}px ${family}`;
     tl = wrap(ctx, card.title, maxTitleW);
-    if (tl.length <= 2) break;
+    if (tl.length <= 2 ? ts <= 50 : tl.length * ts * 1.1 <= titleH) break;
     ts -= 2;
   }
+  if (ts < 12) {
+    ts = 12;
+    ctx.font = `800 ${ts}px ${family}`;
+    tl = wrap(ctx, card.title, maxTitleW);
+  }
   ctx.font = `800 ${ts}px ${family}`;
-  tl = clampLines(ctx, tl, 2, maxTitleW);
   tl.forEach((l, i) => ctx.fillText(l, CARD_W / 2, 94 + (i - (tl.length - 1) / 2) * ts * 1.1));
 
   // Kunstfenster
@@ -679,7 +724,9 @@ function drawFront(ctx: CanvasRenderingContext2D, card: CardModel, img: HTMLImag
   const artH = artHeightFor(card);
   const artX = 60;
   const artW = CARD_W - 120;
-  if (frame === 'polaroid') {
+  if (card.continued) {
+    // Folgekarte: kein Bildfenster – der ganze Platz gehört dem Text
+  } else if (frame === 'polaroid') {
     // Polaroid: weißer Rahmen mit breitem unteren Rand, leicht gedreht
     ctx.save();
     ctx.translate(CARD_W / 2, artY + artH / 2 + 8);
@@ -709,27 +756,34 @@ function drawFront(ctx: CanvasRenderingContext2D, card: CardModel, img: HTMLImag
   } else {
     drawArt(ctx, card, img, artX, artY, artW, artH, 26, color, opts);
   }
-  drawStickers(ctx, card, artX, artY, artW, artH);
+  if (!card.continued) drawStickers(ctx, card, artX, artY, artW, artH);
 
-  let y = artY + artH + (frame === 'polaroid' ? 40 : 22);
+  let y = artY + artH + (card.continued ? 0 : frame === 'polaroid' ? 40 : 22);
 
   // Art-Schild + Untertitel
+  const head = headLayout(ctx, card, kindLabel, family);
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.font = `800 ${kindLabel.length > 18 ? 19 : 23}px ${family}`;
-  const kw = ctx.measureText(kindLabel).width + 34;
+  ctx.font = `800 ${head.cf}px ${family}`;
+  const kw = head.kw;
   ctx.fillStyle = darken(color, 0.12);
   rr(ctx, 64, y, kw, 40, 20);
   ctx.fill();
   ctx.fillStyle = inkOn(darken(color, 0.12));
   ctx.fillText(kindLabel, 64 + 17, y + 21);
-  if (card.subtitle && !isRefl) {
-    ctx.font = `600 24px ${family}`;
+  if (head.sub.length && !head.below) {
+    ctx.font = `600 ${head.sf}px ${family}`;
     ctx.fillStyle = ink;
     ctx.globalAlpha = 0.75;
-    const sub = clampLines(ctx, wrap(ctx, card.subtitle, CARD_W - 64 - (64 + kw + 14) - 48), 1, CARD_W - 64 - (64 + kw + 14) - 48)[0] ?? '';
-    ctx.fillText(sub, 64 + kw + 14, y + 21);
+    ctx.fillText(head.sub[0], 64 + kw + 14, y + 21);
     ctx.globalAlpha = 1;
+  } else if (head.sub.length) {
+    ctx.font = `600 ${head.sf}px ${family}`;
+    ctx.fillStyle = ink;
+    ctx.globalAlpha = 0.75;
+    head.sub.forEach((l, i) => ctx.fillText(l, 64, y + 58 + i * head.sf * 1.25));
+    ctx.globalAlpha = 1;
+    y += head.extra;
   }
   y += 56;
 
@@ -842,4 +896,76 @@ export async function renderCardCanvas(card: CardModel, opts: DrawOpts & { scale
   const img = opts.side === 'front' ? await prepareCardImage(card) : null;
   drawCard(ctx, card, img, opts);
   return canvas;
+}
+
+// ---------- Druck: nichts abschneiden ----------
+
+type SrcItem = { label: string; text: string };
+
+/**
+ * Für den Druck: passt der Text nicht ganz auf die Karte, kommt der Rest auf Folgekarten
+ * (gleiche Nummer, gleiches Aussehen, „Fortsetzung 2/3“). So steht alles – Nummer, Bezeichnung, Text, Notizen – wirklich auf Papier.
+ */
+export function splitForPrint(card: CardModel, lang: 'de' | 'en'): CardModel[] {
+  if (card.continued || !bodyFit(card, lang).truncated) return [card];
+  const key: 'sections' | 'details' | 'lines' | 'text' = card.sections?.length ? 'sections' : card.details?.length ? 'details' : card.lines?.length ? 'lines' : 'text';
+  let items: SrcItem[] =
+    key === 'sections' ? card.sections!.map((x) => ({ ...x }))
+      : key === 'details' ? card.details!.map((x) => ({ ...x }))
+        : key === 'lines' ? card.lines!.map((t) => ({ label: '', text: t }))
+          : (card.text ?? '').split('\n').map((t) => ({ label: '', text: t }));
+  const build = (base: CardModel, chunk: SrcItem[]): CardModel => {
+    const m: CardModel = { ...base, sections: undefined, details: undefined, lines: undefined, text: undefined };
+    if (key === 'sections') m.sections = chunk;
+    else if (key === 'details') m.details = chunk;
+    else if (key === 'lines') m.lines = chunk.map((c) => c.text);
+    else m.text = chunk.map((c) => c.text).join('\n');
+    return m;
+  };
+  const cont = (n: number): CardModel => ({
+    ...card,
+    continued: { part: n, of: 0 },
+    subtitle: lang === 'en' ? 'Continued 9/9' : 'Fortsetzung 9/9',
+    dateText: undefined,
+    stats: undefined,
+    rating: undefined,
+    rating2: undefined,
+    stickers: undefined,
+    companionSticker: undefined,
+    image: undefined,
+    mediaId: undefined,
+    portraitOf: undefined,
+    rarity: card.rarity,
+  });
+  const fits = (base: CardModel, chunk: SrcItem[]) => !bodyFit(build(base, chunk), lang).truncated;
+  const parts: CardModel[] = [];
+  let base: CardModel = card;
+  let guard = 0;
+  while (items.length && guard++ < 40) {
+    let k = items.length;
+    while (k > 1 && !fits(base, items.slice(0, k))) k -= 1;
+    if (fits(base, items.slice(0, k))) {
+      parts.push(build(base, items.slice(0, k)));
+      items = items.slice(k);
+    } else {
+      // ein einzelner Abschnitt ist länger als eine Karte: nach Wörtern teilen
+      const it = items[0];
+      const words = it.text.split(/(\s+)/);
+      let lo = 1;
+      let hi = words.length;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (fits(base, [{ label: it.label, text: words.slice(0, mid).join('') }])) lo = mid;
+        else hi = mid - 1;
+      }
+      const head = words.slice(0, lo).join('').trimEnd();
+      const rest = words.slice(lo).join('').trimStart();
+      parts.push(build(base, [{ label: it.label, text: head || it.text }]));
+      items = rest ? [{ label: it.label, text: rest }, ...items.slice(1)] : items.slice(1);
+    }
+    base = cont(parts.length + 1);
+  }
+  if (!parts.length) return [card];
+  const of = parts.length;
+  return parts.map((p, i) => (i === 0 ? p : { ...p, continued: { part: i + 1, of }, subtitle: lang === 'en' ? `Continued ${i + 1}/${of}` : `Fortsetzung ${i + 1}/${of}` }));
 }

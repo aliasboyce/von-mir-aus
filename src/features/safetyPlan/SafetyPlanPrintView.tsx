@@ -22,6 +22,8 @@ interface SafetyPlanPrintViewProps {
   /** Dokumente & Fotos, die ins PDF sollen (je eine eigene Seite) */
   attachments?: { id: string; title: string; src: string }[];
   rucksack?: { title: string; items: string[]; groups?: { heading?: string; items: string[] }[]; lastPacked?: RucksackPacked } | null;
+  /** weitere Rucksäcke, die der Person mit ins PDF sollen (je auf einer eigenen Seite) */
+  extraRucksacks?: { id: string; title: string; items: string[]; groups?: { heading?: string; items: string[] }[]; lastPacked?: RucksackPacked }[];
   /** the safety net as a finished picture (data URL) */
   netImage?: string;
   personal: PersonalInfo;
@@ -67,7 +69,7 @@ const TIER_ORDER: WarningTier[] = ['gelb', 'orange', 'rot'];
  * the person's own, individual plan, not the general numbers that are
  * the same for everyone.
  */
-export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSignalsLabel, helpItemsLabel, sectionTitles, parts, personal, clinic, rucksack, netImage, attachments = [], lang }: SafetyPlanPrintViewProps) {
+export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSignalsLabel, helpItemsLabel, sectionTitles, parts, personal, clinic, rucksack, extraRucksacks = [], netImage, attachments = [], lang }: SafetyPlanPrintViewProps) {
   if (!plan) return null;
   const T = planTexts(lang);
   const medLine = (m: { name: string; dose?: string; when?: string }) => [m.name, m.dose, m.when].filter((x) => x && x.trim()).join(' · ');
@@ -84,7 +86,12 @@ export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSigna
   const showClinic = parts.clinic && CLINIC_FIELDS.some((k) => lines(clinic[k]).length > 0);
   const showPlan = parts.plan;
   const showRucksack = !!rucksack && parts.rucksack !== false && (rucksack.items.length > 0 || !!rucksack.lastPacked);
-  const heading = showPlan ? plan.name : showPersonal ? T.personalTitle.replace(/ \(.*\)$/, '') : showClinic ? T.clinicTitle : attachments.length > 0 && !netImage ? T.attachmentsTitle : showRucksack ? T.rucksackTitle : T.networkTitle;
+  type RucksackPrint = { id: string; title: string; items: string[]; groups?: { heading?: string; items: string[] }[]; lastPacked?: RucksackPacked; main: boolean };
+  const rucksacksShown: RucksackPrint[] = [
+    ...(showRucksack && rucksack ? [{ id: 'main', ...rucksack, title: T.rucksackTitle, main: true }] : []),
+    ...extraRucksacks.filter((x) => x.items.length > 0 || !!x.lastPacked).map((x) => ({ ...x, main: false })),
+  ];
+  const heading = showPlan ? plan.name : showPersonal ? T.personalTitle.replace(/ \(.*\)$/, '') : showClinic ? T.clinicTitle : attachments.length > 0 && !netImage ? T.attachmentsTitle : rucksacksShown.length > 0 ? rucksacksShown[0].title : T.networkTitle;
 
   // nur der Rucksack im PDF: keine leere erste Seite davor
   const rucksackAlone = !showPlan && !showPersonal && !showClinic && !netImage && attachments.length === 0;
@@ -251,14 +258,15 @@ export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSigna
         </section>
       ))}
 
-      {showRucksack && rucksack && (
+      {rucksacksShown.map((rucksack, ri) => (
         <section
-          data-testid="print-rucksack"
+          key={rucksack.id}
+          data-testid={rucksack.main ? 'print-rucksack' : `print-rucksack-${rucksack.id}`}
           data-pdf-band="#D9893D"
-          {...(rucksackAlone ? {} : { 'data-pdf-pagebreak': '' })}
-          style={{ ...box, borderLeft: '6px solid #D9893D', ...(rucksackAlone ? {} : { breakBefore: 'page', pageBreakBefore: 'always' as const }), marginTop: 0 }}
+          {...(rucksackAlone && ri === 0 ? {} : { 'data-pdf-pagebreak': '' })}
+          style={{ ...box, borderLeft: '6px solid #D9893D', ...(rucksackAlone && ri === 0 ? {} : { breakBefore: 'page', pageBreakBefore: 'always' as const }), marginTop: 0 }}
         >
-          <h2 style={{ fontSize: 17, fontWeight: 700, marginBottom: 6, color: '#B5651D' }}>🎒 {T.rucksackTitle}</h2>
+          <h2 style={{ fontSize: 17, fontWeight: 700, marginBottom: 6, color: '#B5651D' }}>🎒 {rucksack.title}</h2>
           <p style={{ fontSize: 12, color: '#666', margin: '0 0 12px' }}>{T.rucksackTick}</p>
           {(rucksack.groups && rucksack.groups.length > 0 ? rucksack.groups : [{ items: rucksack.items }]).map((g, gi) => (
             <div key={gi} style={{ marginBottom: 10, breakInside: 'avoid' }}>
@@ -280,7 +288,7 @@ export function SafetyPlanPrintView({ plan, tierLabels, tierColors, warningSigna
             </p>
           )}
         </section>
-      )}
+      ))}
     </div>
   );
 }
