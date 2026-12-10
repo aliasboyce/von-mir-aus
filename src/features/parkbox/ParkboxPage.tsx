@@ -3,7 +3,7 @@ import { DuplicateHint } from '../../components/shared/DuplicateHint';
 import { findSimilar } from '../../services/duplicates';
 import { isFavorite, toggleFavorite, useFavoriteEntries } from '../../services/favorites';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Archive, ArrowDown, ArrowUp, CalendarPlus, Camera, Check, Pencil, RotateCcw, Star, Trash2, X } from 'lucide-react';
+import { Archive, ArrowDown, ArrowUp, CalendarPlus, Camera, Check, FileDown, Pencil, RotateCcw, Star, Trash2, X } from 'lucide-react';
 import { TopBar } from '../../components/navigation/TopBar';
 import { MoreMenu } from '../../components/ui/MoreMenu';
 import { markSlipDone, reopenSlip } from './slipDone';
@@ -17,6 +17,7 @@ import { setSlipDelivery } from './slipDelivery';
 import { slipPlace, slipToPark } from './slipAttach';
 import { BoxArt } from './BoxArt';
 import { FundusSection } from './fundus/FundusSection';
+import { NotesPdfModal } from './NotesPdfModal';
 import { PhotoButton, SlipPhoto, usePhotoPicker } from './SlipPhoto';
 import { deleteOwnMedia } from '../../services/mediaStore';
 import { SLIP_COLORS, SLIP_LEVELS, WAIT_CALENDAR_CATEGORY_ID, levelInfo, levelRank, parkNotesRepo, slipLevel, waitItemsRepo, type ParkNote, type SlipLevel, type WaitItem, type WaitKind } from './parkboxRepo';
@@ -202,6 +203,7 @@ export function ParkboxPage() {
   const [assignWait, setAssignWait] = useState<WaitItem | null>(null);
   const [schedNote, setSchedNote] = useState<ParkNote | null>(null);
   const [msg, setMsg] = useState('');
+  const [pdfOpen, setPdfOpen] = useState(false);
   const say = (m: string) => { setMsg(m); window.setTimeout(() => setMsg(''), 3200); };
 
   const [wTitle, setWTitle] = useState('');
@@ -417,7 +419,13 @@ export function ParkboxPage() {
             <span aria-hidden="true" className="text-[17px]">📔</span>{lang === 'en' ? 'Diary' : 'Tagebuch'}
           </Link>
         </div>
-        <p className="text-[12.5px] text-[var(--color-text-faint)] mb-4" data-testid="park-sub">{section === 'park' ? T.tabParkSub : section === 'wait' ? T.tabWaitSub : T.tabFundusSub}</p>
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <p className="text-[12.5px] text-[var(--color-text-faint)] pt-2.5" data-testid="park-sub">{section === 'park' ? T.tabParkSub : section === 'wait' ? T.tabWaitSub : T.tabFundusSub}</p>
+          <button type="button" onClick={() => setPdfOpen(true)} className="inline-flex items-center gap-1.5 px-3 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[13px] text-[var(--color-text-muted)] min-h-[44px] shrink-0" data-testid="notes-pdf-open">
+            <FileDown size={16} /> {lang === 'en' ? 'As a PDF' : 'Als PDF'}
+          </button>
+        </div>
+        <NotesPdfModal open={pdfOpen} onClose={() => setPdfOpen(false)} initial={section} />
         <details className="mb-4 text-[13px] text-[var(--color-text-muted)]" data-testid="park-differ">
           <summary className="cursor-pointer select-none text-[12.5px] text-[var(--color-text-faint)] min-h-[32px]">{T.info}</summary>
           <p className="mt-2 leading-relaxed">{section === 'park' ? T.parkExplain : section === 'wait' ? T.waitExplain : T.fundusExplain}</p>

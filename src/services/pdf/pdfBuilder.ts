@@ -172,6 +172,7 @@ export class PdfDoc {
   y = 48;
   private pages: string[] = [];
   private footerText = '';
+  private headerText = '';
   /** JPEG pictures of the document (embedded once) and which of them each page uses */
   private images: { bytes: Uint8Array; w: number; h: number; alpha?: Uint8Array; flate?: boolean }[] = [];
   private pageImages: number[][] = [];
@@ -179,6 +180,11 @@ export class PdfDoc {
   constructor(footerText = '') {
     this.footerText = footerText;
     this.addPage();
+  }
+
+  /** small line at the very top of EVERY page (e.g. the date the PDF was made) */
+  setHeader(text: string) {
+    this.headerText = text;
   }
 
   get contentWidth(): number {
@@ -383,7 +389,13 @@ export class PdfDoc {
     objects[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
     objects[5] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>';
     this.pages.forEach((content, i) => {
-      let stream = content;
+      let stream = '';
+      if (this.headerText) {
+        const hb = toCp1252(this.headerText);
+        stream += `BT ${rgbOps([110, 110, 110], false)} /F1 8.5 Tf ${fmt(this.margin)} ${fmt(PAGE_H - 30)} Td <${hexOf(hb)}> Tj ET\n`;
+        stream += `${rgbOps([205, 205, 205], true)} 0.5 w [] 0 d ${fmt(this.margin)} ${fmt(PAGE_H - 35)} m ${fmt(PAGE_W - this.margin)} ${fmt(PAGE_H - 35)} l S\n`;
+      }
+      stream += content;
       if (this.footerText) {
         const footer = `${this.footerText} — ${i + 1}/${total}`;
         const bytes = toCp1252(footer);

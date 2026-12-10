@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HelpButton } from '../../components/navigation/HelpButton';
 import { deliverPdf, safeFilename } from '../../services/pdf/pdfShare';
-import { buildReviewPdf, buildDiaryEntriesPdf } from '../reviews/reviewPdf';
+import { buildReviewPdf } from '../reviews/reviewPdf';
+import { buildNotesPdf } from '../parkbox/notesPdf';
 import { gatherReviewDays } from '../reviews/reviewData';
-import { localDayKey } from '../../services/groupByDay';
 import { MoreMenu } from '../../components/ui/MoreMenu';
 import { Plus, Search, Trash2, X, Tag, Type, FileDown, FileText, Mail, Image as ImageIcon, Network, Lock, CalendarDays, BookOpen } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -177,22 +177,9 @@ export function DiaryPage() {
   async function handleExport(choice: DiaryExportChoice) {
     const loc = settings.language === 'de' ? 'de-DE' : 'en-US';
     if (choice.kind === 'entries') {
-      const filteredForExport = diaryRepo.getAll().filter((e) => {
-        const day = localDayKey(e.createdAt);
-        if (day < choice.fromDate || day > choice.toDate) return false;
-        if (isBookLocked(e.categoryId)) return false;
-        if (choice.categoryId === 'all') return true;
-        return effectiveDiaryCategory(e.categoryId) === choice.categoryId;
-      });
-      const bytes = buildDiaryEntriesPdf({
-        title: t.diary.title,
-        fromDay: choice.fromDate,
-        toDay: choice.toDate,
-        entries: filteredForExport.map((e) => ({ createdAt: e.createdAt, content: richToPlain(e.content), categoryLabel: categoryLabel(effectiveDiaryCategory(e.categoryId)) })),
-        locale: loc,
-        exportedOn: t.reviewSummary.pdfExportedOn,
-      });
-      await deliverPdf(bytes, safeFilename(`${t.diary.title}-${choice.fromDate}-bis-${choice.toDate}`, 'tagebuch'), t.diary.title);
+      const title = t.diary.title;
+      const bytes = await buildNotesPdf({ lang: settings.language === 'en' ? 'en' : 'de', t, diary: { fromDay: choice.fromDate, toDay: choice.toDate, categoryId: choice.categoryId } });
+      await deliverPdf(bytes, safeFilename(`${title}-${choice.fromDate}-bis-${choice.toDate}`, 'tagebuch'), title);
     } else {
       const bytes = buildReviewPdf({
         kind: 'range',

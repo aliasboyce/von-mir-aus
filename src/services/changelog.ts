@@ -16,6 +16,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-notizen-pdf',
+    date: '2026',
+    items: [
+      'Parkbox, Wartezimmer, Fundus und Tagebuch gibt es jetzt als PDF – einzeln oder zusammen. Auf der Notizen-Seite steht oben der Knopf „Als PDF“; dort kreuzt du an, was ins PDF soll. Oben auf jeder Seite steht das Datum.',
+      'Die Parkbox kommt mit ihrem Bild und allen Zetteln in ihren Farben (mit Foto, Zeitpunkt und Zuordnung). Das Wartezimmer behält seine Plätze. Aus dem Fundus kommt jedes Bild in voller Größe mit Notiz, Verknüpfungen und erkanntem Text mit. Das Tagebuch hat Datum, Uhrzeit, Kategorie, Foto und verbundene Mindmaps – der Tagebuch-Export nutzt denselben schönen Aufbau.',
+    ],
+    itemsEn: [
+      'Park box, waiting room, finds box and diary can now be made into a PDF – one by one or together. On the notes page there is an “As a PDF” button at the top where you tick what goes in. The date is at the top of every page.',
+      'The park box comes with its picture and all slips in their colours (with photo, time and where they are pinned). The waiting room keeps its seats. Every picture from the finds box is included at full size with note, links and recognised text. The diary shows date, time, category, photo and linked mind maps – the diary export uses the same lovely layout.',
+    ],
+  },
+  {
     id: '2026-12-rucksaecke-faden-karten',
     date: '2026',
     items: [
