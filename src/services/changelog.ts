@@ -16,6 +16,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-geraet-wechseln',
+    date: '2026',
+    items: [
+      'Neu: „Auf ein anderes Gerät übertragen“ (Einstellungen → Datensicherung). Ein Gerät zeigt einen kurzen Code, auf dem anderen tippst du ihn ein, beide bestätigen – dann kommt dein kompletter Stand (inklusive Fotos, Videos und Töne) direkt von Gerät zu Gerät. Ohne Konto und ohne Datei. Vorher kannst du auf dem empfangenden Gerät den jetzigen Stand als Sicherungsdatei speichern lassen.',
+    ],
+    itemsEn: [
+      'New: “Move to another device” (Settings → Backup). One device shows a short code, you type it on the other, both confirm – and your complete state (including photos, videos and sounds) goes straight from device to device. No account, no file. Before it is applied you can have the receiving device save its current state as a backup file.',
+    ],
+  },
+  {
     id: '2026-12-notizen-pdf',
     date: '2026',
     items: [

@@ -2306,7 +2306,7 @@ const en: TranslationDictionary = {
     myDataSection: 'My data',
     myDataWhere: "Your personal content is stored only on this device — there's no user account and no server.",
     myDataBackupNote: "That also means: if you switch devices, reset this one, delete the app, or lose the device, your data can be lost — unless you've made a backup first. Exporting is the simplest way to do that.",
-    myDataMultiDeviceNote: "Using the app on both your phone and your laptop? Those are two separate data stores — what you enter on one doesn't automatically show up on the other. Use \"Create backup\" and \"Restore backup\" to manually carry your data over to the other device.",
+    myDataMultiDeviceNote: "Using the app on both your phone and your laptop? Those are two separate data stores — what you enter on one doesn't automatically show up on the other. The easiest way is \"Move to another device\" (below): one device shows a short code, the other enters it. Alternatively use \"Create backup\" and \"Restore backup\". The devices do not sync by themselves: the receiving device gets the sender's state, so it is best to work on one device at a time and then transfer.",
     myDataExportTitle: 'Where do I find the export?',
     myDataExportHint: "You'll find an export button right where you need it — in your diary, at resources, at bridges, and at the safety network.",
     fullBackupTitle: 'Full backup',

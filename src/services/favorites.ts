@@ -90,7 +90,7 @@ export function useFavoriteEntries(): FavEntry[] {
 /** Welche Seite ist gerade „ein Ding“? Detailseiten werden dem Ding zugeordnet, alles andere ist eine Seite/Funktion. */
 export function classifyPath(pathname: string): { kind: FavKind; id: string } | 'native' | 'none' {
   const p = pathname.split('?')[0].replace(/\/+$/, '') || '/';
-  if (['/', '/suche', '/favoriten', '/krisenmodus', '/lock'].includes(p)) return 'none';
+  if (['/', '/suche', '/favoriten', '/krisenmodus', '/lock', '/geraet-wechseln'].includes(p)) return 'none';
   if (/\/(neu|importieren)$/.test(p) || p.endsWith('/bearbeiten')) return 'none';
   if (/^\/bruecken\/[^/]+$/.test(p)) return 'native';
   let m: RegExpExecArray | null;

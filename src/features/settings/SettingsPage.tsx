@@ -1164,6 +1164,10 @@ export function SettingsPage() {
             <input type="checkbox" className="mt-0.5" checked={settings.backupReminder !== false} onChange={(e) => updateSettings({ backupReminder: e.target.checked })} data-testid="backup-reminder-toggle" />
             <span className="text-[13px] text-[var(--color-text)]">{settings.language === 'en' ? 'Remind me gently to make a backup (after about a week)' : 'Sanft an eine Sicherung erinnern (nach etwa einer Woche)'}</span>
           </label>
+          <button type="button" onClick={() => navigate('/geraet-wechseln')} data-testid="transfer-open" className="w-full text-left rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-3 mb-3 min-h-[56px]">
+            <span className="block text-[14px] text-[var(--color-text)]">📲 {settings.language === 'en' ? 'Move to another device' : 'Auf ein anderes Gerät übertragen'}</span>
+            <span className="block text-[12.5px] text-[var(--color-text-muted)]">{settings.language === 'en' ? 'E.g. phone → laptop: just enter a short code.' : 'Z. B. Handy → Laptop: einfach einen kurzen Code eingeben.'}</span>
+          </button>
           <div className="flex flex-col gap-2">
             {backupNote && <p className="text-[13px] text-[var(--color-primary)]" role="status" data-testid="backup-note">{backupNote}</p>}
             <button

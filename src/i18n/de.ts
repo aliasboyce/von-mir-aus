@@ -2309,7 +2309,7 @@ const de = {
     myDataSection: 'Meine Daten',
     myDataWhere: 'Deine persönlichen Inhalte werden ausschließlich auf diesem Gerät gespeichert — es gibt kein Nutzerkonto und keinen Server.',
     myDataBackupNote: 'Das heißt auch: Wenn du das Gerät wechselst, es zurücksetzt, die App löschst oder das Gerät verloren geht, können deine Daten verloren gehen — es sei denn, du hast vorher eine Sicherung erstellt. Ein Export ist der einfachste Weg dazu.',
-    myDataMultiDeviceNote: 'Nutzt du die App sowohl am Handy als auch am Laptop? Das sind zwei getrennte Datenspeicher — was du auf dem einen einträgst, erscheint nicht automatisch auf dem anderen. Über "Sicherung erstellen" und "Sicherung wiederherstellen" kannst du deinen Stand manuell auf das jeweils andere Gerät übertragen.',
+    myDataMultiDeviceNote: 'Nutzt du die App sowohl am Handy als auch am Laptop? Das sind zwei getrennte Datenspeicher — was du auf dem einen einträgst, erscheint nicht automatisch auf dem anderen. Am einfachsten geht es mit „Auf ein anderes Gerät übertragen“ (unten): ein Gerät zeigt einen kurzen Code, das andere gibt ihn ein. Alternativ geht es auch mit „Sicherung erstellen“ und „Sicherung wiederherstellen“. Die Geräte gleichen sich nicht von selbst ab: Das empfangende Gerät bekommt den Stand des sendenden, am besten arbeitest du immer nur an einem Gerät und überträgst dann.',
     myDataExportTitle: 'Wo finde ich den Export?',
     myDataExportHint: 'Im Tagebuch, bei Ressourcen, bei Brücken und beim Sicherheitsnetz findest du jeweils einen Export-Button direkt vor Ort.',
     fullBackupTitle: 'Vollständige Sicherung',
